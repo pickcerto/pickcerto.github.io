@@ -664,7 +664,7 @@ function novidadesHTML(nv){
 const PUBSITE=/(^|\.)pickcerto\.github\.io$/.test(location.hostname);let usoContado=false;
 function contaUso(){if(usoContado||!PUBSITE)return;usoContado=true;try{window.goatcounter&&window.goatcounter.count&&window.goatcounter.count({path:'draft-montado',title:'Draft montado',event:true})}catch(e){}}
 if(PUBSITE){const g=document.createElement('script');g.async=true;g.src='https://gc.zgo.at/count.js';g.dataset.goatcounter='https://pickcerto.goatcounter.com/count';document.head.appendChild(g);
-  fetch('https://pickcerto.goatcounter.com/counter/draft-montado.json').then(r=>r.ok?r.json():null).then(j=>{if(j&&j.count)$('#usos').textContent=' · '+j.count+' drafts montados'}).catch(()=>{})}
+  fetch('https://pickcerto.goatcounter.com/counter/draft-montado.json').then(r=>r.ok?r.json():null).then(j=>{if(j&&j.count)$('#usos').textContent=' · '+j.count+(j.count==='1'?' draft montado':' drafts montados')}).catch(()=>{})}
 function syncSeg(){document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',st.pos.includes(b.dataset.p)))}
 
 $('#q').addEventListener('input',()=>{st.sel=0;drawSug()});
