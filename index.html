@@ -1,0 +1,690 @@
+<meta charset="utf-8">
+<title>PickCerto</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%22-70%20-70%20140%20140%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22lg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23ffe7a0%22/%3E%3Cstop%20offset%3D%22.5%22%20stop-color%3D%22%23e0a83a%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%238a5a16%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20d%3D%22M0-66%2066%200%200%2066-66%200Z%22%20fill%3D%22%230c1012%22%20stroke%3D%22url%28%23lg%29%22%20stroke-width%3D%224%22/%3E%3Cpath%20d%3D%22M-30-30-60%200%200%2060%2030%2030Z%22%20fill%3D%22%231d5a2c%22/%3E%3Cpath%20d%3D%22M-30-30%200-60%2060%200%2030%2030Z%22%20fill%3D%22%237a1d18%22/%3E%3Cpath%20d%3D%22M-32-32%2032%2032%22%20stroke%3D%22%232c6f93%22%20stroke-width%3D%2210%22/%3E%3Ccircle%20r%3D%2226%22%20fill%3D%22%230c1012%22%20stroke%3D%22url%28%23lg%29%22%20stroke-width%3D%223%22/%3E%3Ccircle%20r%3D%2218%22%20fill%3D%22none%22%20stroke%3D%22%23f4f1e6%22%20stroke-width%3D%223%22/%3E%3Ccircle%20r%3D%229%22%20fill%3D%22none%22%20stroke%3D%22%23f4f1e6%22%20stroke-width%3D%223%22/%3E%3Ccircle%20r%3D%223.5%22%20fill%3D%22%23f2c14e%22/%3E%3Cpath%20d%3D%22M0%200%2044%2044%22%20stroke%3D%22url%28%23lg%29%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22/%3E%3Cpath%20d%3D%22M32%2032%2044%2030%2048%2034%2036%2036ZM32%2032%2030%2044%2034%2048%2036%2036Z%22%20fill%3D%22%23f4f1e6%22/%3E%3Cpath%20d%3D%22M38%2038%2050%2036%2054%2040%2042%2042ZM38%2038%2036%2050%2040%2054%2042%2042Z%22%20fill%3D%22%23d9d2bd%22/%3E%3Cpath%20d%3D%22M-4-4%203%200%200%203Z%22%20fill%3D%22url%28%23lg%29%22/%3E%3C/svg%3E">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@900&family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday tool, used under a 30s timer
+   IDEA the in-game pick screen: two team strips, Radiant green vs Dire red
+   PICTURE the ranked suggestion list itself, live, with counter/synergy bars
+   COLOUR night stone ground, ink, radiant green, dire red, gold accent for the top pick
+   TYPE Barlow Condensed + Barlow
+   LAYOUT laptop: search + teams left column, ranking right; phone: search, teams, ranking */
+:root{color-scheme:dark;--bg:#0f1214;--panel:#171c1f;--line:#2a3236;--ink:#e9ecec;--mute:#9aa5a8;--rad:#5fd07a;--dire:#ff5d4f;--gold:#f2c14e;--ban:#7c8a90}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.45 Barlow,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding-block:20px 40px;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+h1{font:700 34px/1.05 "Barlow Condensed",sans-serif;letter-spacing:-.01em;margin:0}
+.top{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:10px 20px;margin-bottom:16px}
+.sub{color:var(--mute);font-size:13px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+@media(min-width:880px){.grid{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}.side{position:sticky;top:12px;align-self:start}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px}
+.search{position:relative}
+#q{width:100%;font:500 18px Barlow,sans-serif;padding:12px 14px;border-radius:8px;border:1px solid var(--line);background:#0b0e10;color:var(--ink);outline:none}
+#q:focus{border-color:var(--gold)}
+.sug{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:4px}
+.sug li{display:flex;align-items:center;gap:8px;padding:4px 4px 4px 6px;border-radius:6px;background:#11161a;border:1px solid transparent}
+.sug li.on{border-color:var(--gold)}
+.sug .nm{flex:1;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+button{font:600 13px Barlow,sans-serif;border-radius:6px;border:1px solid var(--line);background:#1f262a;color:var(--ink);padding:8px 10px;cursor:pointer;min-height:36px}
+button:hover{border-color:var(--mute)}
+.b-en{color:var(--dire)}.b-al{color:var(--rad)}.b-ban{color:var(--ban)}
+.keys{color:var(--mute);font-size:13px;margin-top:8px}
+kbd{font:600 12px Barlow,sans-serif;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 5px;background:#11161a}
+.team{margin-top:14px}
+.team h2{font:700 18px "Barlow Condensed",sans-serif;margin:0 0 6px;display:flex;justify-content:space-between;align-items:baseline}
+.team h2 small{font:400 13px Barlow,sans-serif;color:var(--mute)}
+.slots{display:flex;flex-wrap:wrap;gap:6px;min-height:40px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 6px;border-radius:6px;font-weight:600;cursor:pointer;border:1px solid}
+.chip.al{background:color-mix(in srgb,var(--rad) 14%,transparent);border-color:color-mix(in srgb,var(--rad) 50%,transparent)}
+.chip.en{background:color-mix(in srgb,var(--dire) 14%,transparent);border-color:color-mix(in srgb,var(--dire) 50%,transparent)}
+.chip.ban{background:#1a1f22;border-color:var(--line);color:var(--ban);text-decoration:line-through}
+.chip [data-rm]:hover{text-decoration:line-through}
+.chip .pb{min-height:26px;padding:2px 7px;font-size:12px;background:#0b0e10;color:var(--ink)}
+.risk{grid-column:2/4;font-size:13px;color:var(--mute)}
+.risk b{color:var(--dire);font-weight:600}
+.empty{color:var(--mute);font-size:13px;padding:9px 0}
+.al-t{color:var(--rad)}.en-t{color:var(--dire)}
+.wc{margin-bottom:12px;padding:10px 12px;border-radius:8px;background:#0b0e10;border:1px solid var(--line)}
+.wc-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font:700 18px "Barlow Condensed",sans-serif}
+.wc-lab{font:600 12px Barlow,sans-serif;color:var(--mute);text-transform:uppercase;letter-spacing:.05em;margin-bottom:2px}
+.wc-top span{white-space:nowrap}
+.wc-top .a{color:var(--rad)}.wc-top .e{color:var(--dire)}
+.wc-bar{display:flex;height:10px;border-radius:5px;overflow:hidden;margin:6px 0 4px;background:var(--dire)}
+.wc-bar i{display:block;background:var(--rad)}
+.wc small{color:var(--mute);font-size:12.5px}
+.row-ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:10px}
+.segw{display:flex;flex-direction:column;gap:4px;align-items:flex-end}
+.segl{font-size:11.5px;color:var(--mute);letter-spacing:.04em;text-transform:uppercase}
+@media (max-width:600px){.segw{align-items:flex-start}}
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:7px;overflow:hidden}
+.seg button{border:0;border-radius:0;background:transparent;min-width:54px;padding:8px 9px}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed=true]{background:var(--gold);color:#16130a}
+.res h2{font:700 22px "Barlow Condensed",sans-serif;margin:0}
+.list{display:grid;gap:6px}
+.it{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:10px 12px;border-radius:8px;background:#12171a;border:1px solid var(--line)}
+.it.first{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 8%,#12171a)}
+.rk{font:700 20px "Barlow Condensed",sans-serif;color:var(--mute);text-align:center}
+.it.first .rk{color:var(--gold)}
+.hn{font:700 19px/1.1 "Barlow Condensed",sans-serif}
+.pos{display:block;font:500 12.5px Barlow,sans-serif;color:var(--mute);margin-top:2px}
+.sc{font:700 22px "Barlow Condensed",sans-serif;text-align:right;white-space:nowrap}
+.parts{grid-column:2/4;display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;color:var(--mute)}
+.parts b{font-weight:600}
+.pos-v{color:var(--rad)}.neg-v{color:var(--dire)}
+.det{grid-column:2/4;display:flex;flex-wrap:wrap;gap:4px}
+.tag{font-size:12.5px;padding:2px 7px;border-radius:4px;background:#1b2125;white-space:nowrap}
+.foot{color:var(--mute);font-size:13px;margin-top:14px}
+.foot a{color:var(--mute)}
+#err{color:var(--dire)}
+.ric{width:16px;height:16px;flex:none;display:inline-block;vertical-align:-3px;margin-right:5px}
+.seg button{display:inline-flex;align-items:center}
+.seg button[aria-pressed=true] .ric{filter:drop-shadow(0 0 1px rgba(0,0,0,.7))}
+.pos .ric{width:14px;height:14px;margin-right:4px}
+.chip .pb{display:inline-flex;align-items:center}
+.chip .pb .ric{width:14px;height:14px;margin-right:4px}
+.start{display:grid;gap:8px;justify-items:start;padding:22px 18px;border:1px dashed var(--line);border-radius:10px;background:#0a0d0f}
+.start b{font:700 19px "Barlow Condensed",sans-serif}
+.start span{color:var(--mute);font-size:14px}
+#show-meta{margin-top:6px;color:var(--gold);border-color:color-mix(in srgb,var(--gold) 45%,transparent)}
+.keys b.t-go{color:var(--gold)}
+.calc summary{cursor:pointer;color:var(--mute);font-size:13px}
+.calc summary:hover{color:var(--ink)}
+.calc p{margin:8px 0 4px}
+.calc ul{margin:0;padding-left:18px;display:grid;gap:3px}
+.calc b{color:var(--ink);font-weight:600}
+.calc.keys{margin-top:10px}
+.calc.keys ul{margin-top:6px}
+.topb{display:flex;gap:8px;flex-wrap:wrap}
+.topb button:hover{border-color:color-mix(in srgb,var(--gold) 45%,transparent)}
+.topb button.on{color:var(--gold);border-color:color-mix(in srgb,var(--gold) 45%,transparent)}
+#tut,#rep{max-width:560px;width:calc(100% - 32px);background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:18px 20px;outline:none}
+#tut::backdrop,#rep::backdrop{background:rgba(0,0,0,.6)}
+.tut-h{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.tut-h h2{font:700 24px "Barlow Condensed",sans-serif;margin:0}
+.tut-x{min-height:32px;padding:2px 10px}
+.tut-l{margin:12px 0 0;padding:0;list-style:none;counter-reset:t;display:grid;gap:12px}
+.tut-l li{counter-increment:t;display:grid;grid-template-columns:28px minmax(0,1fr);gap:2px 10px}
+.tut-l li::before{content:counter(t);grid-row:1/3;width:26px;height:26px;border-radius:50%;background:var(--gold);color:#16130a;font:700 15px "Barlow Condensed",sans-serif;display:flex;align-items:center;justify-content:center}
+.tut-l b{font-weight:600}
+.tut-l span{color:var(--mute);font-size:14px}
+.tut-l em{font-style:normal;font-weight:600}
+.t-en{color:var(--dire)}.t-al{color:var(--rad)}.t-go{color:var(--gold)}
+.tut-d{color:var(--mute);font-size:13px;margin:14px 0;padding-top:10px;border-top:1px solid var(--line)}
+.rep-p{color:var(--mute);font-size:14px;margin:10px 0}
+#rep-txt{width:100%;font:15px Barlow,sans-serif;background:#0a0d0f;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px;resize:vertical}
+#rep-txt:focus{outline:none;border-color:var(--gold)}
+.rep-ctx{font-size:12.5px;color:var(--mute);margin:8px 0 12px;white-space:pre-wrap}
+.rep-b{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}
+.rep-gh{color:var(--gold);font-size:13.5px;font-weight:600;text-decoration:none;padding:8px 6px}
+.rep-n{font-size:12.5px;color:var(--mute);margin:10px 0 0}
+.tut-ok{width:100%;background:var(--gold);color:#16130a;border-color:var(--gold)}
+.b-me{color:var(--gold)}
+.me-h{font:600 12px Barlow,sans-serif;color:var(--mute);text-transform:uppercase;letter-spacing:.05em;margin:2px 0 -2px}
+.it.mine{border-color:var(--gold);background:linear-gradient(135deg,color-mix(in srgb,var(--gold) 16%,#13181b),#13181b 60%)}
+.it.mine .rk{color:var(--gold)}
+.me-x{min-height:24px;padding:1px 8px;font-size:11.5px;margin-left:8px;vertical-align:middle;color:var(--mute)}
+.me-av{grid-column:2/4;font-size:12.5px;color:var(--gold)}
+@media(max-width:520px){.sug li{flex-wrap:wrap}.sug .nm{flex-basis:calc(100% - 50px)}.sug li button{flex:1;min-height:32px;padding:5px 4px}}
+.dcs{grid-column:2/4;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 14px}
+.dc{display:grid;gap:3px;align-content:start}
+.dc:only-child{grid-column:1/-1;max-width:50%}
+.dc-h{font:600 11.5px Barlow,sans-serif;color:var(--mute);text-transform:uppercase;letter-spacing:.05em;padding-bottom:3px;border-bottom:1px solid var(--line)}
+.dc-r{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px}
+.dc-r span{display:flex;align-items:center;gap:6px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dc-r .pic.s{width:28px;height:16px}
+.dc-r b{font-weight:600;white-space:nowrap}
+.dcs.lane{padding-bottom:6px;border-bottom:1px solid var(--line);margin-bottom:2px}
+.lane-h{grid-column:1/-1;font:600 11.5px Barlow,sans-serif;color:var(--gold);text-transform:uppercase;letter-spacing:.05em}
+.dc-r.maybe span{color:var(--mute)}
+@media(max-width:520px){.dcs{grid-column:1/-1}.dc:only-child{max-width:none}}
+.bld{display:block;margin:4px 0 0 auto;font:600 12.5px Barlow,sans-serif;color:var(--gold);background:transparent;border:1px solid color-mix(in srgb,var(--gold) 45%,transparent);min-height:28px;padding:3px 10px}
+.bld[aria-expanded=true]{background:var(--gold);color:#16130a}
+.build{grid-column:1/-1;margin-top:6px;padding:10px;border-radius:8px;background:#0b0e10;border:1px solid var(--line);display:grid;gap:8px}
+.brow{display:grid;grid-template-columns:92px minmax(0,1fr);gap:8px;align-items:center}
+.brow>span{font:600 12.5px Barlow,sans-serif;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
+.its{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center}
+.ii{display:inline-flex;flex-direction:column;align-items:center;gap:1px;font-size:11.5px;color:var(--mute);line-height:1.1}
+.ii img,.ii .noimg{width:44px;height:32px;border-radius:4px;display:block;background:#1b2125}
+.ii .noimg{font-size:9px;color:var(--ink);display:flex;align-items:center;justify-content:center;text-align:center;padding:2px;overflow:hidden}
+.ar{color:var(--mute);font-size:13px;align-self:flex-start;margin-top:8px}
+.bfoot{font-size:12.5px;color:var(--mute);display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:space-between}
+.bfoot a{color:var(--gold)}
+.sk{display:flex;flex-wrap:wrap;gap:4px}
+.sk .ii img,.sk .ii .noimg{width:30px;height:30px}
+.cc{grid-column:2/4;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:12.5px;background:rgba(242,193,78,.06);border:1px solid rgba(242,193,78,.22);border-radius:8px;padding:7px 10px;margin:2px 0}
+.cc-l{color:var(--gold);font-weight:600;flex-basis:100%;font-size:11.5px;letter-spacing:.04em;text-transform:uppercase}
+.cc-i{display:inline-flex;align-items:center;gap:6px;min-width:0}
+.cc-i img{width:30px;height:22px;border-radius:3px;flex:none}
+.cc-i b{font-weight:600}
+.cc-i em{font-style:normal;color:var(--mute)}
+.ln{grid-column:2/4;display:flex;flex-wrap:wrap;gap:2px 10px;align-items:center;font-size:12.5px;color:var(--mute)}
+.ln-l{color:var(--gold);font-weight:600}
+.ln b{font-weight:600;color:var(--ink)}
+.ln .pos-v,.ln .neg-v{font-weight:600}
+.ln small{font-size:12px}
+.ctr{border:1px dashed color-mix(in srgb,var(--gold) 60%,transparent);border-radius:8px;padding:8px 10px;background:color-mix(in srgb,var(--gold) 5%,transparent)}
+.ctr-h{font:700 15px "Barlow Condensed",sans-serif;color:var(--gold);margin-bottom:6px}
+.ctr-h small{font:400 12px Barlow,sans-serif;color:var(--mute);margin-left:6px}
+.ctr-l{display:grid;gap:6px}
+.ctr-i{display:flex;gap:10px;align-items:center;font-size:13px}
+.ctr-i b{display:block;font-weight:600}
+.ctr-i span{color:var(--mute)}
+.ctr-i .sug-n{font-style:normal;color:var(--gold)}
+.neu{display:flex;flex-wrap:wrap;gap:8px 14px}
+.nt{display:flex;gap:4px;align-items:flex-start;padding:4px 8px 2px 6px;border-radius:6px;background:#12171a}
+.nt .tl{font:700 14px "Barlow Condensed",sans-serif;color:var(--gold);margin-top:7px;margin-right:2px}
+.ench{margin-left:4px;opacity:.9}
+.ench .ii img,.ench .ii .noimg{width:32px;height:32px;border-radius:50%}
+.leg{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:6px;font-size:12.5px}
+.leg span{display:inline-flex;align-items:center;gap:5px}
+.leg img{width:18px;height:18px;border-radius:3px}
+.leg em{font-style:normal;color:var(--mute)}
+.tal{display:grid;gap:3px;font-size:13px}
+.tal div{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:8px;align-items:baseline}
+.tal b{font:700 14px "Barlow Condensed",sans-serif;color:var(--gold)}
+.tal em{font-style:normal;color:var(--mute);font-size:12px;white-space:nowrap}
+@media(max-width:520px){.brow{grid-template-columns:minmax(0,1fr)}}
+.aviso{margin-top:6px;font-size:13px;color:#16130a;background:var(--gold);border-radius:6px;padding:4px 9px;display:inline-block}
+.pic{width:48px;height:27px;border-radius:4px;object-fit:cover;flex:none;display:block;background:#0b0e10}
+.pic.s{width:36px;height:20px;border-radius:3px}
+.hrow{display:flex;align-items:center;gap:10px}
+.chip.ban .pic{filter:grayscale(1);opacity:.6}
+/* v28: acabamento visual (só CSS) */
+body{background:radial-gradient(900px 380px at 0% -80px,color-mix(in srgb,var(--rad) 10%,transparent),transparent 70%),radial-gradient(900px 380px at 100% -80px,color-mix(in srgb,var(--dire) 9%,transparent),transparent 70%),var(--bg);background-repeat:no-repeat}
+.top{padding-bottom:14px;margin-bottom:18px;border-bottom:1px solid var(--line);position:relative}
+.top::after{content:"";position:absolute;left:0;bottom:-1px;width:min(220px,40%);height:2px;background:linear-gradient(90deg,var(--rad) 0 50%,var(--dire) 50% 100%)}
+h1{font-size:clamp(34px,4.4vw,44px);letter-spacing:-.015em}
+.brand{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.logo{width:64px;height:64px;flex:none;filter:drop-shadow(0 0 10px rgba(242,193,78,.3))}
+.brand h1{font:900 clamp(28px,4vw,40px)/1 Cinzel,serif;letter-spacing:.01em}
+.brand .w1{color:#e9ecec}.brand .w2{background:linear-gradient(#ffe7a0,#e0a83a 55%,#a06a1c);-webkit-background-clip:text;background-clip:text;color:transparent}
+.slogan{font:500 14px "Barlow Condensed",sans-serif;letter-spacing:.28em;color:var(--mute);margin-top:4px}
+.sub{font-size:13.5px;margin-top:4px}
+.panel{background:linear-gradient(180deg,#1a2024,var(--panel) 120px);border-radius:12px;padding:16px;box-shadow:0 1px 0 rgba(255,255,255,.03) inset}
+#q{background:#0a0d0f;border-radius:10px;padding:13px 15px;transition:border-color .15s,box-shadow .15s}
+#q:focus{box-shadow:0 0 0 3px color-mix(in srgb,var(--gold) 22%,transparent)}
+button:focus-visible,.chip:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.sug li{padding:5px 6px;border-radius:8px}
+.sug li:hover{border-color:var(--line)}
+.team{margin-top:18px;padding-top:12px;border-top:1px solid var(--line)}
+.team h2{font-size:20px;letter-spacing:.01em}
+.chip{border-radius:8px;padding:5px 7px}
+.res h2{font-size:24px}
+.wc{padding:12px 14px;border-radius:10px;background:#0a0d0f}
+.wc-top{font-size:22px}
+.wc-bar{height:12px;border-radius:6px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.35)}
+.wc-bar i{transition:width .35s ease}
+.wc small,.segl,.wc-lab{font-size:12.5px}
+.seg{border-radius:9px;background:#0a0d0f}
+.seg button{min-height:38px;padding:8px 11px;transition:background .15s}
+.seg button:hover{background:#1b2226}
+.seg button[aria-pressed=true]:hover{background:var(--gold)}
+.list{gap:8px}
+.it{grid-template-columns:30px minmax(0,1fr) auto;gap:6px 12px;padding:12px 14px;border-radius:10px;background:#13181b;transition:border-color .15s,transform .15s}
+.it:hover{border-color:#3a454a}
+.it.first{background:linear-gradient(135deg,color-mix(in srgb,var(--gold) 13%,#13181b),#13181b 55%);border-color:color-mix(in srgb,var(--gold) 70%,transparent)}
+.it .pic{width:64px;height:36px;border-radius:5px;box-shadow:0 0 0 1px rgba(255,255,255,.06)}
+.hn{font-size:21px}
+.pos{font-size:13px}
+.sc{font-size:26px}
+.parts{gap:4px 14px;font-size:13.5px}
+.parts span{white-space:nowrap}
+.tag{background:transparent;border:1px solid var(--line);color:var(--mute);font-size:12.5px}
+.tag.pos-v{color:var(--rad);border-color:color-mix(in srgb,var(--rad) 30%,transparent)}
+.tag.neg-v{color:var(--dire);border-color:color-mix(in srgb,var(--dire) 30%,transparent)}
+.cc{border-radius:10px;padding:8px 11px;gap:7px 16px;font-size:13px}
+.cc-l,.ln{font-size:13px}
+.cc-i img{width:34px;height:25px;border-radius:4px}
+.bld{border-radius:7px;min-height:30px;padding:4px 12px;font-size:13px}
+.build{border-radius:10px;padding:12px}
+.brow>span,.ii,.ctr-h small,.tal em{font-size:12.5px}
+.ii{font-size:12px}
+@media(max-width:520px){.it{grid-template-columns:22px minmax(0,1fr) auto;padding:11px 11px;gap:6px 9px}.it .pic{width:52px;height:29px}.hn{font-size:19px}.sc{font-size:22px}.parts,.cc,.ln,.risk,.det{grid-column:1/-1}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap">
+  <div class="top">
+    <div>
+      <div class="brand"><svg class="logo" viewBox="-70 -70 140 140" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe7a0"/><stop offset=".5" stop-color="#e0a83a"/><stop offset="1" stop-color="#8a5a16"/></linearGradient></defs><path d="M0-66 66 0 0 66-66 0Z" fill="#0c1012" stroke="url(#lg)" stroke-width="4"/><path d="M-30-30-60 0 0 60 30 30Z" fill="#1d5a2c"/><path d="M-30-30 0-60 60 0 30 30Z" fill="#7a1d18"/><path d="M-32-32 32 32" stroke="#2c6f93" stroke-width="10"/><circle r="26" fill="#0c1012" stroke="url(#lg)" stroke-width="3"/><circle r="18" fill="none" stroke="#f4f1e6" stroke-width="3"/><circle r="9" fill="none" stroke="#f4f1e6" stroke-width="3"/><circle r="3.5" fill="#f2c14e"/><path d="M0 0 44 44" stroke="url(#lg)" stroke-width="4" stroke-linecap="round"/><path d="M32 32 44 30 48 34 36 36ZM32 32 30 44 34 48 36 36Z" fill="#f4f1e6"/><path d="M38 38 50 36 54 40 42 42ZM38 38 36 50 40 54 42 42Z" fill="#d9d2bd"/><path d="M-4-4 3 0 0 3Z" fill="url(#lg)"/></svg><div><h1><span class="w1">PICK</span><span class="w2">CERTO</span></h1><div class="slogan">DO DRAFT À BUILD</div></div></div>
+      <div class="sub" id="meta">Carregando dados…</div>
+    </div>
+    <div class="topb"><button id="help" type="button">Como usar</button><button id="bug" type="button">Reportar problema</button><button id="share" type="button" title="Copia um link que abre este mesmo draft">Compartilhar draft</button><button id="clear" type="button">Limpar draft</button></div>
+  </div>
+
+  <div class="grid">
+    <div class="side">
+      <div class="panel">
+        <div class="search">
+          <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Digite um herói (ex.: sven, am, wd)" aria-label="Buscar herói">
+          <ul class="sug" id="sug"></ul>
+        </div>
+        <details class="calc keys"><summary>Atalhos e dicas</summary>
+          <ul>
+            <li><b>Enter</b>: marca como <span class="t-en">inimigo</span></li>
+            <li><b>Shift + Enter</b>: marca como <span class="t-al">aliado</span></li>
+            <li><b>Ctrl + Enter</b>: marca como ban</li>
+            <li><b>↑ ↓</b>: escolhe o herói na lista da busca</li>
+            <li>Clique no herói marcado para tirar ele</li>
+            <li>Clique em <b>pos</b> para trocar a posição dele</li>
+            <li><b class="t-go">Meu</b>: seu herói, fixo no topo com a build</li>
+          </ul>
+        </details>
+
+        <div class="team">
+          <h2><span class="en-t">Inimigos</span><small id="en-n">0/5</small></h2>
+          <div class="slots" id="en"></div>
+        </div>
+        <div class="team">
+          <h2><span class="al-t">Aliados</span><small id="al-n">0/4</small></h2>
+          <div class="slots" id="al"></div>
+        </div>
+        <div class="team">
+          <h2><span style="color:var(--ban)">Banidos</span><small id="ban-n">0</small></h2>
+          <div class="slots" id="ban"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel res">
+      <div class="row-ctl">
+        <h2 id="rtitle">Melhores picks agora</h2>
+        <div class="segw"><span class="segl">Sua posição</span><div class="seg" role="group" aria-label="Sua posição">
+          <button type="button" data-p="1" aria-pressed="false"><svg class="ric" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.6 1.6 14.4 1.6 14.2 4.4 7 11.6 4.4 9 11.6 1.8Z" fill="#6b7fe0"/><path d="M3.2 8.6 7.4 12.8" stroke="#6b7fe0" stroke-width="1.7" stroke-linecap="round"/><path d="M2 14 4.4 11.6" stroke="#4b5bb0" stroke-width="2.2" stroke-linecap="round"/></svg>Carry</button>
+          <button type="button" data-p="2" aria-pressed="false"><svg class="ric" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 2.5Q13.5 2.5 13.5 13.5" fill="none" stroke="#3aa6b0" stroke-width="1.7"/><path d="M2.5 2.5 13.5 13.5" stroke="#3aa6b0" stroke-width=".9"/><path d="M4 12 11.8 4.2M11.8 4.2 9 4.4M11.8 4.2 11.6 7" fill="none" stroke="#3aa6b0" stroke-width="1.4" stroke-linecap="round"/></svg>Mid</button>
+          <button type="button" data-p="3" aria-pressed="false"><svg class="ric" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.2 14.2 3.4V8c0 3.6-3.1 6-6.2 7C4.9 14 1.8 11.6 1.8 8V3.4Z" fill="#e08a1e"/><path d="M8.9 3.6 5.9 8.6H8L7.1 12.4 10.3 7.2H8.2Z" fill="#2a1a05"/></svg>Offlane</button>
+          <button type="button" data-p="4" aria-pressed="false"><svg class="ric" viewBox="0 0 16 16" aria-hidden="true"><path d="M8.4 1.2c2.1 2.4 3.2 4.3 2.2 6.5-.6 1.4-1.8 2-2.7 2-1.6 0-2.6-1.2-2.5-2.7.1-1.4 1.3-2.1 1.5-3.5.6.8.8 1.4.8 2.2.8-1 1-2.6.7-4.5Z" fill="#e0483a"/><path d="M1.2 10.8H5l4.1 1.3 4.8-1.7c.9-.3 1.4.9.5 1.4l-4.8 2.6-5.6-.6H1.2Z" fill="#b8c0c4"/></svg>Support</button>
+          <button type="button" data-p="5" aria-pressed="true"><svg class="ric" viewBox="0 0 16 16" aria-hidden="true"><path d="M7.6 1.4 8.3 3.7 10.6 4.4 8.3 5.1 7.6 7.4 6.9 5.1 4.6 4.4 6.9 3.7Z" fill="#3ec98a"/><circle cx="12" cy="2.6" r="1.1" fill="#3ec98a"/><circle cx="11.8" cy="7.4" r=".8" fill="#3ec98a"/><path d="M1.2 10.8H5l4.1 1.3 4.8-1.7c.9-.3 1.4.9.5 1.4l-4.8 2.6-5.6-.6H1.2Z" fill="#b8c0c4"/></svg>Hard Support</button>
+        </div></div>
+      </div>
+      <div id="wc"></div>
+      <div class="list" id="list"><div class="empty">Carregando…</div></div>
+      <div class="foot">
+        <details class="calc"><summary>Como a nota é calculada</summary>
+          <p>A nota soma quatro partes, em pontos de win rate:</p>
+          <ul>
+            <li><b>Meta</b>: quão forte o herói está no patch, nessa posição.</li>
+            <li><b>Counter</b>: como ele se sai contra cada inimigo marcado.</li>
+            <li><b>Sinergia</b>: como ele combina com cada aliado marcado.</li>
+            <li><b>Risco</b>: desconto pelos 2 piores counters que o inimigo ainda pode pegar.</li>
+          </ul>
+          <p>Detalhes:</p>
+          <ul>
+            <li>Quem joga na sua lane pesa mais (1,5x) e conta a vantagem de lane aos 10 min.</li>
+            <li><b>Lane aos 10 min</b> mostra essa vantagem com seu parceiro, contra os inimigos da lane e quem seria difícil se vier.</li>
+            <li><b>Vitória</b> é a chance estimada do seu time se você pegar esse herói.</li>
+            <li>Heróis com poucas partidas têm os valores reduzidos, para não exagerar.</li>
+          </ul>
+        </details>
+        <span id="err"></span>
+        <div style="margin-top:8px;font-size:12px">Estatísticas: Dota2ProTracker</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<dialog id="rep" aria-labelledby="rep-t">
+  <div class="tut-h"><h2 id="rep-t">Reportar problema</h2><button type="button" class="tut-x" data-rep-x aria-label="Fechar">✕</button></div>
+  <p class="rep-p">Conte o que pareceu errado ou o que poderia melhorar. O draft que está marcado agora vai junto, para facilitar a correção.</p>
+  <textarea id="rep-txt" rows="5" placeholder="Ex.: sugeriu Blade Mail para o Terrorblade, mas ninguém faz esse item"></textarea>
+  <div class="rep-ctx" id="rep-ctx"></div>
+  <div class="rep-b"><button type="button" class="tut-ok" id="rep-copy">Copiar relato</button><a class="rep-gh" id="rep-gh" target="_blank" rel="noopener">Abrir no GitHub ↗</a></div>
+  <p class="rep-n" id="rep-n">Depois de copiar, cole no WhatsApp ou Discord de quem te passou o link. Se você tem conta no GitHub, pode enviar direto por lá.</p>
+</dialog>
+
+<dialog id="tut" aria-labelledby="tut-t">
+  <div class="tut-h"><h2 id="tut-t">Como usar o PickCerto</h2><button type="button" class="tut-x" data-tut-x aria-label="Fechar">✕</button></div>
+  <ol class="tut-l">
+    <li><b>Escolha sua posição</b><span>No topo da lista: Carry, Mid, Offlane, Support ou Hard Support. As sugestões são só para ela.</span></li>
+    <li><b>Marque os heróis do draft</b><span>Digite o nome (aceita apelidos como am, wd, cm) e use os botões <em class="t-en">Inimigo</em>, <em class="t-al">Aliado</em> ou <em>Ban</em>. No teclado: <kbd>Enter</kbd> inimigo, <kbd>Shift</kbd>+<kbd>Enter</kbd> aliado, <kbd>Ctrl</kbd>+<kbd>Enter</kbd> ban.</span></li>
+    <li><b>Veja os melhores picks</b><span>A lista se atualiza a cada herói marcado. O número grande é a nota; embaixo vêm a chance de vitória, contra quem ele vai bem ou mal, com quem combina, a lane e quem pode te counterar ("Cuidado com").</span></li>
+    <li><b>Abra a build</b><span>Clique em <em class="t-go">Build</em> no herói: itens contra este draft, itens iniciais, core, situacionais, neutros, skills e talentos.</span></li>
+    <li><b>Já pegou seu herói?</b><span>Busque ele e clique em <em class="t-go">Meu</em>. Ele fica fixo no topo com a build aberta, mesmo que não esteja entre as sugestões.</span></li>
+  </ol>
+  <p class="tut-d">Dicas: clique no nome de um herói marcado para tirar ele; clique em "pos" para trocar a posição dele. "Limpar draft" começa de novo. Os dados são de estatística de jogos do Dota 2 (7000+ MMR) e se atualizam a cada patch.</p>
+  <button type="button" class="tut-ok" data-tut-x>Entendi</button>
+</dialog>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ALIAS={'Anti-Mage':'am antimage','Ancient Apparition':'aa','Witch Doctor':'wd','Shadow Shaman':'ss rhasta','Crystal Maiden':'cm','Windranger':'wr windrunner','Spirit Breaker':'sb bara','Earthshaker':'es','Elder Titan':'et','Outworld Destroyer':'od','Phantom Assassin':'pa','Phantom Lancer':'pl','Queen of Pain':'qop','Shadow Fiend':'sf','Nature\'s Prophet':'np furion','Wraith King':'wk','Dragon Knight':'dk','Keeper of the Light':'kotl','Templar Assassin':'ta','Legion Commander':'lc','Bounty Hunter':'bh','Omniknight':'omni','Shadow Demon':'sd','Chaos Knight':'ck','Bristleback':'bb','Beastmaster':'bm','Dark Seer':'ds','Death Prophet':'dp','Night Stalker':'ns','Nyx Assassin':'nyx','Skywrath Mage':'sky','Winter Wyvern':'ww','Treant Protector':'treant','Centaur Warrunner':'centaur cw','Monkey King':'mk','Void Spirit':'vs','Storm Spirit':'storm','Ember Spirit':'ember','Earth Spirit':'earth','Faceless Void':'fv void','Lone Druid':'ld','Troll Warlord':'troll','Primal Beast':'pb','Naga Siren':'naga','Sand King':'sk','Vengeful Spirit':'venge vengeful','Ogre Magi':'ogre','Dark Willow':'dw','Lifestealer':'ls naix','Io':'wisp','Clockwerk':'clock','Timbersaw':'timber','Underlord':'pit','Doom':'doom','Magnus':'mag','Tidehunter':'tide','Juggernaut':'jugg','Morphling':'morph','Terrorblade':'tb','Spectre':'spec','Medusa':'dusa','Drow Ranger':'drow','Arc Warden':'arc','Leshrac':'lesh','Necrophos':'necro','Outworld Destroyer':'od','Keeper of the Light':'kotl','Sniper':'sniper','Batrider':'bat','Broodmother':'brood','Visage':'visage','Enigma':'enigma','Mars':'mars'};
+let D=null,names=[],idx={},C=[],ROLES=[],P={},BD=null,IC={},HB={};
+const pic=(n,c)=>P[n]?`<img class="pic ${c||''}" src="${esc(P[n])}" alt="" loading="lazy">`:'';
+const st={en:[],al:[],ban:[],ps:{},pos:'5',sel:0,open:null};
+try{const s=JSON.parse(localStorage.getItem('d2s_pos')||'null');if(s&&/^[1-5]$/.test(s))st.pos=s}catch(e){}
+const parse=s=>{const o={};if(!s)return o;for(const e of s.split(';')){const [i,r,m,d,l]=e.split(':');(o[+i]||(o[+i]=[])).push({r:+r,m:+m,d:+d,l:l===''?null:+l})}return o};
+const K=250,shr=(d,m)=>d*m/(m+K);
+const LANEW=1.5,LANEB=0.3,RISKW=0.25;
+
+fetch('dados.json').then(r=>r.json()).then(j=>{
+  D=j;names=j.names;ROLES=j.roles;names.forEach((n,i)=>idx[n]=i);
+  C=j.heroes.map(h=>({...h,M:parse(h.M),S:parse(h.S)}));
+  $('#meta').textContent=`Patch ${j.patch} · ${j.mmr} MMR · atualizado em ${j.date.split('-').reverse().join('/')}`;
+  if(j.aviso){const w=document.createElement('div');w.className='aviso';w.textContent=j.aviso;$('#meta').after(w)}
+  lerLink();syncSeg();render();$('#q').focus();
+  fetch('retratos.json').then(r=>r.json()).then(p=>{P=p;render()}).catch(()=>{});
+  fetch('builds.json').then(r=>r.json()).then(b=>{BD=b;render()}).catch(()=>{BD={b:{},items:{}}});
+  fetch('itens.json').then(r=>r.json()).then(p=>{IC=p;render()}).catch(()=>{});
+  fetch('habilidades.json').then(r=>r.json()).then(p=>{HB=p;render()}).catch(()=>{});
+}).catch(e=>{$('#err').textContent=' Não consegui carregar os dados: '+e.message});
+
+const used=()=>new Set([...st.en,...st.al,...st.ban,...(st.me?[st.me]:[])]);
+function matches(q){
+  q=q.trim().toLowerCase();if(!q)return[];
+  const u=used();const out=[];
+  for(const n of names){if(u.has(n))continue;const l=n.toLowerCase(),a=(ALIAS[n]||'');
+    let s=-1;if(l.startsWith(q))s=0;else if(a.split(' ').some(x=>x===q))s=0.5;else if(l.split(/[\s-]/).some(w=>w.startsWith(q)))s=1;else if(a.split(' ').some(x=>x.startsWith(q)))s=1.5;else if(l.includes(q))s=2;
+    if(s>=0)out.push([s,n])}
+  return out.sort((a,b)=>a[0]-b[0]||a[1].localeCompare(b[1])).slice(0,6).map(x=>x[1]);
+}
+const rolesOf=n=>ROLES[idx[n]]||[20,20,20,20,20];
+function guessPos(n,side){
+  const taken=new Set(st[side].map(x=>st.ps[x]));
+  const r=rolesOf(n).map((v,i)=>[v,i+1]).sort((a,b)=>b[0]-a[0]);
+  const free=r.find(([v,p])=>v>=10&&!taken.has(p));
+  return (free||r[0])[1];
+}
+function add(n,side){
+  if(!n)return;
+  if(side==='me'){for(const k of['en','al','ban'])st[k]=st[k].filter(x=>x!==n);st.me=n;st.meOpen=null;$('#q').value='';st.sel=0;render();$('#q').focus();return}
+  if(st.me===n){st.me=null;st.meOpen=null}
+  const lim={en:5,al:4,ban:99}[side];if(st[side].length>=lim)return;
+  for(const k of['en','al','ban'])st[k]=st[k].filter(x=>x!==n);
+  st[side].push(n);if(side!=='ban')st.ps[n]=guessPos(n,side);
+  $('#q').value='';st.sel=0;render();$('#q').focus();
+}
+function drawSug(){
+  const m=matches($('#q').value);if(st.sel>=m.length)st.sel=0;
+  $('#sug').innerHTML=m.map((n,i)=>`<li class="${i===st.sel?'on':''}">${pic(n,'s')}<span class="nm">${esc(n)}</span><button class="b-en" data-a="en" data-n="${esc(n)}">Inimigo</button><button class="b-al" data-a="al" data-n="${esc(n)}">Aliado</button><button class="b-ban" data-a="ban" data-n="${esc(n)}">Ban</button><button class="b-me" data-a="me" data-n="${esc(n)}" title="Ver a build deste herói como seu pick">Meu</button></li>`).join('');
+  return m;
+}
+function chips(side,cls){
+  const a=st[side];
+  $('#'+side).innerHTML=a.length?a.map(n=>side==='ban'
+    ?`<span class="chip ${cls}" data-rm="${esc(n)}" title="Remover">${pic(n,'s')}${esc(n)}</span>`
+    :`<span class="chip ${cls}"><span data-rm="${esc(n)}" title="Remover" class="hrow" style="gap:6px">${pic(n,'s')}${esc(n)}</span><button class="pb" data-cy="${esc(n)}" title="Trocar posição">${rtag(st.ps[n])}</button></span>`).join('')
+    :`<div class="empty">${side==='en'?'Nenhum inimigo ainda. A lista mostra os mais fortes do meta.':side==='al'?'Nenhum aliado ainda.':'Opcional.'}</div>`;
+}
+const sg=v=>(v>=0?'+':'')+v.toFixed(1);
+const cl=v=>v>0.05?'pos-v':v<-0.05?'neg-v':'';
+// pick the row for hero n at position p; fall back to all roles weighted by matches
+function pair(rows,p){
+  if(!rows)return null;
+  const ex=rows.find(x=>x.r===p);if(ex)return ex;
+  let m=0,s=0;for(const x of rows){m+=x.m;s+=x.m*x.d}
+  return m?{r:0,m,d:s/m,l:null,agg:true}:null;
+}
+function contrib(x){
+  if(!x)return{v:0,lane:false};
+  const base=shr(x.d,x.m);
+  if(x.l===null)return{v:base,lane:false};
+  return{v:base*LANEW+LANEB*shr(x.l,x.m),lane:true};
+}
+const PN=['','pos 1','pos 2','pos 3','pos 4','pos 5'];
+const RN=['','Carry','Mid','Offlane','Support','Hard Support'];const RI=['','<path d="M13.6 1.6 14.4 1.6 14.2 4.4 7 11.6 4.4 9 11.6 1.8Z" fill="#6b7fe0"/><path d="M3.2 8.6 7.4 12.8" stroke="#6b7fe0" stroke-width="1.7" stroke-linecap="round"/><path d="M2 14 4.4 11.6" stroke="#4b5bb0" stroke-width="2.2" stroke-linecap="round"/>','<path d="M2.5 2.5Q13.5 2.5 13.5 13.5" fill="none" stroke="#3aa6b0" stroke-width="1.7"/><path d="M2.5 2.5 13.5 13.5" stroke="#3aa6b0" stroke-width=".9"/><path d="M4 12 11.8 4.2M11.8 4.2 9 4.4M11.8 4.2 11.6 7" fill="none" stroke="#3aa6b0" stroke-width="1.4" stroke-linecap="round"/>','<path d="M8 1.2 14.2 3.4V8c0 3.6-3.1 6-6.2 7C4.9 14 1.8 11.6 1.8 8V3.4Z" fill="#e08a1e"/><path d="M8.9 3.6 5.9 8.6H8L7.1 12.4 10.3 7.2H8.2Z" fill="#2a1a05"/>','<path d="M8.4 1.2c2.1 2.4 3.2 4.3 2.2 6.5-.6 1.4-1.8 2-2.7 2-1.6 0-2.6-1.2-2.5-2.7.1-1.4 1.3-2.1 1.5-3.5.6.8.8 1.4.8 2.2.8-1 1-2.6.7-4.5Z" fill="#e0483a"/><path d="M1.2 10.8H5l4.1 1.3 4.8-1.7c.9-.3 1.4.9.5 1.4l-4.8 2.6-5.6-.6H1.2Z" fill="#b8c0c4"/>','<path d="M7.6 1.4 8.3 3.7 10.6 4.4 8.3 5.1 7.6 7.4 6.9 5.1 4.6 4.4 6.9 3.7Z" fill="#3ec98a"/><circle cx="12" cy="2.6" r="1.1" fill="#3ec98a"/><circle cx="11.8" cy="7.4" r=".8" fill="#3ec98a"/><path d="M1.2 10.8H5l4.1 1.3 4.8-1.7c.9-.3 1.4.9.5 1.4l-4.8 2.6-5.6-.6H1.2Z" fill="#b8c0c4"/>'];
+const ric=p=>RI[p]?`<svg class="ric" viewBox="0 0 16 16" aria-hidden="true">${RI[p]}</svg>`:'';
+const rtag=p=>`${ric(p)}${RN[p]||('pos '+p)}`;
+
+const ROLEURL=['','carry','mid','offlane','support','hard-support'];
+function score(c){
+  const meta=0.5*shr(c.wr-50,c.m)+0.5*(c.r-50)/10;let ct=0,sy=0;const det=[];
+  for(const n of st.en){const x=pair(c.M[idx[n]],st.ps[n]);if(x){const q=contrib(x);ct+=q.v;det.push(['vs '+n,q.v])}else det.push(['vs '+n+' s/ dados',0])}
+  for(const n of st.al){const x=pair(c.S[idx[n]],st.ps[n]);if(x){const q=contrib(x);sy+=q.v;det.push(['c/ '+n,q.v])}else det.push(['c/ '+n+' s/ dados',0])}
+  // risk: strongest counters still available for the enemy's open positions
+  const left=5-st.en.length;let risk=0,threats=[];
+  if(left>0){
+    const u=used(),taken=new Set(st.en.map(n=>st.ps[n]));
+    for(const [i,rows] of Object.entries(c.M)){
+      const n=names[i];if(u.has(n))continue;const rf=rolesOf(n);
+      let worst=0;for(const x of rows){if(taken.has(x.r)||rf[x.r-1]<15)continue;const v=shr(x.d,x.m);if(v<worst)worst=v}
+      if(worst<=-1.5)threats.push([n,worst]);
+    }
+    threats.sort((a,b)=>a[1]-b[1]);
+    const k=Math.min(2,left);risk=RISKW*threats.slice(0,k).reduce((s,t)=>s+t[1],0);
+  }
+  const wc=(st.al.length||st.en.length)?winChance([...teamA(),[c.n,c.p]],teamE()):50;
+  return {c,meta,ct,sy,risk,threats:threats.slice(0,3),t:meta+ct+sy+risk,det,wc};
+}
+function itm(sl,sub){const nm=(BD&&BD.items[sl])||NOMEX[sl]||sl.replace(/_/g,' ');return `<span class="ii" title="${esc(nm)}">${IC[sl]?`<img src="${esc(IC[sl])}" alt="${esc(nm)}">`:`<span class="noimg">${esc(nm)}</span>`}${sub?`<span>${esc(sub)}</span>`:''}</span>`}
+// "Contra este draft": tabela própria (não vem do site) de ameaças por herói e itens que respondem
+const AMEACA={
+ inv:{n:'invisível',h:'Riki,Clinkz,Weaver,Bounty Hunter,Nyx Assassin,Templar Assassin,Mirana,Treant Protector,Sand King,Invoker'},
+ ilu:{n:'ilusões e unidades',h:'Phantom Lancer,Naga Siren,Terrorblade,Chaos Knight,Meepo,Broodmother,Lycan,Nature\'s Prophet,Arc Warden,Visage,Lone Druid,Spectre'},
+ mag:{n:'muito dano mágico',h:'Lina,Zeus,Leshrac,Skywrath Mage,Queen of Pain,Lion,Necrophos,Invoker,Storm Spirit,Tinker,Pugna,Death Prophet,Jakiro,Puck,Earthshaker,Ember Spirit,Viper,Venomancer,Huskar,Timbersaw,Witch Doctor,Outworld Destroyer,Keeper of the Light,Grimstroke,Dark Willow,Snapfire,Sand King,Batrider,Phoenix,Muerta,Ancient Apparition,Shadow Fiend,Kez'},
+ fis:{n:'muito dano físico',h:'Phantom Assassin,Juggernaut,Ursa,Slark,Troll Warlord,Faceless Void,Sven,Lifestealer,Drow Ranger,Sniper,Templar Assassin,Monkey King,Chaos Knight,Wraith King,Morphling,Luna,Medusa,Gyrocopter,Clinkz,Weaver,Riki,Anti-Mage,Spectre,Terrorblade,Phantom Lancer,Night Stalker,Bloodseeker,Razor,Lycan,Marci,Windranger,Alchemist,Kez'},
+ ini:{n:'iniciação e pegada',h:'Pudge,Clockwerk,Spirit Breaker,Batrider,Magnus,Enigma,Tidehunter,Earthshaker,Mars,Primal Beast,Axe,Legion Commander,Centaur Warrunner,Sand King,Slardar,Night Stalker,Storm Spirit,Void Spirit,Puck,Faceless Void,Beastmaster,Kunkka,Dawnbreaker,Bounty Hunter,Riki,Slark,Nyx Assassin'},
+ cc1:{n:'controle em alvo único',h:'Doom,Legion Commander,Lion,Shadow Shaman,Bane,Beastmaster,Batrider,Bloodseeker,Grimstroke,Necrophos,Skywrath Mage,Lina,Disruptor,Dark Willow,Rubick,Pugna,Vengeful Spirit,Ogre Magi,Winter Wyvern'},
+ cura:{n:'cura e regeneração',h:'Alchemist,Necrophos,Huskar,Lifestealer,Oracle,Dazzle,Omniknight,Abaddon,Wraith King,Morphling,Undying,Chen,Io,Warlock,Treant Protector,Witch Doctor,Enchantress,Dragon Knight,Timbersaw,Slark,Underlord'},
+ pas:{n:'passivas fortes (Break)',h:'Bristleback,Phantom Assassin,Spectre,Faceless Void,Slark,Huskar,Timbersaw,Medusa,Anti-Mage,Ursa,Riki,Viper,Chaos Knight,Monkey King,Weaver,Troll Warlord,Sniper'}
+};
+// respostas: [core (pos 1-3), suporte (pos 4-5)]; 'sempre' = sugere mesmo se o herói não costuma comprar
+const RESP={
+ inv:{c:['dust','gem','ward_sentry'],s:['dust','ward_sentry','gem'],sempre:1},
+ ilu:{c:['mjollnir','bfury','shivas_guard','radiance','gungir','crimson_guard'],s:['shivas_guard','crimson_guard']},
+ mag:{c:['black_king_bar','pipe','eternal_shroud'],s:['glimmer_cape','pipe','black_king_bar','eternal_shroud'],sempre:1},
+ fis:{c:['blade_mail','solar_crest','heavens_halberd','butterfly','assault','ghost'],s:['ghost','pavise','solar_crest','force_staff'],sempre:1},
+ ini:{c:['black_king_bar','blink','force_staff','aeon_disk'],s:['force_staff','glimmer_cape','aeon_disk','cyclone'],sempre:1},
+ cc1:{c:['sphere','lotus_orb','black_king_bar'],s:['lotus_orb','sphere'],sempre:1},
+ cura:{c:['skadi','shivas_guard','spirit_vessel'],s:['spirit_vessel','urn_of_shadows'],sempre:1},
+ pas:{c:['silver_edge'],s:['silver_edge']}
+};
+const NOMEX={dust:'Dust of Appearance',gem:'Gem of True Sight',ghost:'Ghost Scepter',ward_sentry:'Sentry Ward',eternal_shroud:'Eternal Shroud',crimson_guard:'Crimson Guard',gungir:'Gleipnir',bfury:'Battle Fury',sphere:"Linken's Sphere",skadi:'Eye of Skadi'};
+// item que só evolui para outro: se os dois aparecem, fica só o evoluído (ex.: Pavise -> Solar Crest)
+// só itens com UMA evolução possível (Urn vira Vessel ou Essence Distiller, então fica de fora)
+const EVOL={pavise:'solar_crest'};
+const fam=i=>EVOL[i]||i;
+// controle principal atravessa imunidade mágica (BKB não protege)
+const FURABKB=new Set(['Beastmaster','Bane','Batrider','Enigma','Magnus','Doom','Legion Commander','Faceless Void','Axe','Spirit Breaker','Pudge','Primal Beast','Winter Wyvern']);
+const TAGS={};for(const [k,v] of Object.entries(AMEACA))for(const h of v.h.split(','))(TAGS[h]||(TAGS[h]=[])).push(k);
+function contra(c,b){
+  if(!st.en.length)return[];
+  const sup=c.p>=4,rate=(b&&b.r)||{};const T={};
+  for(const e of st.en)for(const k of (TAGS[e]||[]))(T[k]||(T[k]=[])).push(e);
+  // heróis cujo controle principal atravessa BKB: para eles a BKB não serve como resposta de iniciação/controle
+  const order=[];
+  for(const [k,quem] of Object.entries(T)){
+    if(k==='ini'||k==='cc1'){const ok=quem.filter(q=>!FURABKB.has(q)),fura=quem.filter(q=>FURABKB.has(q));
+      if(ok.length)order.push([k,ok,false]);if(fura.length)order.push([k,fura,true]);}
+    else order.push([k,quem,false]);
+  }
+  order.sort((a,b)=>b[1].length-a[1].length);
+  const lst=(R,noB)=>(sup?R.s:R.c).filter(i=>!(noB&&i==='black_king_bar'));
+  const out=[],usados=new Set();
+  for(const [k,quem,noB] of order){
+    const R=RESP[k],lista=lst(R,noB);
+    const bought=lista.filter(i=>(rate[i]||0)>=2).sort((x,y)=>(rate[y]||0)-(rate[x]||0));
+    let it=bought[0];
+    if(!it&&R.sempre)it=lista[0];
+    if(!it)continue;
+    // o mesmo item já resolve outra ameaça: junta na mesma linha
+    const ja=out.find(o=>fam(o.it)===fam(it));if(ja){ja.mais.push([k,quem]);if(EVOL[ja.it]===it){ja.it=it;ja.taxa=rate[it]||0}continue}
+    usados.add(it);out.push({it,k,quem,taxa:rate[it]||0,mais:[]});
+    if(out.length>=5)break;
+  }
+  // menos de 5: completa com a segunda opção das ameaças mais fortes
+  for(const [k,quem,noB] of order){if(out.length>=5)break;
+    const R=RESP[k],lista=lst(R,noB);
+    const alt=[...lista].sort((x,y)=>(rate[y]||0)-(rate[x]||0)).find(i=>!out.some(o=>fam(o.it)===fam(i))&&(rate[i]||0)>=2);
+    if(alt)out.push({it:alt,k,quem,taxa:rate[alt]||0,mais:[]});}
+  // componente que tem a evolução entre as respostas: mostra direto a evolução
+  for(const o of out){const up=EVOL[o.it];if(up&&(sup?RESP[o.k].s:RESP[o.k].c).includes(up)){o.it=up;o.taxa=Math.max(rate[up]||0,o.taxa)}}
+  return out;
+}
+// lane: quem divide a lane com o herói na posição dele (pos 5 com pos 1 contra pos 3+4; pos 4 com pos 3 contra pos 1+5; mid contra mid)
+const LP={1:{a:[5],e:[3,4]},2:{a:[],e:[2]},3:{a:[4],e:[1,5]},4:{a:[3],e:[1,5]},5:{a:[1],e:[3,4]}};
+function laneRow(rows,p){const x=rows&&rows.find(r=>r.r===p);return x&&x.l!==null?x:null}
+function cardLane(c){
+  const L=LP[c.p];if(!L)return '';
+  const al=st.al.filter(n=>L.a.includes(st.ps[n])).map(n=>[n,laneRow(c.S[idx[n]],st.ps[n])]).filter(([n,x])=>x);
+  const en=st.en.filter(n=>L.e.includes(st.ps[n])).map(n=>[n,laneRow(c.M[idx[n]],st.ps[n])]).filter(([n,x])=>x);
+  const ttl=(n,x)=>esc(`${n} (${RN[x.r]}): vantagem de lane aos 10 min ${sg(x.l)}% em ${x.m} jogos`);
+  let bad=[];
+  const takenE=new Set(st.en.map(n=>st.ps[n])),openE=L.e.filter(p=>!takenE.has(p));
+  if(openE.length&&st.en.length<5){
+    const u=used(),w=[];
+    for(const [i,rows] of Object.entries(c.M)){const n=names[i];if(u.has(n))continue;const rf=rolesOf(n);
+      for(const x of rows)if(openE.includes(x.r)&&x.l!==null&&x.m>=40&&rf[x.r-1]>=15)w.push([n,x])}
+    w.sort((a,b)=>shr(a[1].l,a[1].m)-shr(b[1].l,b[1].m));
+    bad=w.filter(([n,x])=>x.l<=-2).slice(0,2);
+  }
+  if(!al.length&&!en.length&&!bad.length)return '';
+  const rowL=([n,x],cls)=>`<div class="dc-r${cls?' '+cls:''}" title="${ttl(n,x)}"><span>${pic(n,'s')}${esc(n)}</span><b class="${cl(x.l)}">${sg(x.l)}%</b></div>`;
+  const col=(tit,rows,cls)=>rows.length?`<div class="dc"><div class="dc-h">${tit}</div>${rows.map(r=>rowL(r,cls)).join('')}</div>`:'';
+  return `<div class="dcs lane"><div class="lane-h">Lane aos 10 min</div>${col('Com o parceiro',al)}${col('Contra',en)}${col('Difícil se vier',bad,'maybe')}</div>`;
+}
+function cardContra(c){
+  if(!st.en.length||!BD)return '';const ct=contra(c,BD.b[c.n+'@'+c.p]).slice(0,5);if(!ct.length)return '';
+  const why=x=>[[x.k,x.quem],...x.mais].map(([k,q])=>`vs ${q.join(', ')} (${AMEACA[k].n})`).join(' · ');
+  return `<div class="cc"><span class="cc-l">Itens contra o draft</span>${ct.map(x=>{const nm=(BD.items[x.it])||NOMEX[x.it]||x.it;return `<span class="cc-i" title="${esc(nm+' — '+why(x))}">${IC[x.it]?`<img src="${esc(IC[x.it])}" alt="">`:''}<span><b>${esc(nm)}</b> <em>vs ${esc([...new Set([x.quem,...x.mais.map(m=>m[1])].flat())].join(', '))}</em></span></span>`}).join('')}</div>`;
+}
+function abl(sl,sub){const nm=(BD&&BD.abil&&BD.abil[sl])||sl;return `<span class="ii" title="${esc(nm)}">${HB[sl]?`<img src="${esc(HB[sl])}" alt="${esc(nm)}">`:`<span class="noimg">${esc(nm)}</span>`}<span>${esc(sub)}</span></span>`}
+function buildHTML(c){
+  const link=`https://dota2protracker.com/hero/${encodeURIComponent(c.n)}?section=builds&role=${ROLEURL[c.p]}`;
+  const b=BD&&BD.b[c.n+'@'+c.p];
+  if(!BD)return `<div class="build"><div class="empty">Carregando build…</div></div>`;
+  if(!b)return `<div class="build"><div class="empty">Ainda não tenho a build deste herói nesta posição. <a href="${esc(link)}" target="_blank" rel="noopener" style="color:var(--gold)">Ver no Dota2ProTracker ↗</a></div></div>`;
+  const row=(t,h)=>h?`<div class="brow"><span>${t}</span><div class="its">${h}</div></div>`:'';
+  const ct=contra(c,b);
+  return `<div class="build">
+    ${ct.length?`<div class="ctr"><div class="ctr-h">Contra este draft</div><div class="ctr-l">${ct.map(x=>`<div class="ctr-i">${itm(x.it,'')}<div><b>${esc((BD.items[x.it])||NOMEX[x.it]||x.it)}</b><span>${[[x.k,x.quem],...x.mais].map(([k,q])=>`vs ${esc(q.join(', '))} (${AMEACA[k].n})`).join(' · ')}${x.taxa>=2?` · ${x.taxa}% compram`:` · <em class="sug-n">Sugestão: ${x.taxa?`só ${x.taxa}% compram`:'ninguém fez até agora'} com este herói</em>`}</span></div></div>`).join('')}</div></div>`:''}
+    ${row('Iniciais',b.s.map(([s,q])=>itm(s,q>1?'x'+q:'')).join(''))}
+    ${row('Começo',b.e.map(([s,m])=>itm(s,m+' min')).join(''))}
+    ${row('Core',b.c.map(([s,m])=>itm(s,m+' min')).join('<span class="ar">›</span>'))}
+    ${row('Situacional',b.x.map(([s,r])=>itm(s,Math.round(r)+'%')).join(''))}
+    ${b.n?row('Neutros',`<div class="neu">${b.n.map(([t,its,en])=>`<div class="nt"><span class="tl">T${t}</span>${its.map(([sl,p])=>itm(sl,Math.round(p)+'%')).join('')}${en?`<span class="ench">${itm(en[0],Math.round(en[1])+'%')}</span>`:''}</div>`).join('')}</div>`):''}
+    ${b.k?row('Skills',`<div><div class="sk">${b.k.map((a,i)=>abl(a,String(i+1))).join('')}</div><div class="leg">${[...new Set(b.k)].map(a=>`<span>${HB[a]?`<img src="${esc(HB[a])}" alt="">`:''}${esc((BD.abil&&BD.abil[a])||a)} <em>x${b.k.filter(x=>x===a).length}</em></span>`).join('')}</div></div>`):''}
+    ${b.t?row('Talentos',`<div class="tal">${b.t.map(([l,a,p,o,q])=>`<div><b>${l}</b><span>${esc(a)}</span><em>${Math.round(p)}% escolhem</em></div>`).join('')}</div>`):''}
+    <div class="bfoot"><span>Build mais jogada${b.g?` · ${b.g} partidas`:''}${b.w?` · ${b.w}% de vitória`:''} · minutos = tempo médio de compra · % = quantos compram · skills = níveis 1 a 10 · neutros: item mais pego no tier e encantamento (redondo)</span><a href="${esc(link)}" target="_blank" rel="noopener">Build completa ↗</a></div>
+  </div>`;
+}
+// chance de vitória: soma (com redução) meta de cada herói + confrontos aliado x inimigo + sinergias dentro de cada time
+const WCK=0.3;
+function entry(n,p){let b=null;for(const c of C){if(c.n!==n)continue;if(c.p===p)return c;if(!b||c.m>b.m)b=c}return b}
+function pairD(c,rowsKey,j,p){if(!c)return null;const x=pair(c[rowsKey][idx[j]],p);return x?shr(x.d,x.m):null}
+function winChance(A,E){ // A,E: [[nome,pos],...]
+  let t=0,n=0;
+  const base=([h,p])=>{const c=entry(h,p);return c?shr(c.wr-50,c.m):0};
+  for(const a of A)t+=base(a);for(const e of E)t-=base(e);
+  for(const [a,pa] of A)for(const [e,pe] of E){const ca=entry(a,pa),ce=entry(e,pe);const v1=pairD(ca,'M',e,pe),v2=pairD(ce,'M',a,pa);const v=[v1,v2===null?null:-v2].filter(v=>v!==null);if(v.length){t+=v.reduce((x,y)=>x+y,0)/v.length;n++}}
+  const syn=(T,sgn)=>{for(let i=0;i<T.length;i++)for(let k=i+1;k<T.length;k++){const [a,pa]=T[i],[b,pb]=T[k];const v=[pairD(entry(a,pa),'S',b,pb),pairD(entry(b,pb),'S',a,pa)].filter(v=>v!==null);if(v.length)t+=sgn*v.reduce((x,y)=>x+y,0)/v.length}};
+  syn(A,1);syn(E,-1);
+  return Math.max(25,Math.min(75,50+WCK*t));
+}
+const teamA=()=>st.al.map(n=>[n,st.ps[n]]),teamE=()=>st.en.map(n=>[n,st.ps[n]]);
+function drawWC(){
+  const el=$('#wc');if(!D||(!st.al.length&&!st.en.length)){el.innerHTML='';return}
+  const w=winChance(teamA(),teamE());const k=st.al.length+st.en.length;
+  el.innerHTML=`<div class="wc"><div class="wc-lab">Chance de vitória</div><div class="wc-top"><span class="a">Seu time ${w.toFixed(0)}%</span><span class="e">${(100-w).toFixed(0)}% Inimigos</span></div>
+  <div class="wc-bar"><i style="width:${w.toFixed(1)}%"></i></div>
+  <small>Com ${k} de 9 heróis marcados (sem o seu pick). Cada sugestão abaixo mostra como fica a chance se você pegar ela. É uma estimativa pelos counters, sinergias e win rate do site.</small></div>`;
+}
+function render(){
+  chips('en','en');chips('al','al');chips('ban','ban');
+  $('#en-n').textContent=st.en.length+'/5';$('#al-n').textContent=st.al.length+'/4';$('#ban-n').textContent=st.ban.length;
+  drawSug();
+  if(!D)return;
+  drawWC();
+  const u=used();
+  if(!st.en.length&&!st.al.length&&!st.ban.length&&!st.me&&!st.meta){
+    $('#rtitle').textContent='Melhores picks';
+    $('#list').innerHTML=`<div class="start"><b>Marque os heróis do draft para ver as sugestões.</b><span>Digite um herói na busca e marque como inimigo, aliado ou ban. A lista aparece e se ajusta a cada herói.</span><button type="button" id="show-meta">Vou pickar primeiro: ver os mais fortes do meta</button></div>`;
+    return;
+  }
+  const pool=C.filter(c=>!u.has(c.n)&&st.pos.includes(String(c.p)));
+  const R=pool.map(score).sort((a,b)=>b.t-a.t).slice(0,15);
+  $('#rtitle').textContent=st.en.length||st.al.length?'Melhores picks para este draft':'Melhores picks agora (meta)';
+  const mine=meCard();
+  $('#list').innerHTML=mine+(R.length?R.map((r,i)=>itemHTML(r,i,false)).join(''):'<div class="empty">Nenhum herói disponível com esses filtros.</div>');
+}
+function itemHTML(r,i,mine){
+  return `<div class="it ${mine?'mine':i===0?'first':''}">
+    <div class="rk">${mine?'★':i+1}</div>
+    <div class="hrow">${pic(r.c.n)}<div><span class="hn">${esc(r.c.n)}</span>${mine?`<button type="button" class="me-x" data-me-x title="Tirar seu pick">Trocar</button>`:''}<span class="pos">${rtag(r.c.p)} · ${r.c.wr.toFixed(1)}% em ${r.c.m} jogos</span></div></div>
+    <div class="sc ${cl(r.t)}">${sg(r.t)}<button type="button" class="bld" data-b="${esc(r.c.n+'@'+r.c.p)}" aria-expanded="${st.open===r.c.n+'@'+r.c.p}">Build</button></div>
+    <div class="parts">${st.al.length||st.en.length?`<span>Vitória <b class="${cl(r.wc-50)}">${r.wc.toFixed(0)}%</b></span>`:''}<span>Meta <b class="${cl(r.meta)}">${sg(r.meta)}</b></span>${st.en.length?`<span>Counter <b class="${cl(r.ct)}">${sg(r.ct)}</b></span>`:''}${st.al.length?`<span>Sinergia <b class="${cl(r.sy)}">${sg(r.sy)}</b></span>`:''}${r.risk?`<span>Risco <b class="neg-v">${sg(r.risk)}</b></span>`:''}</div>
+    ${cardLane(r.c)}
+    ${r.det.length?detCols(r.det):''}
+    ${r.threats.length?`<div class="risk">Cuidado com: ${r.threats.map(([n,v])=>`${esc(n)} <b>${sg(v)}</b>`).join(', ')}</div>`:''}
+    ${st.open===r.c.n+'@'+r.c.p?buildHTML(r.c):''}
+  </div>`;
+}
+// seu pick: herói que você escolheu, mesmo fora do top 15
+function meCard(){
+  if(!st.me)return '';
+  const op=C.filter(c=>c.n===st.me);
+  if(!op.length)return `<div class="it mine"><div class="rk">★</div><div class="hrow">${pic(st.me)}<div><span class="hn">${esc(st.me)}</span><button type="button" class="me-x" data-me-x>Trocar</button><span class="pos">Ainda não tenho dados desse herói em nenhuma posição.</span></div></div><div></div></div>`;
+  let c=op.find(c=>String(c.p)===st.pos),aviso='';
+  if(!c){c=op.sort((a,b)=>b.m-a.m)[0];aviso=`<div class="me-av">Sem dados de ${esc(st.me)} na posição escolhida; mostrando ${RN[c.p]}, onde ele é mais jogado.</div>`}
+  const k=c.n+'@'+c.p;if(st.meOpen!==k){st.meOpen=k;st.open=k}
+  return `<div class="me-h">Seu pick</div>${itemHTML(score(c),0,true).replace('<div class="parts">',aviso+'<div class="parts">')}<div class="me-h">Sugestões</div>`;
+}
+function detCols(det){
+  const col=(pre,tit)=>{const L=det.filter(([l])=>l.startsWith(pre));if(!L.length)return '';
+    return `<div class="dc"><div class="dc-h">${tit}</div>${L.map(([l,v])=>{const n=l.slice(pre.length).replace(' s/ dados','');return `<div class="dc-r"><span>${pic(n,'s')}${esc(n)}</span><b class="${cl(v)}">${l.endsWith('s/ dados')?'s/ dados':sg(v)}</b></div>`}).join('')}</div>`};
+  return `<div class="dcs">${col('vs ','Contra inimigos')}${col('c/ ','Com aliados')}</div>`;
+}
+function lerLink(){const h=location.hash.slice(1);if(!h.includes('='))return;let tem=false;
+  for(const par of h.split('&')){const [k,v]=par.split('=');if(!v)continue;
+    if(k==='p'&&/^[1-5]$/.test(v)){st.pos=v;continue}
+    if(k==='m'){const n=decodeURIComponent(v);if(n in idx){st.me=n;tem=true}continue}
+    const side={e:'en',a:'al',b:'ban'}[k];if(!side)continue;
+    for(const it of v.split(',')){const [nn,p]=it.split('~');const n=decodeURIComponent(nn);if(!(n in idx)||st.en.includes(n)||st.al.includes(n)||st.ban.includes(n))continue;
+      if(st[side].length>={en:5,al:4,ban:99}[side])continue;st[side].push(n);tem=true;if(side!=='ban')st.ps[n]=/^[1-5]$/.test(p)?+p:guessPos(n,side)}}
+  if(tem)try{localStorage.setItem('pc_tut','1')}catch(e){}}
+function syncSeg(){document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',st.pos.includes(b.dataset.p)))}
+
+$('#q').addEventListener('input',()=>{st.sel=0;drawSug()});
+$('#q').addEventListener('keydown',e=>{
+  const m=matches($('#q').value);
+  if(e.key==='ArrowDown'){e.preventDefault();st.sel=Math.min(st.sel+1,m.length-1);drawSug()}
+  else if(e.key==='ArrowUp'){e.preventDefault();st.sel=Math.max(st.sel-1,0);drawSug()}
+  else if(e.key==='Enter'){e.preventDefault();add(m[st.sel],e.ctrlKey||e.metaKey||e.altKey?'ban':e.shiftKey?'al':'en')}
+  else if(e.key==='Escape'){$('#q').value='';drawSug()}
+  else if(e.key==='Backspace'&&!$('#q').value){const last=[...st.en,...st.al].pop();if(last){st.en=st.en.filter(x=>x!==last);st.al=st.al.filter(x=>x!==last);render()}}
+});
+document.addEventListener('click',e=>{
+  const a=e.target.closest('[data-a]');if(a){add(a.dataset.n,a.dataset.a);return}
+  const cy=e.target.closest('[data-cy]');if(cy){const n=cy.dataset.cy;st.ps[n]=st.ps[n]%5+1;render();$('#q').focus();return}
+  const r=e.target.closest('[data-rm]');if(r){const n=r.dataset.rm;for(const k of['en','al','ban'])st[k]=st[k].filter(x=>x!==n);render();$('#q').focus();return}
+  if(e.target.closest('#show-meta')){st.meta=true;render();return}
+  const mx=e.target.closest('[data-me-x]');if(mx){st.me=null;st.meOpen=null;st.open=null;render();$('#q').focus();return}
+  const bb=e.target.closest('[data-b]');if(bb){const k=bb.dataset.b;st.open=st.open===k?null:k;render();return}
+  const s=e.target.closest('.seg button');if(s){const p=s.dataset.p;st.pos=p;try{localStorage.setItem('d2s_pos',JSON.stringify(st.pos))}catch(e){}syncSeg();render();$('#q').focus()}
+});
+const rep=$('#rep');
+const ctxTxt=()=>{const pn=RN;const f=a=>a.length?a.map(n=>st.ps[n]?`${n} (${RN[st.ps[n]]})`:n).join(', '):'—';
+  return `Posição: ${pn[+st.pos]||st.pos}\nInimigos: ${f(st.en)}\nAliados: ${f(st.al)}\nBanidos: ${f(st.ban)}${st.me?`\nMeu pick: ${st.me}`:''}\nDados: patch ${D?D.patch:'?'} de ${D?D.date:'?'}`};
+const repBody=()=>`${$('#rep-txt').value.trim()||'(sem descrição)'}\n\n---\n${ctxTxt()}`;
+const repSync=()=>{$('#rep-ctx').textContent='Vai junto:\n'+ctxTxt();const t=$('#rep-txt').value.trim();
+  $('#rep-gh').href='https://github.com/pickcerto/pickcerto/issues/new?title='+encodeURIComponent('Problema: '+(t.split('\n')[0].slice(0,60)||'relato'))+'&body='+encodeURIComponent(repBody())};
+$('#bug').addEventListener('click',()=>{repSync();try{rep.showModal()}catch(e){rep.setAttribute('open','')}$('#rep-txt').focus()});
+$('#rep-txt').addEventListener('input',repSync);
+rep.addEventListener('click',e=>{if(e.target.closest('[data-rep-x]')||e.target===rep)rep.close()});
+$('#rep-copy').addEventListener('click',async()=>{const b=$('#rep-copy');const txt='PickCerto - relato\n'+repBody();
+  let ok=false;try{await navigator.clipboard.writeText(txt);ok=true}catch(e){try{const t=document.createElement('textarea');t.value=txt;document.body.appendChild(t);t.select();ok=document.execCommand('copy');t.remove()}catch(_){}}
+  b.textContent=ok?'Copiado! Agora é só colar na conversa':'Não consegui copiar; selecione o texto e copie';setTimeout(()=>b.textContent='Copiar relato',2500)});
+const PUB='https://pickcerto.github.io/';
+function linkDraft(){const f=a=>a.map(n=>encodeURIComponent(n)+(st.ps[n]?'~'+st.ps[n]:'')).join(',');const q=['p='+st.pos];
+  if(st.en.length)q.push('e='+f(st.en));if(st.al.length)q.push('a='+f(st.al));if(st.ban.length)q.push('b='+f(st.ban));if(st.me)q.push('m='+encodeURIComponent(st.me));
+  const base=/github\.io$/.test(location.hostname)?location.origin+location.pathname:PUB;return base+'#'+q.join('&')}
+$('#share').addEventListener('click',async()=>{const b=$('#share');const u=linkDraft();let ok=false;
+  try{await navigator.clipboard.writeText(u);ok=true}catch(e){try{const t=document.createElement('textarea');t.value=u;document.body.appendChild(t);t.select();ok=document.execCommand('copy');t.remove()}catch(_){}}
+  if(!ok)window.prompt('Copie o link:',u);else{b.textContent='Link do draft copiado!';setTimeout(()=>b.textContent='Compartilhar draft',2000)}});
+const tut=$('#tut');
+const openTut=()=>{try{tut.showModal()}catch(e){tut.setAttribute('open','')}};
+$('#help').addEventListener('click',openTut);
+document.querySelectorAll('.topb button').forEach(b=>b.addEventListener('click',()=>document.querySelectorAll('.topb button').forEach(x=>x.classList.toggle('on',x===b))));
+tut.addEventListener('click',e=>{if(e.target.closest('[data-tut-x]')||e.target===tut){tut.close();try{localStorage.setItem('pc_tut','1')}catch(_){}$('#q').focus()}});
+tut.addEventListener('close',()=>{try{localStorage.setItem('pc_tut','1')}catch(_){}});
+try{if(!localStorage.getItem('pc_tut')&&!location.hash.includes('='))setTimeout(openTut,300)}catch(e){}
+$('#clear').addEventListener('click',()=>{st.meta=false;st.en=[];st.al=[];st.ban=[];st.me=null;st.meOpen=null;st.open=null;st.ps={};$('#q').value='';render();$('#q').focus()});
+document.addEventListener('keydown',e=>{if(e.key==='/'&&document.activeElement!==$('#q')){e.preventDefault();$('#q').focus()}});
+}
+</script>
