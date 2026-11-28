@@ -189,6 +189,11 @@ kbd{font:600 12px Barlow,sans-serif;border:1px solid var(--line);border-bottom-w
 .tal b{font:700 14px "Barlow Condensed",sans-serif;color:var(--gold)}
 .tal em{font-style:normal;color:var(--mute);font-size:12px;white-space:nowrap}
 @media(max-width:520px){.brow{grid-template-columns:minmax(0,1fr)}}
+.rodape{margin-top:10px;padding-top:8px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--mute)}
+#usos{display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border:1px solid var(--line);border-radius:999px}
+#usos::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--rad)}
+#usos b{color:var(--ink);font-weight:600}
+#usos[hidden]{display:none}
 .novid{margin:0 0 14px;border:1px solid color-mix(in srgb,var(--gold) 40%,transparent);border-radius:10px;background:#0f1316;padding:10px 14px}
 .novid summary{cursor:pointer;font:700 17px "Barlow Condensed",sans-serif;color:var(--gold)}
 .nv-t{margin:10px 0 4px;font:700 13px "Barlow Condensed",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
@@ -333,7 +338,7 @@ button:focus-visible,.chip:focus-visible{outline:2px solid var(--gold);outline-o
           </ul>
         </details>
         <span id="err"></span>
-        <div style="margin-top:8px;font-size:12px">Estatísticas: Dota2ProTracker<span id="usos"></span></div>
+        <div class="rodape"><span>Estatísticas: Dota2ProTracker</span><span id="usos" hidden></span></div>
       </div>
     </div>
   </div>
@@ -664,7 +669,7 @@ function novidadesHTML(nv){
 const PUBSITE=/(^|\.)pickcerto\.github\.io$/.test(location.hostname);let usoContado=false;
 function contaUso(){if(usoContado||!PUBSITE)return;usoContado=true;try{window.goatcounter&&window.goatcounter.count&&window.goatcounter.count({path:'draft-montado',title:'Draft montado',event:true})}catch(e){}}
 if(PUBSITE){const g=document.createElement('script');g.async=true;g.src='https://gc.zgo.at/count.js';g.dataset.goatcounter='https://pickcerto.goatcounter.com/count';document.head.appendChild(g);
-  fetch('https://pickcerto.goatcounter.com/counter/draft-montado.json').then(r=>r.ok?r.json():null).then(j=>{if(j&&j.count)$('#usos').textContent=' · '+j.count+(j.count==='1'?' draft montado':' drafts montados')}).catch(()=>{})}
+  fetch('https://pickcerto.goatcounter.com/counter/draft-montado.json').then(r=>r.ok?r.json():null).then(j=>{if(j&&j.count){const u=$('#usos');u.innerHTML='<b>'+esc(j.count)+'</b> '+(j.count==='1'?'draft montado':'drafts montados');u.hidden=false}}).catch(()=>{})}
 function syncSeg(){document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',st.pos.includes(b.dataset.p)))}
 
 $('#q').addEventListener('input',()=>{st.sel=0;drawSug()});
