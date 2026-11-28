@@ -532,6 +532,8 @@ function contra(c,b){
     if(alt)out.push({it:alt,k,quem,taxa:rate[alt]||0,mais:[]});}
   // componente que tem a evolução entre as respostas: mostra direto a evolução
   for(const o of out){const up=EVOL[o.it];if(up&&(sup?RESP[o.k].s:RESP[o.k].c).includes(up)){o.it=up;o.taxa=Math.max(rate[up]||0,o.taxa)}}
+  // ordem: os mais comprados primeiro; sugestões (quase ninguém compra) sempre por último
+  out.sort((x,y)=>((y.taxa>=2)-(x.taxa>=2))||(y.taxa-x.taxa));
   return out;
 }
 // lane: quem divide a lane com o herói na posição dele (pos 5 com pos 1 contra pos 3+4; pos 4 com pos 3 contra pos 1+5; mid contra mid)
