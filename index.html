@@ -189,6 +189,17 @@ kbd{font:600 12px Barlow,sans-serif;border:1px solid var(--line);border-bottom-w
 .tal b{font:700 14px "Barlow Condensed",sans-serif;color:var(--gold)}
 .tal em{font-style:normal;color:var(--mute);font-size:12px;white-space:nowrap}
 @media(max-width:520px){.brow{grid-template-columns:minmax(0,1fr)}}
+.novid{margin:0 0 14px;border:1px solid color-mix(in srgb,var(--gold) 40%,transparent);border-radius:10px;background:#0f1316;padding:10px 14px}
+.novid summary{cursor:pointer;font:700 17px "Barlow Condensed",sans-serif;color:var(--gold)}
+.nv-t{margin:10px 0 4px;font:700 13px "Barlow Condensed",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.nv-t.up{color:var(--rad,#5ed17a)}.nv-t.dn{color:var(--dire)}
+.nv-r{margin:0;padding-left:18px;display:grid;gap:3px;font-size:14px}
+.nv-c{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:640px){.nv-c{grid-template-columns:1fr}}
+.nv-l{list-style:none;margin:0;padding:0;display:grid;gap:4px;font-size:14px}
+.nv-l li{display:flex;align-items:center;gap:8px}.nv-l li span{flex:1}.nv-l small{color:var(--mute)}
+.nv-l b.up{color:var(--rad,#5ed17a)}.nv-l b.dn{color:var(--dire)}.nv-l b{font-weight:600;font-variant-numeric:tabular-nums}
+.nv-f{margin:8px 0 0;font-size:12px;color:var(--mute)}
 .aviso{margin-top:6px;font-size:13px;color:#16130a;background:var(--gold);border-radius:6px;padding:4px 9px;display:inline-block}
 .pic{width:48px;height:27px;border-radius:4px;object-fit:cover;flex:none;display:block;background:#0b0e10}
 .pic.s{width:36px;height:20px;border-radius:3px}
@@ -368,8 +379,9 @@ fetch('dados.json').then(r=>r.json()).then(j=>{
   C=j.heroes.map(h=>({...h,M:parse(h.M),S:parse(h.S)}));
   $('#meta').textContent=`Patch ${j.patch} · ${j.mmr} MMR · atualizado em ${j.date.split('-').reverse().join('/')}`;
   if(j.aviso){const w=document.createElement('div');w.className='aviso';w.textContent=j.aviso;$('#meta').after(w)}
+  if(j.novidades)novidadesHTML(j.novidades);
   lerLink();syncSeg();render();$('#q').focus();
-  fetch('retratos.json').then(r=>r.json()).then(p=>{P=p;render()}).catch(()=>{});
+  fetch('retratos.json').then(r=>r.json()).then(p=>{P=p;render();if(D.novidades)novidadesHTML(D.novidades)}).catch(()=>{});
   fetch('builds.json').then(r=>r.json()).then(b=>{BD=b;render()}).catch(()=>{BD={b:{},items:{}}});
   fetch('itens.json').then(r=>r.json()).then(p=>{IC=p;render()}).catch(()=>{});
   fetch('habilidades.json').then(r=>r.json()).then(p=>{HB=p;render()}).catch(()=>{});
@@ -638,6 +650,16 @@ function lerLink(){const h=location.hash.slice(1);if(!h.includes('='))return;let
     for(const it of v.split(',')){const [nn,p]=it.split('~');const n=decodeURIComponent(nn);if(!(n in idx)||st.en.includes(n)||st.al.includes(n)||st.ban.includes(n))continue;
       if(st[side].length>={en:5,al:4,ban:99}[side])continue;st[side].push(n);tem=true;if(side!=='ban')st.ps[n]=/^[1-5]$/.test(p)?+p:guessPos(n,side)}}
   if(tem)try{localStorage.setItem('pc_tut','1')}catch(e){}}
+function novidadesHTML(nv){
+  const li=(a,cl)=>a.map(([n,p,x,y])=>`<li>${pic(n,'s')}<span>${esc(n)} <small>${RN[p]}</small></span><b class="${cl}">${x.toFixed(1)}% → ${y.toFixed(1)}%</b></li>`).join('');
+  const d=document.createElement('details');d.className='novid';
+  d.innerHTML=`<summary>Novidades do patch ${esc(nv.para)}</summary>`+
+   (nv.resumo&&nv.resumo.length?`<p class="nv-t">O que muda no jogo</p><ul class="nv-r">${nv.resumo.map(r=>`<li>${esc(r)}</li>`).join('')}</ul>`:'')+
+   `<div class="nv-c"><div><p class="nv-t up">Quem subiu</p><ul class="nv-l">${li(nv.subiu||[],'up')}</ul></div><div><p class="nv-t dn">Quem caiu</p><ul class="nv-l">${li(nv.caiu||[],'dn')}</ul></div></div>`+
+   `<p class="nv-f">Vitória no ${esc(nv.de)} → no ${esc(nv.para)}, 7000+ MMR.</p>`;
+  const old=document.querySelector('.novid');if(old){d.open=old.open;old.remove()}else{const k='pc_nv_'+nv.para;try{if(!localStorage.getItem(k)){d.open=true;localStorage.setItem(k,'1')}}catch(e){}}
+  $('.top').after(d);
+}
 function syncSeg(){document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',st.pos.includes(b.dataset.p)))}
 
 $('#q').addEventListener('input',()=>{st.sel=0;drawSug()});
