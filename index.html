@@ -195,7 +195,7 @@ kbd{font:600 12px Barlow,sans-serif;border:1px solid var(--line);border-bottom-w
 #usos b{color:var(--ink);font-weight:600}
 #usos[hidden]{display:none}
 .upg-w{display:inline-flex;flex-direction:column;align-items:center;gap:2px}
-.upg{font-size:10.5px;line-height:1.2;color:var(--gold);text-align:center;max-width:120px}
+.upg-mais{display:block;color:var(--muted,#9aa);font-size:10px}.upg{font-size:10.5px;line-height:1.2;color:var(--gold);text-align:center;max-width:120px}
 .ou-g{display:inline-flex;align-items:flex-start;gap:4px;padding:2px 6px;border:1px dashed var(--line);border-radius:8px}
 .ou{align-self:center;font-size:11px;color:var(--mute);margin:0 2px}
 .novid{margin:0 0 14px;border:1px solid color-mix(in srgb,var(--gold) 40%,transparent);border-radius:10px;background:#0f1316;padding:10px 14px}
@@ -573,9 +573,14 @@ const BOTAS=['arcane_boots','tranquil_boots','phase_boots','power_treads','boots
 const BOTA_ALT=new Set(['arcane_boots','tranquil_boots','phase_boots','power_treads']);
 // Evolução de um item para outro mais tarde (só quando quem joga com o herói costuma fazer: 2%+).
 const UPG={arcane_boots:'guardian_greaves',mekansm:'guardian_greaves',tranquil_boots:'boots_of_bearing',boots:'travel_boots',travel_boots:'travel_boots_2',urn_of_shadows:'spirit_vessel',pavise:'solar_crest',dagon:'dagon_5'};
+const UPG_PRECISA={guardian_greaves:['arcane_boots','mekansm'],boots_of_bearing:['tranquil_boots','ancient_janggo']};
+function nomeIt(u){return (BD&&BD.items[u])||NOMEX[u]||u.replace(/_/g,' ')}
 function itmU(s,sub,r,ja){const u=UPG[s];const p=u&&r[u];const t=u&&(p>=2)&&!ja.has(u);
-  const nm=t?((BD&&BD.items[u])||NOMEX[u]||u.replace(/_/g,' ')):'';
-  return t?`<span class="upg-w">${itm(s,sub)}<span class="upg" title="Mais tarde, ${Math.round(p)}% evoluem para ${esc(nm)}">↗ ${esc(nm)} ${Math.round(p)}%</span></span>`:itm(s,sub)}
+  if(!t)return itm(s,sub);const nm=nomeIt(u);
+  const falta=(UPG_PRECISA[u]||[]).filter(x=>x!==s&&!ja.has(x)).map(nomeIt);
+  const mais=falta.length?` <span class="upg-mais">+ ${esc(falta.join(' + '))}</span>`:'';
+  const tt=`Mais tarde, ${Math.round(p)}% evoluem para ${nm}`+(falta.length?` (precisa também de ${falta.join(' e ')})`:'');
+  return `<span class="upg-w">${itm(s,sub)}<span class="upg" title="${esc(tt)}">↗ ${esc(nm)}${mais} ${Math.round(p)}%</span></span>`}
 function botas(lista,b,sep){
   const r=(b&&b.r)||{};const ja=new Set([...(b.e||[]),...(b.c||[])].map(x=>x[0]));const alt=lista.filter(([s])=>BOTA_ALT.has(s));
   if(alt.length<2)return lista.map(([s,m])=>itmU(s,m+' min',r,ja)).join(sep);
