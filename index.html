@@ -194,6 +194,8 @@ kbd{font:600 12px Barlow,sans-serif;border:1px solid var(--line);border-bottom-w
 #usos::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--rad)}
 #usos b{color:var(--ink);font-weight:600}
 #usos[hidden]{display:none}
+.upg-w{display:inline-flex;flex-direction:column;align-items:center;gap:2px}
+.upg{font-size:10.5px;line-height:1.2;color:var(--gold);text-align:center;max-width:120px}
 .ou-g{display:inline-flex;align-items:flex-start;gap:4px;padding:2px 6px;border:1px dashed var(--line);border-radius:8px}
 .ou{align-self:center;font-size:11px;color:var(--mute);margin:0 2px}
 .novid{margin:0 0 14px;border:1px solid color-mix(in srgb,var(--gold) 40%,transparent);border-radius:10px;background:#0f1316;padding:10px 14px}
@@ -569,12 +571,17 @@ function abl(sl,sub){const nm=(BD&&BD.abil&&BD.abil[sl])||sl;return `<span class
 // Botas que são alternativas entre si (ninguém faz duas): mostra juntas como "A ou B", a mais comprada primeiro.
 const BOTAS=['arcane_boots','tranquil_boots','phase_boots','power_treads','boots_of_bearing','guardian_greaves'];
 const BOTA_ALT=new Set(['arcane_boots','tranquil_boots','phase_boots','power_treads']);
+// Evolução de um item para outro mais tarde (só quando quem joga com o herói costuma fazer: 2%+).
+const UPG={arcane_boots:'guardian_greaves',mekansm:'guardian_greaves',tranquil_boots:'boots_of_bearing',boots:'travel_boots',travel_boots:'travel_boots_2',urn_of_shadows:'spirit_vessel',pavise:'solar_crest',dagon:'dagon_5'};
+function itmU(s,sub,r,ja){const u=UPG[s];const p=u&&r[u];const t=u&&(p>=2)&&!ja.has(u);
+  const nm=t?((BD&&BD.items[u])||NOMEX[u]||u.replace(/_/g,' ')):'';
+  return t?`<span class="upg-w">${itm(s,sub)}<span class="upg" title="Mais tarde, ${Math.round(p)}% evoluem para ${esc(nm)}">↗ ${esc(nm)} ${Math.round(p)}%</span></span>`:itm(s,sub)}
 function botas(lista,b,sep){
-  const r=(b&&b.r)||{};const alt=lista.filter(([s])=>BOTA_ALT.has(s));
-  if(alt.length<2)return lista.map(([s,m])=>itm(s,m+' min')).join(sep);
+  const r=(b&&b.r)||{};const ja=new Set([...(b.e||[]),...(b.c||[])].map(x=>x[0]));const alt=lista.filter(([s])=>BOTA_ALT.has(s));
+  if(alt.length<2)return lista.map(([s,m])=>itmU(s,m+' min',r,ja)).join(sep);
   const ord=[...alt].sort((x,y)=>(r[y[0]]||0)-(r[x[0]]||0));
-  const grupo=`<span class="ou-g" title="Quem joga escolhe uma ou outra">${ord.map(([s,m])=>itm(s,(r[s]?Math.round(r[s])+'% · ':'')+m+' min')).join('<span class="ou">ou</span>')}</span>`;
-  const out=[];let pos=false;for(const it of lista){if(BOTA_ALT.has(it[0])){if(!pos){out.push(grupo);pos=true}}else out.push(itm(it[0],it[1]+' min'))}
+  const grupo=`<span class="ou-g" title="Quem joga escolhe uma ou outra">${ord.map(([s,m])=>itmU(s,(r[s]?Math.round(r[s])+'% · ':'')+m+' min',r,ja)).join('<span class="ou">ou</span>')}</span>`;
+  const out=[];let pos=false;for(const it of lista){if(BOTA_ALT.has(it[0])){if(!pos){out.push(grupo);pos=true}}else out.push(itmU(it[0],it[1]+' min',r,ja))}
   return out.join(sep);
 }
 function buildHTML(c){
