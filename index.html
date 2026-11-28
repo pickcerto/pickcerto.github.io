@@ -333,7 +333,7 @@ button:focus-visible,.chip:focus-visible{outline:2px solid var(--gold);outline-o
           </ul>
         </details>
         <span id="err"></span>
-        <div style="margin-top:8px;font-size:12px">Estatísticas: Dota2ProTracker</div>
+        <div style="margin-top:8px;font-size:12px">Estatísticas: Dota2ProTracker<span id="usos"></span></div>
       </div>
     </div>
   </div>
@@ -404,7 +404,7 @@ function guessPos(n,side){
   return (free||r[0])[1];
 }
 function add(n,side){
-  if(!n)return;
+  if(!n)return;contaUso();
   if(side==='me'){for(const k of['en','al','ban'])st[k]=st[k].filter(x=>x!==n);st.me=n;st.meOpen=null;$('#q').value='';st.sel=0;render();$('#q').focus();return}
   if(st.me===n){st.me=null;st.meOpen=null}
   const lim={en:5,al:4,ban:99}[side];if(st[side].length>=lim)return;
@@ -660,6 +660,11 @@ function novidadesHTML(nv){
   const old=document.querySelector('.novid');if(old){d.open=old.open;old.remove()}else{const k='pc_nv_'+nv.para;try{if(!localStorage.getItem(k)){d.open=true;localStorage.setItem(k,'1')}}catch(e){}}
   $('.top').after(d);
 }
+// Contagem de uso (GoatCounter, sem cookies): só no site público.
+const PUBSITE=/(^|\.)pickcerto\.github\.io$/.test(location.hostname);let usoContado=false;
+function contaUso(){if(usoContado||!PUBSITE)return;usoContado=true;try{window.goatcounter&&window.goatcounter.count&&window.goatcounter.count({path:'draft-montado',title:'Draft montado',event:true})}catch(e){}}
+if(PUBSITE){const g=document.createElement('script');g.async=true;g.src='https://gc.zgo.at/count.js';g.dataset.goatcounter='https://pickcerto.goatcounter.com/count';document.head.appendChild(g);
+  fetch('https://pickcerto.goatcounter.com/counter/draft-montado.json').then(r=>r.ok?r.json():null).then(j=>{if(j&&j.count)$('#usos').textContent=' · '+j.count+' drafts montados'}).catch(()=>{})}
 function syncSeg(){document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',st.pos.includes(b.dataset.p)))}
 
 $('#q').addEventListener('input',()=>{st.sel=0;drawSug()});
