@@ -194,6 +194,8 @@ kbd{font:600 12px Barlow,sans-serif;border:1px solid var(--line);border-bottom-w
 #usos::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--rad)}
 #usos b{color:var(--ink);font-weight:600}
 #usos[hidden]{display:none}
+.ou-g{display:inline-flex;align-items:flex-start;gap:4px;padding:2px 6px;border:1px dashed var(--line);border-radius:8px}
+.ou{align-self:center;font-size:11px;color:var(--mute);margin:0 2px}
 .novid{margin:0 0 14px;border:1px solid color-mix(in srgb,var(--gold) 40%,transparent);border-radius:10px;background:#0f1316;padding:10px 14px}
 .novid summary{cursor:pointer;font:700 17px "Barlow Condensed",sans-serif;color:var(--gold)}
 .nv-t{margin:10px 0 4px;font:700 13px "Barlow Condensed",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
@@ -564,6 +566,17 @@ function cardContra(c){
   return `<div class="cc"><span class="cc-l">Itens contra o draft</span>${ct.map(x=>{const nm=(BD.items[x.it])||NOMEX[x.it]||x.it;return `<span class="cc-i" title="${esc(nm+' — '+why(x))}">${IC[x.it]?`<img src="${esc(IC[x.it])}" alt="">`:''}<span><b>${esc(nm)}</b> <em>vs ${esc([...new Set([x.quem,...x.mais.map(m=>m[1])].flat())].join(', '))}</em></span></span>`}).join('')}</div>`;
 }
 function abl(sl,sub){const nm=(BD&&BD.abil&&BD.abil[sl])||sl;return `<span class="ii" title="${esc(nm)}">${HB[sl]?`<img src="${esc(HB[sl])}" alt="${esc(nm)}">`:`<span class="noimg">${esc(nm)}</span>`}<span>${esc(sub)}</span></span>`}
+// Botas que são alternativas entre si (ninguém faz duas): mostra juntas como "A ou B", a mais comprada primeiro.
+const BOTAS=['arcane_boots','tranquil_boots','phase_boots','power_treads','boots_of_bearing','guardian_greaves'];
+const BOTA_ALT=new Set(['arcane_boots','tranquil_boots','phase_boots','power_treads']);
+function botas(lista,b,sep){
+  const r=(b&&b.r)||{};const alt=lista.filter(([s])=>BOTA_ALT.has(s));
+  if(alt.length<2)return lista.map(([s,m])=>itm(s,m+' min')).join(sep);
+  const ord=[...alt].sort((x,y)=>(r[y[0]]||0)-(r[x[0]]||0));
+  const grupo=`<span class="ou-g" title="Quem joga escolhe uma ou outra">${ord.map(([s,m])=>itm(s,(r[s]?Math.round(r[s])+'% · ':'')+m+' min')).join('<span class="ou">ou</span>')}</span>`;
+  const out=[];let pos=false;for(const it of lista){if(BOTA_ALT.has(it[0])){if(!pos){out.push(grupo);pos=true}}else out.push(itm(it[0],it[1]+' min'))}
+  return out.join(sep);
+}
 function buildHTML(c){
   const link=`https://dota2protracker.com/hero/${encodeURIComponent(c.n)}?section=builds&role=${ROLEURL[c.p]}`;
   const b=BD&&BD.b[c.n+'@'+c.p];
@@ -574,8 +587,8 @@ function buildHTML(c){
   return `<div class="build">
     ${ct.length?`<div class="ctr"><div class="ctr-h">Contra este draft</div><div class="ctr-l">${ct.map(x=>`<div class="ctr-i">${itm(x.it,'')}<div><b>${esc((BD.items[x.it])||NOMEX[x.it]||x.it)}</b><span>${[[x.k,x.quem],...x.mais].map(([k,q])=>`vs ${esc(q.join(', '))} (${AMEACA[k].n})`).join(' · ')}${x.taxa>=2?` · ${x.taxa}% compram`:` · <em class="sug-n">Sugestão: ${x.taxa?`só ${x.taxa}% compram`:'ninguém fez até agora'} com este herói</em>`}</span></div></div>`).join('')}</div></div>`:''}
     ${row('Iniciais',b.s.map(([s,q])=>itm(s,q>1?'x'+q:'')).join(''))}
-    ${row('Começo',b.e.map(([s,m])=>itm(s,m+' min')).join(''))}
-    ${row('Core',b.c.map(([s,m])=>itm(s,m+' min')).join('<span class="ar">›</span>'))}
+    ${row('Começo',botas(b.e,b,''))}
+    ${row('Core',botas(b.c,b,'<span class="ar">›</span>'))}
     ${row('Situacional',b.x.map(([s,r])=>itm(s,Math.round(r)+'%')).join(''))}
     ${b.n?row('Neutros',`<div class="neu">${b.n.map(([t,its,en])=>`<div class="nt"><span class="tl">T${t}</span>${its.map(([sl,p])=>itm(sl,Math.round(p)+'%')).join('')}${en?`<span class="ench">${itm(en[0],Math.round(en[1])+'%')}</span>`:''}</div>`).join('')}</div>`):''}
     ${b.k?row('Skills',`<div><div class="sk">${b.k.map((a,i)=>abl(a,String(i+1))).join('')}</div><div class="leg">${[...new Set(b.k)].map(a=>`<span>${HB[a]?`<img src="${esc(HB[a])}" alt="">`:''}${esc((BD.abil&&BD.abil[a])||a)} <em>x${b.k.filter(x=>x===a).length}</em></span>`).join('')}</div></div>`):''}
