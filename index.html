@@ -189,6 +189,8 @@ kbd{font:600 12px Barlow,sans-serif;border:1px solid var(--line);border-bottom-w
 .tal b{font:700 14px "Barlow Condensed",sans-serif;color:var(--gold)}
 .tal em{font-style:normal;color:var(--mute);font-size:12px;white-space:nowrap}
 @media(max-width:520px){.brow{grid-template-columns:minmax(0,1fr)}}
+.outros{margin:2px 0 8px}.outros summary{cursor:pointer;font-size:12px;color:var(--gold);padding:4px 0}.outros .its{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.rodape a{color:inherit;text-decoration:underline dotted}
 .rodape{margin-top:10px;padding-top:8px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--mute)}
 #usos{display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border:1px solid var(--line);border-radius:999px}
 #usos::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--rad)}
@@ -342,7 +344,7 @@ button:focus-visible,.chip:focus-visible{outline:2px solid var(--gold);outline-o
           </ul>
         </details>
         <span id="err"></span>
-        <div class="rodape"><span>Estatísticas: Dota2ProTracker</span><span id="usos" hidden></span></div>
+        <div class="rodape"><span>Fornecido por <a href="https://stratz.com" target="_blank" rel="noopener">STRATZ</a></span><span id="usos" hidden></span></div>
       </div>
     </div>
   </div>
@@ -366,7 +368,7 @@ button:focus-visible,.chip:focus-visible{outline:2px solid var(--gold);outline-o
     <li><b>Abra a build</b><span>Clique em <em class="t-go">Build</em> no herói: itens contra este draft, itens iniciais, core, situacionais, neutros, skills e talentos.</span></li>
     <li><b>Já pegou seu herói?</b><span>Busque ele e clique em <em class="t-go">Meu</em>. Ele fica fixo no topo com a build aberta, mesmo que não esteja entre as sugestões.</span></li>
   </ol>
-  <p class="tut-d">Dicas: clique no nome de um herói marcado para tirar ele; clique em "pos" para trocar a posição dele. "Limpar draft" começa de novo. Os dados são de estatística de jogos do Dota 2 (7000+ MMR) e se atualizam a cada patch.</p>
+  <p class="tut-d">Dicas: clique no nome de um herói marcado para tirar ele; clique em "pos" para trocar a posição dele. "Limpar draft" começa de novo. Os dados são de estatística de jogos do Dota 2 (Divine e Immortal) e se atualizam todo dia.</p>
   <button type="button" class="tut-ok" data-tut-x>Entendi</button>
 </dialog>
 
@@ -386,7 +388,7 @@ const LANEW=1.5,LANEB=0.3,RISKW=0.25;
 fetch('dados.json').then(r=>r.json()).then(j=>{
   D=j;names=j.names;ROLES=j.roles;names.forEach((n,i)=>idx[n]=i);
   C=j.heroes.map(h=>({...h,M:parse(h.M),S:parse(h.S)}));
-  $('#meta').textContent=`Patch ${j.patch} · ${j.mmr} MMR · atualizado em ${j.date.split('-').reverse().join('/')}`;
+  $('#meta').textContent=`Patch ${j.patch} · ${j.mmr}${/\d/.test(j.mmr)?' MMR':''} · atualizado em ${j.date.split('-').reverse().join('/')}`;
   if(j.aviso){const w=document.createElement('div');w.className='aviso';w.textContent=j.aviso;$('#meta').after(w)}
   if(j.novidades)novidadesHTML(j.novidades);
   lerLink();syncSeg();render();$('#q').focus();
@@ -590,10 +592,10 @@ function botas(lista,b,sep){
   return out.join(sep);
 }
 function buildHTML(c){
-  const link=`https://dota2protracker.com/hero/${encodeURIComponent(c.n)}?section=builds&role=${ROLEURL[c.p]}`;
+  const link='https://stratz.com/heroes';
   const b=BD&&BD.b[c.n+'@'+c.p];
   if(!BD)return `<div class="build"><div class="empty">Carregando build…</div></div>`;
-  if(!b)return `<div class="build"><div class="empty">Ainda não tenho a build deste herói nesta posição. <a href="${esc(link)}" target="_blank" rel="noopener" style="color:var(--gold)">Ver no Dota2ProTracker ↗</a></div></div>`;
+  if(!b)return `<div class="build"><div class="empty">Ainda não tenho a build deste herói nesta posição. <a href="${esc(link)}" target="_blank" rel="noopener" style="color:var(--gold)">Ver na STRATZ ↗</a></div></div>`;
   const row=(t,h)=>h?`<div class="brow"><span>${t}</span><div class="its">${h}</div></div>`:'';
   const ct=contra(c,b);
   return `<div class="build">
@@ -602,10 +604,11 @@ function buildHTML(c){
     ${row('Começo',botas(b.e,b,''))}
     ${row('Core',botas(b.c,b,'<span class="ar">›</span>'))}
     ${row('Situacional',b.x.map(([s,r])=>itm(s,Math.round(r)+'%')).join(''))}
+    ${b.o&&b.o.length?`<details class="outros"><summary>Outros itens que os jogadores fazem (${b.o.length})</summary><div class="its">${b.o.map(([s,r,m])=>itm(s,r+'% · '+m+' min')).join('')}</div></details>`:''}
     ${b.n?row('Neutros',`<div class="neu">${b.n.map(([t,its,en])=>`<div class="nt"><span class="tl">T${t}</span>${its.map(([sl,p])=>itm(sl,Math.round(p)+'%')).join('')}${en?`<span class="ench">${itm(en[0],Math.round(en[1])+'%')}</span>`:''}</div>`).join('')}</div>`):''}
     ${b.k?row('Skills',`<div><div class="sk">${b.k.map((a,i)=>abl(a,String(i+1))).join('')}</div><div class="leg">${[...new Set(b.k)].map(a=>`<span>${HB[a]?`<img src="${esc(HB[a])}" alt="">`:''}${esc((BD.abil&&BD.abil[a])||a)} <em>x${b.k.filter(x=>x===a).length}</em></span>`).join('')}</div></div>`):''}
     ${b.t?row('Talentos',`<div class="tal">${b.t.map(([l,a,p,o,q])=>`<div><b>${l}</b><span>${esc(a)}</span><em>${Math.round(p)}% escolhem</em></div>`).join('')}</div>`):''}
-    <div class="bfoot"><span>Build mais jogada${b.g?` · ${b.g} partidas`:''}${b.w?` · ${b.w}% de vitória`:''} · minutos = tempo médio de compra · % = quantos compram · skills = níveis 1 a 10 · neutros: item mais pego no tier e encantamento (redondo)</span><a href="${esc(link)}" target="_blank" rel="noopener">Build completa ↗</a></div>
+    <div class="bfoot"><span>Build mais jogada${b.g?` · ${b.g} partidas`:''}${b.w?` · ${b.w}% de vitória`:''} · minutos = quando a maioria já comprou · % = quantos compram · skills = níveis 1 a 10 · neutros: item mais pego no tier e encantamento (redondo)</span><a href="${esc(link)}" target="_blank" rel="noopener">Build completa ↗</a></div>
   </div>`;
 }
 // chance de vitória: soma (com redução) meta de cada herói + confrontos aliado x inimigo + sinergias dentro de cada time
@@ -688,7 +691,7 @@ function novidadesHTML(nv){
   d.innerHTML=`<summary>Novidades do patch ${esc(nv.para)}</summary>`+
    (nv.resumo&&nv.resumo.length?`<p class="nv-t">O que muda no jogo</p><ul class="nv-r">${nv.resumo.map(r=>`<li>${esc(r)}</li>`).join('')}</ul>`:'')+
    `<div class="nv-c"><div><p class="nv-t up">Quem subiu</p><ul class="nv-l">${li(nv.subiu||[],'up')}</ul></div><div><p class="nv-t dn">Quem caiu</p><ul class="nv-l">${li(nv.caiu||[],'dn')}</ul></div></div>`+
-   `<p class="nv-f">Vitória no ${esc(nv.de)} → no ${esc(nv.para)}, 7000+ MMR.</p>`;
+   `<p class="nv-f">Vitória no ${esc(nv.de)} → no ${esc(nv.para)}.</p>`;
   const old=document.querySelector('.novid');if(old){d.open=old.open;old.remove()}else{const k='pc_nv_'+nv.para;try{if(!localStorage.getItem(k)){d.open=true;localStorage.setItem(k,'1')}}catch(e){}}
   $('.top').after(d);
 }
