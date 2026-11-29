@@ -189,6 +189,8 @@ kbd{font:600 12px Barlow,sans-serif;border:1px solid var(--line);border-bottom-w
 .tal b{font:700 14px "Barlow Condensed",sans-serif;color:var(--gold)}
 .tal em{font-style:normal;color:var(--mute);font-size:12px;white-space:nowrap}
 @media(max-width:520px){.brow{grid-template-columns:minmax(0,1fr)}}
+.plano{margin:-4px 0 12px;padding:8px 12px;border-radius:8px;background:#0b0e10;border:1px solid var(--line)}.plano summary{cursor:pointer;font:600 12px Barlow,sans-serif;color:var(--mute);text-transform:uppercase;letter-spacing:.05em}.plano summary small{text-transform:none;letter-spacing:0;font-weight:400;margin-left:6px}.pl-r{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 0;border-top:1px solid rgba(255,255,255,.04)}.pl-r:first-of-type{border-top:0}.pl-n{display:flex;align-items:center;gap:6px;font-size:13px;min-width:0}.pl-i{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.pl-it{display:flex;align-items:center;gap:3px}.pl-it b{font-size:12px;color:var(--gold)}.pl-it .ii{transform:scale(.8)}.pl-dica{margin:6px 0 0;font-size:12px;color:var(--mute)}.pl-dica b{color:var(--txt,#e8e6e3)}
+.plano .pl-it-d summary,.pl-h{cursor:pointer;font:600 12px Barlow,sans-serif;color:var(--mute);text-transform:uppercase;letter-spacing:.05em}.pl-h{cursor:default;margin-bottom:6px}.tempo{padding-bottom:8px;margin-bottom:8px;border-bottom:1px solid var(--line)}.tp-b{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.tp-c{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;color:var(--mute)}.tp-bar{position:relative;width:100%;height:46px;background:rgba(255,255,255,.03);border-radius:4px}.tp-bar:after{content:'';position:absolute;left:0;right:0;top:50%;border-top:1px dashed rgba(255,255,255,.15)}.tp-bar i{position:absolute;left:20%;right:20%;border-radius:3px}.tp-bar i.p{background:var(--rad)}.tp-bar i.n{background:var(--dire)}.tend{font-size:11px;font-weight:700;margin-left:6px}.tend.up{color:var(--rad)}.tend.dn{color:var(--dire)}.stomp{font-style:normal;font-size:10.5px;color:#f0a040;margin-left:6px;white-space:nowrap}
 .outros{margin:2px 0 8px}.outros summary{cursor:pointer;font-size:12px;color:var(--gold);padding:4px 0}.outros .its{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .rodape a{color:inherit;text-decoration:underline dotted}
 .rodape{margin-top:10px;padding-top:8px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--mute)}
@@ -366,6 +368,7 @@ button:focus-visible,.chip:focus-visible{outline:2px solid var(--gold);outline-o
     <li><b>Marque os heróis do draft</b><span>Digite o nome (aceita apelidos como am, wd, cm) e use os botões <em class="t-en">Inimigo</em>, <em class="t-al">Aliado</em> ou <em>Ban</em>. No teclado: <kbd>Enter</kbd> inimigo, <kbd>Shift</kbd>+<kbd>Enter</kbd> aliado, <kbd>Ctrl</kbd>+<kbd>Enter</kbd> ban.</span></li>
     <li><b>Veja os melhores picks</b><span>A lista se atualiza a cada herói marcado. O número grande é a nota; embaixo vêm a chance de vitória, contra quem ele vai bem ou mal, com quem combina, a lane e quem pode te counterar ("Cuidado com").</span></li>
     <li><b>Abra a build</b><span>Clique em <em class="t-go">Build</em> no herói: itens contra este draft, itens iniciais, core, situacionais, neutros, skills e talentos.</span></li>
+    <li><b>Plano de jogo</b><span>Embaixo da chance de vitória: em que tempo de jogo seu time é mais forte (lutar cedo ou segurar) e quando os inimigos costumam fechar os itens que mudam a luta. Na lane, <em>⚠ lavada</em> avisa quem costuma atropelar aquela lane; ▲▼ ao lado do herói mostra quem está subindo ou caindo na semana.</span></li>
     <li><b>Já pegou seu herói?</b><span>Busque ele e clique em <em class="t-go">Meu</em>. Ele fica fixo no topo com a build aberta, mesmo que não esteja entre as sugestões.</span></li>
   </ol>
   <p class="tut-d">Dicas: clique no nome de um herói marcado para tirar ele; clique em "pos" para trocar a posição dele. "Limpar draft" começa de novo. Os dados são de estatística de jogos do Dota 2 (Divine e Immortal) e se atualizam todo dia.</p>
@@ -381,7 +384,7 @@ let D=null,names=[],idx={},C=[],ROLES=[],P={},BD=null,IC={},HB={};
 const pic=(n,c)=>P[n]?`<img class="pic ${c||''}" src="${esc(P[n])}" alt="" loading="lazy">`:'';
 const st={en:[],al:[],ban:[],ps:{},pos:'5',sel:0,open:null};
 try{const s=JSON.parse(localStorage.getItem('d2s_pos')||'null');if(s&&/^[1-5]$/.test(s))st.pos=s}catch(e){}
-const parse=s=>{const o={};if(!s)return o;for(const e of s.split(';')){const [i,r,m,d,l]=e.split(':');(o[+i]||(o[+i]=[])).push({r:+r,m:+m,d:+d,l:l===''?null:+l})}return o};
+const parse=s=>{const o={};if(!s)return o;for(const e of s.split(';')){const [i,r,m,d,l,k]=e.split(':');(o[+i]||(o[+i]=[])).push({r:+r,m:+m,d:+d,l:l===''?null:+l,k:k===undefined||k===''?null:+k})}return o};
 const K=250,shr=(d,m)=>d*m/(m+K);
 const LANEW=1.5,LANEB=0.3,RISKW=0.25;
 
@@ -543,6 +546,7 @@ function contra(c,b){
   return out;
 }
 // lane: quem divide a lane com o herói na posição dele (pos 5 com pos 1 contra pos 3+4; pos 4 com pos 3 contra pos 1+5; mid contra mid)
+const STOMP=15; // % de lanes perdidas de lavada a partir do qual avisamos
 const LP={1:{a:[5],e:[3,4]},2:{a:[],e:[2]},3:{a:[4],e:[1,5]},4:{a:[3],e:[1,5]},5:{a:[1],e:[3,4]}};
 function laneRow(rows,p){const x=rows&&rows.find(r=>r.r===p);return x&&x.l!==null?x:null}
 function cardLane(c){
@@ -560,9 +564,10 @@ function cardLane(c){
     bad=w.filter(([n,x])=>x.l<=-2).slice(0,2);
   }
   if(!al.length&&!en.length&&!bad.length)return '';
-  const rowL=([n,x],cls)=>`<div class="dc-r${cls?' '+cls:''}" title="${ttl(n,x)}"><span>${pic(n,'s')}${esc(n)}</span><b class="${cl(x.l)}">${sg(x.l)}%</b></div>`;
+  const stp=(x,cls)=>x.k!==null&&x.k>=STOMP&&cls!=='al'?`<em class="stomp" title="Em ${x.k}% das lanes contra ele, a lane foi perdida de lavada (stomp)">⚠ ${x.k}% lavada</em>`:'';
+  const rowL=([n,x],cls)=>`<div class="dc-r${cls&&cls!=='al'?' '+cls:''}" title="${ttl(n,x)}"><span>${pic(n,'s')}${esc(n)}${stp(x,cls)}</span><b class="${cl(x.l)}">${sg(x.l)}%</b></div>`;
   const col=(tit,rows,cls)=>rows.length?`<div class="dc"><div class="dc-h">${tit}</div>${rows.map(r=>rowL(r,cls)).join('')}</div>`:'';
-  return `<div class="dcs lane"><div class="lane-h">Lane aos 10 min</div>${col('Com o parceiro',al)}${col('Contra',en)}${col('Difícil se vier',bad,'maybe')}</div>`;
+  return `<div class="dcs lane"><div class="lane-h">Lane aos 10 min</div>${col('Com o parceiro',al,'al')}${col('Contra',en)}${col('Difícil se vier',bad,'maybe')}</div>`;
 }
 function cardContra(c){
   if(!st.en.length||!BD)return '';const ct=contra(c,BD.b[c.n+'@'+c.p]).slice(0,5);if(!ct.length)return '';
@@ -630,7 +635,38 @@ function drawWC(){
   const w=winChance(teamA(),teamE());const k=st.al.length+st.en.length;
   el.innerHTML=`<div class="wc"><div class="wc-lab">Chance de vitória</div><div class="wc-top"><span class="a">Seu time ${w.toFixed(0)}%</span><span class="e">${(100-w).toFixed(0)}% Inimigos</span></div>
   <div class="wc-bar"><i style="width:${w.toFixed(1)}%"></i></div>
-  <small>Com ${k} de 9 heróis marcados (sem o seu pick). Cada sugestão abaixo mostra como fica a chance se você pegar ela. É uma estimativa pelos counters, sinergias e win rate do site.</small></div>`;
+  <small>Com ${k} de 9 heróis marcados (sem o seu pick). Cada sugestão abaixo mostra como fica a chance se você pegar ela. É uma estimativa pelos counters, sinergias e win rate do site.</small></div>${planoHTML()}`;
+}
+// itens que mudam a luta (o inimigo fica muito mais forte quando fecha um deles)
+const CHAVE=new Set(['black_king_bar','blink','overwhelming_blink','swift_blink','arcane_blink','ultimate_scepter','aghanims_shard','bfury','manta','radiance','desolator','sange_and_yasha','satanic','skadi','butterfly','abyssal_blade','basher','monkey_king_bar','daedalus','greater_crit','assault','heart','shivas_guard','refresher','sheepstick','cyclone','force_staff','glimmer_cape','mekansm','guardian_greaves','pipe','crimson_guard','lotus_orb','silver_edge','invis_sword','orchid','bloodthorn','nullifier','diffusal_blade','disperser','harpoon','echo_sabre','maelstrom','mjollnir','gleipnir','gungir','armlet','hand_of_midas','travel_boots','phylactery','khanda','parasma','octarine_core','kaya_and_sange','yasha_and_kaya','aether_lens','ethereal_blade','dagon','dagon_5','vladmir','spirit_vessel','solar_crest','pavise','heavens_halberd','eternal_shroud','blade_mail','aeon_disk','sphere','wind_waker','bloodstone','mage_slayer','meteor_hammer','rod_of_atos','veil_of_discord','helm_of_the_overlord','helm_of_the_dominator','soul_ring','falcon_blade','power_treads','phase_boots','arcane_boots','tranquil_boots','boots_of_bearing']);
+function itensChave(n,p){
+  if(!BD||!BD.b)return [];const b=BD.b[n+'@'+p]||(()=>{const e=entry(n,p);return e?BD.b[e.n+'@'+e.p]:null})();if(!b)return [];
+  const L=[...(b.e||[]),...(b.c||[])].filter(([s,m])=>CHAVE.has(s)&&m>=6&&!/boots|treads/.test(s));
+  const vist=new Set();return L.filter(([s])=>!vist.has(s)&&vist.add(s)).sort((a,b)=>a[1]-b[1]).slice(0,3);
+}
+function tempoHTML(){
+  if(!D||!D.dur)return '';const A=[...teamA()];if(st.me)A.push([st.me,0]);const E=teamE();
+  if(!A.length||!E.length)return '';
+  const v=[0,0,0,0];let na=0,ne=0;
+  for(const [n] of A){const d=D.dur[n];if(d){na++;d.forEach((x,i)=>v[i]+=x)}}
+  for(const [n] of E){const d=D.dur[n];if(d){ne++;d.forEach((x,i)=>v[i]-=x)}}
+  if(!na||!ne)return '';
+  const LB=['até 25 min','25–35','35–45','45+ min'];const mx=Math.max(4,...v.map(Math.abs));
+  const melhor=v.indexOf(Math.max(...v)),pior=v.indexOf(Math.min(...v));
+  const txt=v[melhor]>1&&v[pior]<-1?`Seu time é mais forte em jogos de <b>${LB[melhor]}</b> e mais fraco em <b>${LB[pior]}</b>.`:v[melhor]>1?`Seu time leva vantagem em jogos de <b>${LB[melhor]}</b>.`:v[pior]<-1?`Cuidado com jogos de <b>${LB[pior]}</b>: o inimigo escala melhor aí.`:'Os dois times se equilibram ao longo do jogo.';
+  const dica=v[melhor]<=1?'':melhor===0||melhor===1?' Procure lutas e objetivos cedo.':melhor>=2?' Segure o jogo, farme e lute quando os itens fecharem.':'';
+  return `<div class="tempo"><div class="pl-h">Força por tempo de jogo</div><div class="tp-b">${v.map((x,i)=>`<div class="tp-c" title="${LB[i]}: ${sg(x)} pontos para o seu time"><div class="tp-bar"><i class="${x>=0?'p':'n'}" style="height:${Math.round(Math.abs(x)/mx*48)}%;${x>=0?'bottom:50%':'top:50%'}"></i></div><span>${LB[i]}</span></div>`).join('')}</div><p class="pl-dica">${txt}${dica}</p></div>`;
+}
+function planoHTML(){
+  const tp=tempoHTML();
+  if(!st.en.length||!BD)return tp?`<div class="plano">${tp}</div>`:'';
+  const linhas=st.en.map(n=>[n,st.ps[n]||(entry(n,0)||{}).p,itensChave(n,st.ps[n]||(entry(n,0)||{}).p)]).filter(x=>x[2].length);
+  if(!linhas.length)return tp?`<div class="plano">${tp}</div>`:'';
+  const FARM=new Set(['bfury','hand_of_midas','travel_boots','maelstrom','soul_ring','falcon_blade']);
+  const cedo=linhas.flatMap(([n,p,L])=>L.filter(([s])=>!FARM.has(s)).map(x=>[n,x])).sort((a,b)=>a[1][1]-b[1][1])[0];
+  return `<div class="plano">${tp}<details class="pl-it-d" open><summary>Itens-chave dos inimigos <small>quando eles costumam fechar</small></summary>
+  ${linhas.map(([n,p,L])=>`<div class="pl-r"><span class="pl-n">${pic(n,'s')}${esc(n)}</span><span class="pl-i">${L.map(([s,m])=>`<span class="pl-it" title="${esc(nomeIt(s))} por volta dos ${m} min">${itm(s,'')}<b>${m}'</b></span>`).join('')}</span></div>`).join('')}
+  ${cedo?`<p class="pl-dica">Primeiro item que muda a luta: <b>${esc(nomeIt(cedo[1][0]))}</b> do ${esc(cedo[0])} por volta dos <b>${cedo[1][1]} min</b>. Lutas antes disso tendem a ser melhores para o seu time.</p>`:''}</details></div>`;
 }
 function render(){
   chips('en','en');chips('al','al');chips('ban','ban');
@@ -650,10 +686,12 @@ function render(){
   const mine=meCard();
   $('#list').innerHTML=mine+(R.length?R.map((r,i)=>itemHTML(r,i,false)).join(''):'<div class="empty">Nenhum herói disponível com esses filtros.</div>');
 }
+function tendHTML(n){const v=D&&D.tend&&D.tend[n];if(v===undefined||Math.abs(v)<1.5)return '';
+  return `<span class="tend ${v>0?'up':'dn'}" title="Vitória nos últimos 3 dias ${v>0?'subiu':'caiu'} ${Math.abs(v).toFixed(1)} pontos em relação à semana anterior">${v>0?'▲':'▼'} ${Math.abs(v).toFixed(1)}</span>`}
 function itemHTML(r,i,mine){
   return `<div class="it ${mine?'mine':i===0?'first':''}">
     <div class="rk">${mine?'★':i+1}</div>
-    <div class="hrow">${pic(r.c.n)}<div><span class="hn">${esc(r.c.n)}</span>${mine?`<button type="button" class="me-x" data-me-x title="Tirar seu pick">Trocar</button>`:''}<span class="pos">${rtag(r.c.p)} · ${r.c.wr.toFixed(1)}% em ${r.c.m} jogos</span></div></div>
+    <div class="hrow">${pic(r.c.n)}<div><span class="hn">${esc(r.c.n)}</span>${tendHTML(r.c.n)}${mine?`<button type="button" class="me-x" data-me-x title="Tirar seu pick">Trocar</button>`:''}<span class="pos">${rtag(r.c.p)} · ${r.c.wr.toFixed(1)}% em ${r.c.m} jogos</span></div></div>
     <div class="sc ${cl(r.t)}">${sg(r.t)}<button type="button" class="bld" data-b="${esc(r.c.n+'@'+r.c.p)}" aria-expanded="${st.open===r.c.n+'@'+r.c.p}">Build</button></div>
     <div class="parts">${st.al.length||st.en.length?`<span>Vitória <b class="${cl(r.wc-50)}">${r.wc.toFixed(0)}%</b></span>`:''}<span>Meta <b class="${cl(r.meta)}">${sg(r.meta)}</b></span>${st.en.length?`<span>Counter <b class="${cl(r.ct)}">${sg(r.ct)}</b></span>`:''}${st.al.length?`<span>Sinergia <b class="${cl(r.sy)}">${sg(r.sy)}</b></span>`:''}${r.risk?`<span>Risco <b class="neg-v">${sg(r.risk)}</b></span>`:''}</div>
     ${cardLane(r.c)}
