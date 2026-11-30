@@ -368,7 +368,7 @@ button:focus-visible,.chip:focus-visible{outline:2px solid var(--gold);outline-o
     <li><b>Marque os heróis do draft</b><span>Digite o nome (aceita apelidos como am, wd, cm) e use os botões <em class="t-en">Inimigo</em>, <em class="t-al">Aliado</em> ou <em>Ban</em>. No teclado: <kbd>Enter</kbd> inimigo, <kbd>Shift</kbd>+<kbd>Enter</kbd> aliado, <kbd>Ctrl</kbd>+<kbd>Enter</kbd> ban.</span></li>
     <li><b>Veja os melhores picks</b><span>A lista se atualiza a cada herói marcado. O número grande é a nota; embaixo vêm a chance de vitória, contra quem ele vai bem ou mal, com quem combina, a lane e quem pode te counterar ("Cuidado com").</span></li>
     <li><b>Abra a build</b><span>Clique em <em class="t-go">Build</em> no herói: itens contra este draft, itens iniciais, core, situacionais, neutros, skills e talentos.</span></li>
-    <li><b>Plano de jogo</b><span>Embaixo da chance de vitória: em que tempo de jogo seu time é mais forte (lutar cedo ou segurar) e quando os inimigos costumam fechar os itens que mudam a luta. Na lane, <em>⚠ lavada</em> avisa quem costuma atropelar aquela lane; ▲▼ ao lado do herói mostra quem está subindo ou caindo na semana.</span></li>
+    <li><b>Plano de jogo</b><span>Embaixo da chance de vitória: em que tempo de jogo seu time é mais forte (lutar cedo ou segurar) e quando os inimigos costumam fechar os itens que mudam a luta. Na lane, <em>⚠ perde feio</em> avisa quem costuma atropelar aquela lane (perder a lane muito atrás em ouro e experiência); ▲▼ ao lado do herói mostra quem está subindo ou caindo na semana.</span></li>
     <li><b>Já pegou seu herói?</b><span>Busque ele e clique em <em class="t-go">Meu</em>. Ele fica fixo no topo com a build aberta, mesmo que não esteja entre as sugestões.</span></li>
   </ol>
   <p class="tut-d">Dicas: clique no nome de um herói marcado para tirar ele; clique em "pos" para trocar a posição dele. "Limpar draft" começa de novo. Os dados são de estatística de jogos do Dota 2 (Divine e Immortal) e se atualizam todo dia.</p>
@@ -564,7 +564,7 @@ function cardLane(c){
     bad=w.filter(([n,x])=>x.l<=-2).slice(0,2);
   }
   if(!al.length&&!en.length&&!bad.length)return '';
-  const stp=(x,cls)=>x.k!==null&&x.k>=STOMP&&cls!=='al'?`<em class="stomp" title="Em ${x.k}% das lanes contra ele, a lane foi perdida de lavada (stomp)">⚠ ${x.k}% lavada</em>`:'';
+  const stp=(x,cls)=>x.k!==null&&x.k>=STOMP&&cls!=='al'?`<em class="stomp" title="Em ${x.k}% das lanes contra ele, a lane foi perdida muito atrás em ouro e experiência">⚠ perde feio em ${x.k}%</em>`:'';
   const rowL=([n,x],cls)=>`<div class="dc-r${cls&&cls!=='al'?' '+cls:''}" title="${ttl(n,x)}"><span>${pic(n,'s')}${esc(n)}${stp(x,cls)}</span><b class="${cl(x.l)}">${sg(x.l)}%</b></div>`;
   const col=(tit,rows,cls)=>rows.length?`<div class="dc"><div class="dc-h">${tit}</div>${rows.map(r=>rowL(r,cls)).join('')}</div>`:'';
   return `<div class="dcs lane"><div class="lane-h">Lane aos 10 min</div>${col('Com o parceiro',al,'al')}${col('Contra',en)}${col('Difícil se vier',bad,'maybe')}</div>`;
