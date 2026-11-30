@@ -609,11 +609,12 @@ function buildHTML(c){
     ${row('Começo',botas(b.e,b,''))}
     ${row('Core',botas(b.c,b,'<span class="ar">›</span>'))}
     ${row('Situacional',b.x.map(([s,r])=>itm(s,Math.round(r)+'%')).join(''))}
+    ${b.l&&b.l.length?row('Jogo longo',b.l.map(([s,r,m])=>itm(s,r+'% · '+m+' min')).join('')):''}
     ${b.o&&b.o.length?`<details class="outros"><summary>Outros itens que os jogadores fazem (${b.o.length})</summary><div class="its">${b.o.map(([s,r,m])=>itm(s,r+'% · '+m+' min')).join('')}</div></details>`:''}
     ${b.n?row('Neutros',`<div class="neu">${b.n.map(([t,its,en])=>`<div class="nt"><span class="tl">T${t}</span>${its.map(([sl,p])=>itm(sl,Math.round(p)+'%')).join('')}${en?`<span class="ench">${itm(en[0],Math.round(en[1])+'%')}</span>`:''}</div>`).join('')}</div>`):''}
     ${b.k?row('Skills',`<div><div class="sk">${b.k.map((a,i)=>abl(a,String(i+1))).join('')}</div><div class="leg">${[...new Set(b.k)].map(a=>`<span>${HB[a]?`<img src="${esc(HB[a])}" alt="">`:''}${esc((BD.abil&&BD.abil[a])||a)} <em>x${b.k.filter(x=>x===a).length}</em></span>`).join('')}</div></div>`):''}
     ${b.t?row('Talentos',`<div class="tal">${b.t.map(([l,a,p,o,q])=>`<div><b>${l}</b><span>${esc(a)}</span><em>${Math.round(p)}% escolhem</em></div>`).join('')}</div>`):''}
-    <div class="bfoot"><span>Build mais jogada${b.g?` · ${b.g} partidas`:''}${b.w?` · ${b.w}% de vitória`:''} · minutos = quando a maioria já comprou · % = quantos compram · skills = níveis 1 a 10 · neutros: item mais pego no tier e encantamento (redondo)</span><a href="${esc(link)}" target="_blank" rel="noopener">Build completa ↗</a></div>
+    <div class="bfoot"><span>Build mais jogada${b.g?` · ${b.g} partidas`:''}${b.w?` · ${b.w}% de vitória`:''} · minutos = quando a maioria já comprou · % = quantos compram (no Jogo longo: entre os jogos que chegam a 50 min) · skills = níveis 1 a 10 · neutros: item mais pego no tier e encantamento (redondo)</span><a href="${esc(link)}" target="_blank" rel="noopener">Build completa ↗</a></div>
   </div>`;
 }
 // chance de vitória: soma (com redução) meta de cada herói + confrontos aliado x inimigo + sinergias dentro de cada time
