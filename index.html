@@ -167,7 +167,7 @@ kbd{font:600 12px Barlow,sans-serif;border:1px solid var(--line);border-bottom-w
 .ln b{font-weight:600;color:var(--ink)}
 .ln .pos-v,.ln .neg-v{font-weight:600}
 .ln small{font-size:12px}
-.ctr{border:1px dashed color-mix(in srgb,var(--gold) 60%,transparent);border-radius:8px;padding:8px 10px;background:color-mix(in srgb,var(--gold) 5%,transparent)}
+.ctr{margin:6px 0 8px;border:1px dashed color-mix(in srgb,var(--gold) 60%,transparent);border-radius:8px;padding:8px 10px;background:color-mix(in srgb,var(--gold) 5%,transparent)}
 .ctr-h{font:700 15px "Barlow Condensed",sans-serif;color:var(--gold);margin-bottom:6px}
 .ctr-h small{font:400 12px Barlow,sans-serif;color:var(--mute);margin-left:6px}
 .ctr-l{display:grid;gap:6px}
@@ -604,10 +604,10 @@ function buildHTML(c){
   const row=(t,h)=>h?`<div class="brow"><span>${t}</span><div class="its">${h}</div></div>`:'';
   const ct=contra(c,b);
   return `<div class="build">
-    ${ct.length?`<div class="ctr"><div class="ctr-h">Contra este draft</div><div class="ctr-l">${ct.map(x=>`<div class="ctr-i">${itm(x.it,'')}<div><b>${esc((BD.items[x.it])||NOMEX[x.it]||x.it)}</b><span>${[[x.k,x.quem],...x.mais].map(([k,q])=>`vs ${esc(q.join(', '))} (${AMEACA[k].n})`).join(' · ')}${x.taxa>=2?` · ${x.taxa}% compram`:` · <em class="sug-n">Sugestão: ${x.taxa?`só ${x.taxa}% compram`:'ninguém fez até agora'} com este herói</em>`}</span></div></div>`).join('')}</div></div>`:''}
     ${row('Iniciais',b.s.map(([s,q])=>itm(s,q>1?'x'+q:'')).join(''))}
     ${row('Começo',botas(b.e,b,''))}
     ${row('Core',botas(b.c,b,'<span class="ar">›</span>'))}
+    ${ct.length?`<div class="ctr"><div class="ctr-h">Contra este draft</div><div class="ctr-l">${ct.map(x=>`<div class="ctr-i">${itm(x.it,'')}<div><b>${esc((BD.items[x.it])||NOMEX[x.it]||x.it)}</b><span>${[[x.k,x.quem],...x.mais].map(([k,q])=>`vs ${esc(q.join(', '))} (${AMEACA[k].n})`).join(' · ')}${x.taxa>=2?` · ${x.taxa}% compram`:` · <em class="sug-n">Sugestão: ${x.taxa?`só ${x.taxa}% compram`:'ninguém fez até agora'} com este herói</em>`}</span></div></div>`).join('')}</div></div>`:''}
     ${row('Situacional',b.x.map(([s,r])=>itm(s,Math.round(r)+'%')).join(''))}
     ${b.l&&b.l.length?row('Jogo longo',b.l.map(([s,r,m])=>itm(s,r+'% · '+m+' min')).join('')):''}
     ${b.o&&b.o.length?`<details class="outros"><summary>Outros itens que os jogadores fazem (${b.o.length})</summary><div class="its">${b.o.map(([s,r,m])=>itm(s,r+'% · '+m+' min')).join('')}</div></details>`:''}
