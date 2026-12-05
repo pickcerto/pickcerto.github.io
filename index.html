@@ -607,7 +607,7 @@ function buildHTML(c){
   const ct=contra(c,b);
   // contexto da build: itens que respondem a este draft (para marcar nas fases) e minuto-alvo ("feche até")
   const nasFases=new Set(b.fs?[...b.fs.b,...b.fs.i,...b.fs.m,...b.fs.f].map(x=>x[0]):[]);const ctx=ct.filter(x=>!nasFases.has(x.it));
-  FX={ct:Object.fromEntries(ct.map(x=>[x.it,[...new Set([x.quem,...x.mais.map(m=>m[1])].flat())].join(', ')])),v:b.v||{}};
+  FX={dg:[5,4,3,2].find(k=>((b.r||{})['dagon_'+k]||0)>=10)||0,ct:Object.fromEntries(ct.map(x=>[x.it,[...new Set([x.quem,...x.mais.map(m=>m[1])].flat())].join(', ')])),v:b.v||{}};
   return `<div class="build">
     ${row('Iniciais',b.s.map(([s,q])=>itm(s,q>1?'x'+q:'')).join(''))}
     ${b.fs?`${faseHTML('Botas','em ordem',b.fs.b,b.w||50,8)}${faseHTML('Início','0–15 min',b.fs.i,b.w||50,6)}${faseHTML('Meio','15–35 min',b.fs.m,b.w||50,6)}`:`${row('Começo',botas(b.e,b,''))}${row('Core',botas(b.c,b,'<span class="ar">›</span>'))}`}
@@ -623,8 +623,8 @@ function buildHTML(c){
 // Build por fase (formato da STRATZ): cada item [slug, % compra, minuto, % vitória]
 let FX={ct:{},v:{}};
 function itF([sl,r,m,w],base){const nm=(BD&&BD.items[sl])||NOMEX[sl]||sl.replace(/_/g,' ');const vs=FX.ct[sl];const v=FX.v[sl];const fv=v&&v[1]-v[2]>=4&&m>=10&&m<35?v:null;const d=w==null?0:w-base;const cl=d>=1.5?'up':d<=-1.5?'dn':'';
-  return `<span class="ii if" title="${esc(nm)}: ${r}% compram, por volta de ${m} min${w!=null?`, ${w}% de vitória`:''}${vs?` · bom contra ${vs} neste draft`:''}"${vs?' data-vs="1"':''}>${IC[sl]?`<img src="${esc(IC[sl])}" alt="${esc(nm)}">`:`<span class="noimg">${esc(nm)}</span>`}<span>${r}% · ${m}'</span>${w!=null?`<b class="fw ${cl}">${Math.round(w)}%</b>`:''}${fv?`<em class="fa" title="Quem fecha até ${fv[0]} min ganha ${fv[1]}%; depois, ${fv[2]}%">até ${fv[0]}'</em>`:''}${vs?`<em class="vs">🛡 vs ${esc(vs)}</em>`:''}</span>`}
-function faseHTML(t,sub,L,base,n){if(!L||!L.length)return'';L=[...L.filter(x=>FX.ct[x[0]]),...L.filter(x=>!FX.ct[x[0]])];const a=L.slice(0,n),r=L.slice(n);
+  return `<span class="ii if" title="${esc(nm)}: ${r}% compram, por volta de ${m} min${w!=null?`, ${w}% de vitória`:''}${vs?` · bom contra ${vs} neste draft`:''}"${vs?' data-vs="1"':''}>${IC[sl]?`<img src="${esc(IC[sl])}" alt="${esc(nm)}">`:`<span class="noimg">${esc(nm)}</span>`}<span>${r}% · ${m?m+"'":'inicial'}</span>${sl==='dagon'&&FX.dg?`<em class="fa">↗ até nível ${FX.dg}</em>`:''}${w!=null?`<b class="fw ${cl}">${Math.round(w)}%</b>`:''}${fv?`<em class="fa" title="Quem fecha até ${fv[0]} min ganha ${fv[1]}%; depois, ${fv[2]}%">até ${fv[0]}'</em>`:''}${vs?`<em class="vs">🛡 vs ${esc(vs)}</em>`:''}</span>`}
+function faseHTML(t,sub,L,base,n){if(!L||!L.length)return'';L=L.filter(x=>!/^dagon_\d$/.test(x[0]));L=[...L.filter(x=>FX.ct[x[0]]&&x[1]>=15),...L.filter(x=>!(FX.ct[x[0]]&&x[1]>=15))];const a=L.slice(0,n),r=L.slice(n);
   return `<div class="brow"><span>${t}<small>${sub}</small></span><div><div class="its">${a.map(x=>itF(x,base)).join('')}</div>${r.length?`<details class="outros"><summary>Mais opções (${r.length})</summary><div class="its">${r.map(x=>itF(x,base)).join('')}</div></details>`:''}</div></div>`}
 // vitória pelo minuto em que o item fecha (b.v[item] = [minuto de corte, vitória de quem fecha até ele, vitória de quem fecha depois])
 function vtHTML(b){
