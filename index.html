@@ -167,6 +167,15 @@ kbd{font:600 12px Barlow,sans-serif;border:1px solid var(--line);border-bottom-w
 .ln b{font-weight:600;color:var(--ink)}
 .ln .pos-v,.ln .neg-v{font-weight:600}
 .ln small{font-size:12px}
+.cp-box{margin:4px 0 10px;border:1px solid color-mix(in srgb,var(--gold) 55%,transparent);border-radius:10px;padding:10px 12px;background:color-mix(in srgb,var(--gold) 6%,transparent)}
+.cp-h{font:700 16px "Barlow Condensed",sans-serif;color:var(--gold);margin-bottom:8px}.cp-h small{font:400 12px Barlow,sans-serif;color:var(--mute);margin-left:6px}
+.cp-l{display:flex;flex-wrap:wrap;align-items:flex-start;gap:6px 4px}.cp-l>.ar{align-self:center;margin-top:10px}
+.cp-e{display:flex;flex-direction:column;align-items:center;gap:2px}.cp-e>small{font-size:10.5px;color:var(--mute);text-transform:uppercase;letter-spacing:.04em;min-height:13px}
+.cp-g{display:inline-flex;align-items:flex-start;gap:2px}.cp-g .mais{align-self:center;color:var(--mute);margin-top:-14px}
+.ii.cp .cp-n{font-size:10.5px;max-width:70px;text-align:center;line-height:1.15;color:var(--ink)}.ii.cp em.tr{font-style:normal;font-size:10px;color:var(--mute);max-width:80px;text-align:center;line-height:1.15}
+.cp-ex{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-top:8px;font-size:12.5px;color:var(--mute)}.cp-x{display:inline-flex;align-items:center;gap:6px}.cp-x .ii img{width:34px;height:25px}.cp-x b{color:var(--ink);font-weight:600}.cp-x em{font-style:normal;color:#8fc4ff}
+.cp-dica{margin-top:8px;font-size:13px}.cp-dica .up{color:#5fcf7a}.cp-dica .dn{color:#f06a5a}
+.todas{margin:2px 0 10px}.todas>summary{cursor:pointer;font-size:13px;color:var(--gold);padding:4px 0 8px}.todas[open]>summary{margin-bottom:4px}
 .ctr{margin:6px 0 8px;border:1px dashed color-mix(in srgb,var(--gold) 60%,transparent);border-radius:8px;padding:8px 10px;background:color-mix(in srgb,var(--gold) 5%,transparent)}
 .ctr-h{font:700 15px "Barlow Condensed",sans-serif;color:var(--gold);margin-bottom:6px}
 .ctr-h small{font:400 12px Barlow,sans-serif;color:var(--mute);margin-left:6px}
@@ -610,14 +619,14 @@ function buildHTML(c){
   FX={dg:[5,4,3,2].find(k=>((b.r||{})['dagon_'+k]||0)>=10)||0,ct:Object.fromEntries(ct.map(x=>[x.it,[...new Set([x.quem,...x.mais.map(m=>m[1])].flat())].join(', ')])),v:b.v||{}};
   return `<div class="build">
     ${row('Iniciais',b.s.map(([s,q])=>itm(s,q>1?'x'+q:'')).join(''))}
-    ${b.fs?`${botasF(b.fs.b,b.w||50)}${faseHTML('Início','0–15 min',b.fs.i,b.w||50,6)}${faseHTML('Meio','15–35 min',b.fs.m,b.w||50,6)}`:`${row('Começo',botas(b.e,b,''))}${row('Core',botas(b.c,b,'<span class="ar">›</span>'))}`}
+    ${b.fs?`${caminhoHTML(b,ct)}<details class="todas"><summary>Ver todas as opções, fase por fase</summary>${botasF(b.fs.b,b.w||50)}${faseHTML('Início','0–15 min',b.fs.i,b.w||50,6)}${faseHTML('Meio','15–35 min',b.fs.m,b.w||50,6)}`:`${row('Começo',botas(b.e,b,''))}${row('Core',botas(b.c,b,'<span class="ar">›</span>'))}`}
     ${ctx.length?`<div class="ctr"><div class="ctr-h">Contra este draft${b.fs?' <small>(itens que quase ninguém faz com este herói; os outros estão marcados com 🛡 nas fases)</small>':''}</div><div class="ctr-l">${ctx.map(x=>`<div class="ctr-i">${itm(x.it,'')}<div><b>${esc((BD.items[x.it])||NOMEX[x.it]||x.it)}</b><span>${[[x.k,x.quem],...x.mais].map(([k,q])=>`vs ${esc(q.join(', '))} (${AMEACA[k].n})`).join(' · ')}${x.taxa>=2?` · ${x.taxa}% compram`:` · <em class="sug-n">Sugestão: ${x.taxa?`só ${x.taxa}% compram`:'ninguém fez até agora'} com este herói</em>`}</span></div></div>`).join('')}</div></div>`:''}
-    ${b.fs?faseHTML('Fim','35+ min',b.fs.f,b.w||50,6):`${row('Situacional',b.x.map(([s,r])=>itm(s,Math.round(r)+'%')).join(''))}${b.l&&b.l.length?row('Jogo longo',b.l.map(([s,r,m])=>itm(s,r+'% · '+m+' min')).join('')):''}`}
+    ${b.fs?faseHTML('Fim','35+ min',b.fs.f,b.w||50,6)+'</details>':`${row('Situacional',b.x.map(([s,r])=>itm(s,Math.round(r)+'%')).join(''))}${b.l&&b.l.length?row('Jogo longo',b.l.map(([s,r,m])=>itm(s,r+'% · '+m+' min')).join('')):''}`}
     ${!b.fs&&b.o&&b.o.length?`<details class="outros"><summary>Outros itens que os jogadores fazem (${b.o.length})</summary><div class="its">${b.o.map(([s,r,m])=>itm(s,r+'% · '+m+' min')).join('')}</div></details>`:''}
     ${b.n?row('Neutros',`<div class="neu">${b.n.map(([t,its,en])=>`<div class="nt"><span class="tl">T${t}</span>${its.map(([sl,p])=>itm(sl,Math.round(p)+'%')).join('')}${en?`<span class="ench">${itm(en[0],Math.round(en[1])+'%')}</span>`:''}</div>`).join('')}</div>`):''}
     ${b.k?row('Skills',`<div><div class="sk">${b.k.map((a,i)=>abl(a,String(i+1))).join('')}</div><div class="leg">${[...new Set(b.k)].map(a=>`<span>${HB[a]?`<img src="${esc(HB[a])}" alt="">`:''}${esc((BD.abil&&BD.abil[a])||a)} <em>x${b.k.filter(x=>x===a).length}</em></span>`).join('')}</div></div>`):''}
     ${b.t?row('Talentos',`<div class="tal">${b.t.map(([l,a,p,o,q])=>`<div><b>${l}</b><span>${esc(a)}</span><em>${Math.round(p)}% escolhem</em></div>`).join('')}</div>`):''}
-    <div class="bfoot"><span>Build mais jogada${b.g?` · ${b.g} partidas`:''}${b.w?` · ${b.w}% de vitória`:''} · minutos = quando a maioria já comprou · cada item: % que compra · minuto · % de vitória (verde = acima da média do herói, vermelho = abaixo; "até X'" = meta de farm: quem fecha até esse minuto ganha bem mais; 🛡 = responde a um inimigo deste draft e vem primeiro na fase; no Fim, % entre os jogos que chegam a 50 min) · skills = níveis 1 a 10 · neutros: item mais pego no tier e encantamento (redondo)</span><a href="${esc(link)}" target="_blank" rel="noopener">Build completa ↗</a></div>
+    <div class="bfoot"><span>Build mais jogada${b.g?` · ${b.g} partidas`:''}${b.w?` · ${b.w}% de vitória`:''} · Build para este jogo = itens que a maioria faz, na ordem do minuto (~ = minuto médio); 🛡 = responde a um inimigo marcado · minutos = quando a maioria já comprou · cada item: % que compra · minuto · % de vitória (verde = acima da média do herói, vermelho = abaixo; "até X'" = meta de farm: quem fecha até esse minuto ganha bem mais; 🛡 = responde a um inimigo deste draft e vem primeiro na fase; no Fim, % entre os jogos que chegam a 50 min) · skills = níveis 1 a 10 · neutros: item mais pego no tier e encantamento (redondo)</span><a href="${esc(link)}" target="_blank" rel="noopener">Build completa ↗</a></div>
   </div>`;
 }
 // Build por fase (formato da STRATZ): cada item [slug, % compra, minuto, % vitória]
@@ -631,6 +640,39 @@ function botasF(L,base){if(!L||!L.length)return'';const alt=L.filter(x=>BOTA_ALT
   return `<div class="brow"><span>Botas<small>em ordem</small></span><div class="its">${out.join('<span class="ar">›</span>')}</div></div>`}
 function faseHTML(t,sub,L,base,n){if(!L||!L.length)return'';L=L.filter(x=>!/^dagon_\d$/.test(x[0]));L=[...L.filter(x=>FX.ct[x[0]]&&x[1]>=15),...L.filter(x=>!(FX.ct[x[0]]&&x[1]>=15))];const a=L.slice(0,n),r=L.slice(n);
   return `<div class="brow"><span>${t}<small>${sub}</small></span><div><div class="its">${a.map(x=>itF(x,base)).join('')}</div>${r.length?`<details class="outros"><summary>Mais opções (${r.length})</summary><div class="its">${r.map(x=>itF(x,base)).join('')}</div></details>`:''}</div></div>`}
+// Caminho recomendado: um item por passo, na ordem em que a maioria compra, ajustado ao draft.
+// Base: os itens que a maioria faz (Início 35%+, Meio e Fim 40%+). Itens do caminho que respondem aos inimigos ganham 🛡.
+function caminho(b,ct){
+  const fs=b.fs;if(!fs)return null;
+  const seen=new Set();const ok=x=>!/^dagon_\d$/.test(x[0])&&!seen.has(x[0])&&(seen.add(x[0]),true);
+  const pega=(L,min,max,ne)=>{let a=(L||[]).filter(x=>x[1]>=min).filter(ok).slice(0,max);if(a.length<ne)a=a.concat((L||[]).filter(x=>!a.includes(x)).filter(ok).slice(0,ne-a.length));return a};
+  // item do Início que fecha depois dos 10 min e a maioria faz (ex.: Blink do Enigma) é item grande: vai para a sequência
+  const cedo=(fs.i||[]).filter(x=>x[2]>10&&x[1]>=40&&ok(x));
+  const ini=pega((fs.i||[]).filter(x=>!cedo.includes(x)),35,2,1).sort((x,y)=>x[2]-y[2]);
+  const alt=(fs.b||[]).filter(x=>BOTA_ALT.has(x[0])).sort((x,y)=>y[1]-x[1]);
+  const bota=alt.length?alt.filter((x,i)=>i===0||x[1]>=25).slice(0,2):(fs.b||[]).slice(0,1);
+  const meio=[...cedo,...pega(fs.m,40,4-cedo.length,3-cedo.length)].sort((x,y)=>x[2]-y[2]);
+  const fim=pega(fs.f,40,2,1).sort((x,y)=>x[2]-y[2]);
+  const no=new Set([...ini,...bota,...meio,...fim].map(x=>x[0]));
+  // itens contra este draft fora do caminho: opcionais (teste com partidas de 3-5/12: trocar um item do caminho por eles ganhou MENOS, 56% x 60%)
+  const extra=ct.filter(x=>!no.has(x.it)&&x.taxa>=5&&!BOTA_ALT.has(x.it)).slice(0,2);
+  meio.sort((x,y)=>x[2]-y[2]);fim.sort((x,y)=>x[2]-y[2]);
+  // meta de farm: o item do caminho em que fechar cedo mais muda a vitória
+  let dica=null;for(const x of [...meio,...fim]){const v=(b.v||{})[x[0]];if(v&&v[1]-v[2]>=6&&(!dica||v[1]-v[2]>dica.v[1]-dica.v[2]))dica={it:x[0],v}}
+  return {ini,bota,meio,fim,dica,extra};
+}
+function passo(x,base){const [sl,r,m,w]=x;const nm=nomeIt(sl);const vs=FX.ct[sl];
+  const tt=`${nm}: ${r}% de quem joga com o herói faz, por volta de ${m} min${w!=null?`, ${w}% de vitória`:''}${vs?` · bom contra ${vs} neste draft`:''}`;
+  return `<span class="ii if cp" title="${esc(tt)}"${vs?' data-vs="1"':''}>${IC[sl]?`<img src="${esc(IC[sl])}" alt="${esc(nm)}">`:`<span class="noimg">${esc(nm)}</span>`}<span class="cp-n">${esc(nm)}</span><span>${m?'~'+m+"'":'inicial'}</span>${vs?`<em class="vs">🛡 vs ${esc(vs)}</em>`:''}</span>`}
+function caminhoHTML(b,ct){const k=caminho(b,ct);if(!k)return'';const base=b.w||50;
+  const grp=(L,sep,cls)=>L.length>1?`<span class="${cls}">${L.map(x=>passo(x,base)).join(sep)}</span>`:passo(L[0],base);
+  const etapas=[];
+  if(k.ini.length)etapas.push(`<div class="cp-e"><small>Início</small>${grp(k.ini,'<span class="mais">+</span>','cp-g')}</div>`);
+  if(k.bota.length)etapas.push(`<div class="cp-e"><small>Bota</small>${grp(k.bota,'<span class="ou">ou</span>','ou-g')}</div>`);
+  let lg=false;[...k.meio,...k.fim].sort((x,y)=>x[2]-y[2]).forEach((x,i)=>{const l=!lg&&i>0&&x[2]>=35;if(l)lg=true;etapas.push(`<div class="cp-e"><small>${i===0?'1º item':(i+1)+'º'+(l?' · jogo longo':'')}</small>${passo(x,base)}</div>`)});
+  const d=k.dica?`<div class="cp-dica">🎯 Meta de farm: feche <b>${esc(nomeIt(k.dica.it))}</b> até <b>${k.dica.v[0]} min</b>. Quem fecha até lá ganha <b class="up">${k.dica.v[1]}%</b>; quem fecha depois, <b class="dn">${k.dica.v[2]}%</b>.</div>`:'';
+  const ex=k.extra.length?`<div class="cp-ex"><span>Se precisar neste draft:</span>${k.extra.map(x=>`<span class="cp-x">${itm(x.it,'')}<span><b>${esc(nomeIt(x.it))}</b> <em>vs ${esc(FX.ct[x.it]||'')} · ${x.taxa}% fazem</em></span></span>`).join('')}</div>`:'';
+  return `<div class="cp-box"><div class="cp-h">Build para este jogo <small>siga na ordem · ${st.en.length?'ajustada aos inimigos marcados':'marque os inimigos para ajustar'}</small></div><div class="cp-l">${etapas.join('<span class="ar">›</span>')}</div>${ex}${d}</div>`}
 // vitória pelo minuto em que o item fecha (b.v[item] = [minuto de corte, vitória de quem fecha até ele, vitória de quem fecha depois])
 function vtHTML(b){
   if(!b.v)return'';
