@@ -657,8 +657,8 @@ function caminho(b,ct){
   // itens contra este draft fora do caminho: opcionais (teste com partidas de 3-5/12: trocar um item do caminho por eles ganhou MENOS, 56% x 60%)
   const extra=ct.filter(x=>!no.has(x.it)&&x.taxa>=5&&!BOTA_ALT.has(x.it)).slice(0,2);
   meio.sort((x,y)=>x[2]-y[2]);fim.sort((x,y)=>x[2]-y[2]);
-  // meta de farm: o item do caminho em que fechar cedo mais muda a vitória
-  let dica=null;for(const x of [...meio,...fim]){const v=(b.v||{})[x[0]];if(v&&v[1]-v[2]>=6&&(!dica||v[1]-v[2]>dica.v[1]-dica.v[2]))dica={it:x[0],v}}
+  // meta de farm: o item do caminho (antes dos 35 min) em que fechar cedo mais muda a vitória; itens tardios ficam de fora porque a diferença deles vem mais da duração do jogo
+  let dica=null;for(const x of [...meio,...fim]){const v=(b.v||{})[x[0]];if(v&&x[2]<35&&v[1]-v[2]>=6&&(!dica||v[1]-v[2]>dica.v[1]-dica.v[2]))dica={it:x[0],v}}
   return {ini,bota,meio,fim,dica,extra};
 }
 function passo(x,base){const [sl,r,m,w]=x;const nm=nomeIt(sl);const vs=FX.ct[sl];
