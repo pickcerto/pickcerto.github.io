@@ -422,6 +422,7 @@ function matches(q){
   return out.sort((a,b)=>a[0]-b[0]||a[1].localeCompare(b[1])).slice(0,6).map(x=>x[1]);
 }
 const rolesOf=n=>ROLES[idx[n]]||[20,20,20,20,20];
+const POSMIN=10;
 function guessPos(n,side){
   const taken=new Set(st[side].map(x=>st.ps[x]));
   const r=rolesOf(n).map((v,i)=>[v,i+1]).sort((a,b)=>b[0]-a[0]);
@@ -746,7 +747,8 @@ function render(){
     $('#list').innerHTML=`<div class="start"><b>Marque os heróis do draft para ver as sugestões.</b><span>Digite um herói na busca e marque como inimigo, aliado ou ban. A lista aparece e se ajusta a cada herói.</span><button type="button" id="show-meta">Vou pickar primeiro: ver os mais fortes do meta</button></div>`;
     return;
   }
-  const pool=C.filter(c=>!u.has(c.n)&&st.pos.includes(String(c.p)));
+  // só heróis que jogam nessa posição em 10%+ das partidas (ex.: Death Prophet pos 5 é só 7%; nas partidas de 3-5/12 quem jogou fora da posição usual ganhou 46%)
+  const pool=C.filter(c=>!u.has(c.n)&&st.pos.includes(String(c.p))&&rolesOf(c.n)[c.p-1]>=POSMIN);
   const R=pool.map(score).sort((a,b)=>b.t-a.t).slice(0,15);
   $('#rtitle').textContent=st.en.length||st.al.length?'Melhores picks para este draft':'Melhores picks agora (meta)';
   const mine=meCard();
