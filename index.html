@@ -523,6 +523,8 @@ const fam=i=>EVOL[i]||i;
 // controle principal atravessa imunidade mágica (BKB não protege)
 const FURABKB=new Set(['Beastmaster','Bane','Batrider','Enigma','Magnus','Doom','Legion Commander','Faceless Void','Axe','Spirit Breaker','Pudge','Primal Beast','Winter Wyvern']);
 // iniciadores contra quem a Glimmer Cape não serve: revelam invisibilidade (Corrosive Haze, Track) ou o dano é físico
+// Force Staff não tira da corrente do Pounce do Slark (confirmado pelo usuário em 09/12)
+const SEMFORCE=new Set(['Slark']);
 const NOGLIM=new Set(['Slardar','Bounty Hunter','Slark','Riki','Night Stalker','Faceless Void']);
 const TAGS={};for(const [k,v] of Object.entries(AMEACA))for(const h of v.h.split(','))(TAGS[h]||(TAGS[h]=[])).push(k);
 function contra(c,b){
@@ -534,13 +536,13 @@ function contra(c,b){
   for(const [k,quem] of Object.entries(T)){
     if(k==='ini'||k==='cc1'){const G={};for(const q of quem){const key=(FURABKB.has(q)?'b':'')+(k==='ini'&&NOGLIM.has(q)?'g':'');(G[key]||(G[key]=[])).push(q)}
       for(const [key,qs] of Object.entries(G))order.push([k,qs,key.includes('b'),key.includes('g')]);}
-    else order.push([k,quem,false]);
+    else{const a=quem.filter(q=>!SEMFORCE.has(q)),b=quem.filter(q=>SEMFORCE.has(q));if(a.length)order.push([k,a,false]);if(b.length)order.push([k,b,false,false,true]);}
   }
   order.sort((a,b)=>b[1].length-a[1].length);
-  const lst=(R,noB,noG)=>(sup?R.s:R.c).filter(i=>!(noB&&i==='black_king_bar')&&!(noG&&i==='glimmer_cape'));
+  const lst=(R,noB,noG,noF)=>(sup?R.s:R.c).filter(i=>!(noB&&i==='black_king_bar')&&!(noG&&i==='glimmer_cape')&&!(noF&&i==='force_staff'));
   const out=[],usados=new Set();
-  for(const [k,quem,noB,noG] of order){
-    const R=RESP[k],lista=lst(R,noB,noG);
+  for(const [k,quem,noB,noG,noF] of order){
+    const R=RESP[k],lista=lst(R,noB,noG,noF);
     const bought=lista.filter(i=>(rate[i]||0)>=2).sort((x,y)=>(rate[y]||0)-(rate[x]||0));
     let it=bought[0];
     if(!it&&R.sempre)it=lista[0];
@@ -551,8 +553,8 @@ function contra(c,b){
     if(out.length>=5)break;
   }
   // menos de 5: completa com a segunda opção das ameaças mais fortes
-  for(const [k,quem,noB,noG] of order){if(out.length>=5)break;
-    const R=RESP[k],lista=lst(R,noB,noG);
+  for(const [k,quem,noB,noG,noF] of order){if(out.length>=5)break;
+    const R=RESP[k],lista=lst(R,noB,noG,noF);
     const alt=[...lista].sort((x,y)=>(rate[y]||0)-(rate[x]||0)).find(i=>!out.some(o=>fam(o.it)===fam(i))&&(rate[i]||0)>=2);
     if(alt)out.push({it:alt,k,quem,taxa:rate[alt]||0,mais:[]});}
   // componente que tem a evolução entre as respostas: mostra direto a evolução
