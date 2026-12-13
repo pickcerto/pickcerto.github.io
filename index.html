@@ -174,6 +174,7 @@ kbd{font:600 12px Barlow,sans-serif;border:1px solid var(--line);border-bottom-w
 .cp-g{display:inline-flex;align-items:flex-start;gap:2px}.cp-g .mais{align-self:center;color:var(--mute);margin-top:-14px}
 .ii.cp .cp-n{font-size:10.5px;max-width:70px;text-align:center;line-height:1.15;color:var(--ink)}.ii.cp em.tr{font-style:normal;font-size:10px;color:var(--mute);max-width:80px;text-align:center;line-height:1.15}
 .cp-ex{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-top:8px;font-size:12.5px;color:var(--mute)}.cp-x{display:inline-flex;align-items:center;gap:6px}.cp-x .ii img{width:34px;height:25px}.cp-x b{color:var(--ink);font-weight:600}.cp-x em{font-style:normal;color:#8fc4ff}
+.cp-sh{margin-top:8px;font-size:13px}.cp-sh b{color:#8fc4ff}
 .cp-dica{margin-top:8px;font-size:13px}.cp-dica .up{color:#5fcf7a}.cp-dica .dn{color:#f06a5a}
 .todas{margin:2px 0 10px}.todas>summary{cursor:pointer;font-size:13px;color:var(--gold);padding:4px 0 8px}.todas[open]>summary{margin-bottom:4px}
 .ctr{margin:6px 0 8px;border:1px dashed color-mix(in srgb,var(--gold) 60%,transparent);border-radius:8px;padding:8px 10px;background:color-mix(in srgb,var(--gold) 5%,transparent)}
@@ -681,7 +682,10 @@ function caminhoHTML(b,ct){const k=caminho(b,ct);if(!k)return'';const base=b.w||
   let lg=false;[...k.meio,...k.fim].sort((x,y)=>x[2]-y[2]).forEach((x,i)=>{const l=!lg&&i>0&&x[2]>=35;if(l)lg=true;etapas.push(`<div class="cp-e"><small>${i===0?'1º item':(i+1)+'º'+(l?' · jogo longo':'')}</small>${passo(x,base)}</div>`)});
   const d=k.dica?`<div class="cp-dica">🎯 Meta de farm: feche <b>${esc(nomeIt(k.dica.it))}</b> até <b>${k.dica.v[0]} min</b>. Quem fecha até lá ganha <b class="up">${k.dica.v[1]}%</b>; quem fecha depois, <b class="dn">${k.dica.v[2]}%</b>.</div>`:'';
   const ex=k.extra.length?`<div class="cp-ex"><span>Se precisar neste draft:</span>${k.extra.map(x=>`<span class="cp-x">${itm(x.it,'')}<span><b>${esc(nomeIt(x.it))}</b> <em>vs ${esc(FX.ct[x.it]||'')} · ${x.taxa}% fazem</em></span></span>`).join('')}</div>`:'';
-  return `<div class="cp-box"><div class="cp-h">Build para este jogo <small>siga na ordem · ${st.en.length?'ajustada aos inimigos marcados':'marque os inimigos para ajustar'}</small></div><div class="cp-l">${etapas.join('<span class="ar">›</span>')}</div>${ex}${d}</div>`}
+  // Shard: a STRATZ conta só compras (a do Tormentor não entra). "Cedo" = 15%+ compram e o minuto mais comum é até 25
+  const fs=b.fs||{};const sh=[...(fs.i||[]),...(fs.m||[]),...(fs.f||[])].find(x=>x[0]==='aghanims_shard');const naRota=[...k.meio,...k.fim].some(x=>x[0]==='aghanims_shard');
+  const shd=sh&&!naRota?(sh[1]>=15&&sh[2]<=25?`<div class="cp-sh">🔷 <b>Shard cedo:</b> ${sh[1]}% compram, por volta de ${sh[2]} min. Para este herói vale tirar antes do Tormentor.</div>`:`<div class="cp-sh">🔷 <b>Shard:</b> a maioria pega no Tormentor ou compra depois (${sh[1]}% compram, por volta de ${sh[2]} min).</div>`):'';
+  return `<div class="cp-box"><div class="cp-h">Build para este jogo <small>siga na ordem · ${st.en.length?'ajustada aos inimigos marcados':'marque os inimigos para ajustar'}</small></div><div class="cp-l">${etapas.join('<span class="ar">›</span>')}</div>${ex}${shd}${d}</div>`}
 // vitória pelo minuto em que o item fecha (b.v[item] = [minuto de corte, vitória de quem fecha até ele, vitória de quem fecha depois])
 function vtHTML(b){
   if(!b.v)return'';
