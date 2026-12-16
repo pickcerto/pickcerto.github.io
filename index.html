@@ -452,7 +452,7 @@ button:focus-visible,.chip:focus-visible{outline:2px solid var(--gold);outline-o
     <div class="tp-ctl" id="tp-ctl"></div>
     <div class="tp-lem" id="tp-lem"></div>
     <div class="tp-prox" id="tp-prox"></div>
-    <div class="tp-dica" id="tp-dica">Relógio opcional: clique em <b>Começar</b> quando soar a corneta (0:00) ou digite o tempo que aparece no jogo. Ele avisa antes, com tempo de chegar (stack: 15 s antes do :53). Escolha em <b>Lembretes</b> o que quer ser avisado. Deixe esta página aberta no celular ou no segundo monitor.</div>
+    <div class="tp-dica" id="tp-dica">Relógio opcional: clique em <b>Começar</b> quando soar a corneta (0:00) ou digite o tempo que aparece no jogo. Ele avisa antes, com tempo de chegar (stack: 15 s antes do :53). Escolha em <b>Lembretes</b> o que quer ser avisado e até quando (depois disso só Tormentor e neutros continuam). Deixe esta página aberta no celular ou no segundo monitor.</div>
   </div>
   <div class="tp-h">Primeiros 10 minutos <label><input type="checkbox" id="tp-so"> só da minha posição</label></div>
   <ol class="tp-l" id="tp-ini"></ol>
@@ -1111,9 +1111,11 @@ const AV={rec:[30,'Vá para a runa de recompensa'],agua:[30,'Vá para a runa de 
 /* Lembretes que o jogador liga ou desliga (grupo -> ids). */
 const LEM=[['stk','⏫ Stack',['stk']],['rec','💰 Recompensa',['rec']],['agua','💧 Água',['agua']],['pod','💎 Runa de poder',['pod']],['lot','🪷 Lótus',['lot']],['sab','📘 Sabedoria',['sab']],
   ['tor','👹 Tormentor',['tor']],['neu','🎒 Neutros',['neu']],['dn','🌙 Dia/noite',['noi','dia','ros']]];
+/* Depois do 'Lembrar até', só os marcos grandes continuam. */
+const SEMPRE=['tor','neu'];
 const grupo=id=>(LEM.find(l=>l[2].includes(id))||[''])[0];
 const LS='pc_tp';
-let T={pos:null,run:false,base:0,at:0,av:'som',so:false,lem:{}};
+let T={pos:null,run:false,base:0,at:0,av:'som',so:false,lem:{},ate:1200};
 try{Object.assign(T,JSON.parse(localStorage.getItem(LS)||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem(LS,JSON.stringify(T))}catch(e){}};
 const pos=()=>+(T.pos||(typeof st!=='undefined'&&st.pos)||5);
@@ -1146,10 +1148,11 @@ function ctl(){$t('tp-ctl').innerHTML=(T.run?`<button type="button" data-tpa="pa
   `<button type="button" data-tpa="-5" title="Atrasar 5 s">−5s</button><button type="button" data-tpa="+5" title="Adiantar 5 s">+5s</button>`+
   `<input id="tp-set" inputmode="numeric" placeholder="1234" maxlength="6" title="Digite só os números: 3600 = 36:00, 153 = 1:53" aria-label="Tempo do jogo agora (só números)"><button type="button" data-tpa="set">Acertar</button>`+
   `<select id="tp-av" aria-label="Avisos"><option value="som">Aviso: som</option><option value="voz">Aviso: voz</option><option value="nao">Sem aviso</option></select>`+
+  `<select id="tp-ate" aria-label="Lembrar até" title="Depois desse tempo os lembretes param (Tormentor e neutros continuam)">${[[600,"Lembrar até 10 min"],[900,"Lembrar até 15 min"],[1200,"Lembrar até 20 min"],[1800,"Lembrar até 30 min"],[0,"Lembrar o jogo todo"]].map(o=>`<option value="${o[0]}">${o[1]}</option>`).join("")}</select>`+
   (T.base||T.at?`<button type="button" data-tpa="zero" title="Zerar relógio">Zerar</button>`:'');
-  $t('tp-av').value=T.av}
+  $t('tp-av').value=T.av;$t('tp-ate').value=String(T.ate||0)}
 /* Próximos eventos da posição (e dos marcos de todos). */
-function proximos(g,n){const on=ligados();const meus=evs(Math.floor(g)-5,Math.floor(g)+420).filter(e=>on.includes(grupo(e.id)));
+function proximos(g,n){const on=ligados();const meus=evs(Math.floor(g)-5,Math.floor(g)+420).filter(e=>on.includes(grupo(e.id))&&(!T.ate||e.s<=T.ate||SEMPRE.includes(e.id)));
   return meus.filter(e=>e.s>=g-5).slice(0,n)}
 let ac=null;
 function bip(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),v=ac.createGain();o.type='sine';o.frequency.value=880;v.gain.setValueAtTime(.0001,ac.currentTime);v.gain.exponentialRampToValueAtTime(.25,ac.currentTime+.02);v.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+.35);o.connect(v);v.connect(ac.destination);o.start();o.stop(ac.currentTime+.4)}catch(e){}}
@@ -1163,7 +1166,8 @@ function tick(){const g=agora(),on=T.run||T.base||T.at;
   const px=on?proximos(g,4):[];
   const lead=e=>(AV[e.id]||[15])[0],txt=(e,f)=>f<=lead(e)&&f>0?(AV[e.id]||[0,e.nome])[1]:e.nome;
   const html=px.map(e=>{const f=e.s-g;return `<div class="tp-px ${f<=lead(e)?'ja':''}"><span>${e.ic}</span><span>${esc(txt(e,f))}</span><span class="cd">${f<=0?'agora':mmss(f)}</span></div>`}).join('');
-  if(html!==ult){$t('tp-prox').innerHTML=html;ult=html}
+  const fim=on&&T.ate&&g>T.ate?`<div class="tp-px"><span>🔕</span><span>Lembretes pausados depois de ${T.ate/60} min. Tormentor e neutros continuam, se estiverem ligados.</span></div>`:'';
+  const h2=html+fim;if(h2!==ult){$t('tp-prox').innerHTML=h2;ult=h2}
   if(T.run)for(const e of px){const f=e.s-g,l=lead(e);if(f<=l&&f>l-2)avisa(e,f)}
   if(T.run&&!dlg.open){const e=px.find(e=>e.s-g>-5);pill.hidden=false;pill.classList.toggle('ja',!!e&&e.s-g<=lead(e));
     pill.innerHTML=`⏱ <b>${mmss(g)}</b>${e?`<span>${e.ic} ${esc(txt(e,e.s-g))} ${e.s-g<=0?'agora':'em '+mmss(e.s-g)}</span>`:''}`}else pill.hidden=true;
@@ -1181,7 +1185,8 @@ dlg.addEventListener('click',e=>{
   else if(k==='set'){const s=lerT($t('tp-set').value);if(s===null){$t('tp-set').focus();return}T.base=s;T.at=Date.now();T.run=true;avisados.clear()}
   else if(k==='zero'){T.base=0;T.at=0;T.run=false}
   save();ctl();ult='';tick()});
-dlg.addEventListener('change',e=>{if(e.target.id==='tp-av'){T.av=e.target.value;save();if(T.av==='voz')fala('Avisos por voz ligados');else if(T.av==='som')bip()}
+dlg.addEventListener('change',e=>{if(e.target.id==='tp-ate'){T.ate=+e.target.value;save();ult='';tick()}
+  if(e.target.id==='tp-av'){T.av=e.target.value;save();if(T.av==='voz')fala('Avisos por voz ligados');else if(T.av==='som')bip()}
   if(e.target.id==='tp-so'){T.so=e.target.checked;save();desenha()}});
 dlg.addEventListener('input',e=>{if(e.target.id!=='tp-set')return;const i=e.target,neg=/^\s*-/.test(i.value),n=i.value.replace(/\D/g,'').slice(0,4);
   i.value=(neg?'-':'')+(n.length>2?n.slice(0,-2)+':'+n.slice(-2):n)});
