@@ -329,6 +329,7 @@ button:focus-visible,.chip:focus-visible{outline:2px solid var(--gold);outline-o
 .tp-rc b{display:block;font-size:13.5px}
 .tp-rc i{font-style:normal;color:var(--gold);font-weight:600}
 .tp-rc span{color:var(--mute)}
+.xpb{display:inline-block;font:800 10px/1 Barlow,sans-serif;letter-spacing:.02em;color:#fff;background:linear-gradient(#8a6cff,#4d3bd1);border-radius:4px;padding:3px 3px 2px;vertical-align:1px}
 .tp-fonte{color:var(--mute);font-size:12px;margin:12px 0 0}
 #tpill{position:fixed;right:14px;bottom:14px;z-index:20;display:flex;align-items:center;gap:8px;padding:7px 12px;border-radius:20px;background:#0b0e10;border:1px solid color-mix(in srgb,var(--gold) 55%,transparent);box-shadow:0 4px 16px rgba(0,0,0,.5);font-size:13px;min-height:0;max-width:calc(100vw - 28px)}
 #tpill b{font:700 17px "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;color:var(--gold)}
@@ -1073,7 +1074,7 @@ const REP=[
  {id:'pod',ic:'💎',nome:'Runa de poder',t:s=>s>=360&&s%120===0,r:[2,4],cada:'a cada 2 min',
   d:()=>'Aparece em um dos dois lados do rio (dano dobrado, velocidade, ilusão, invisibilidade, regeneração, arcana ou escudo). O mid controla; o suporte 4 ajuda a garantir e aproveita para gankar.',
   resumo:'Desde 6:00, em um dos lados do rio. Mid controla, suporte 4 ajuda.'},
- {id:'sab',ic:'📘',nome:'Santuário de Sabedoria',t:s=>s>0&&s%420===0,r:[3,4,5],cada:'a cada 7 min',
+ {id:'sab',ic:'<b class="xpb">XP</b>',nome:'Santuário de Sabedoria',t:s=>s>0&&s%420===0,r:[3,4,5],cada:'a cada 7 min',
   d:s=>`Um na selva do lado da offlane de cada time, entre as torres T1 e T2. Fique perto dele por 3 s: a experiência (${200*Math.round(s/420)} XP desta vez) vai para um herói perto e também para o aliado com menos nível. Se um inimigo entrar, a contagem volta.`,
   resumo:'Selva do lado da sua offlane. Vale 200 XP a mais a cada vez (200, 400, 600…).'},
  {id:'stk',ic:'⏫',nome:'Stack de acampamento',t:s=>s>=113&&s%60===53,r:[5,4],cada:'todo minuto',
@@ -1111,7 +1112,7 @@ const FOCO=['',
 const AV={rec:[30,'Vá para a runa de recompensa'],agua:[30,'Vá para a runa de água'],pod:[30,'Vá para a runa de poder'],lot:[20,'Lótus nova no lago'],sab:[30,'Vá para o Santuário de Sabedoria'],
   stk:[15,'Prepare o stack'],noi:[10,'Vai anoitecer'],dia:[10,'Vai amanhecer'],ros:[10,'Roshan vai trocar de poço'],tor:[60,'Tormentor aparece'],neu:[20,'Novo nível de item neutro']};
 /* Lembretes que o jogador liga ou desliga (grupo -> ids). */
-const LEM=[['stk','⏫ Stack',['stk']],['rec','💰 Recompensa',['rec']],['agua','💧 Água',['agua']],['pod','💎 Runa de poder',['pod']],['lot','🪷 Lótus',['lot']],['sab','📘 Sabedoria',['sab']],
+const LEM=[['stk','⏫ Stack',['stk']],['rec','💰 Recompensa',['rec']],['agua','💧 Água',['agua']],['pod','💎 Runa de poder',['pod']],['lot','🪷 Lótus',['lot']],['sab','<b class="xpb">XP</b> Sabedoria',['sab']],
   ['tor','👹 Tormentor',['tor']],['neu','🎒 Neutros',['neu']],['dn','🌙 Dia/noite',['noi','dia','ros']]];
 /* Depois do 'Lembrar até', só os marcos grandes continuam. */
 const SEMPRE=['tor','neu'];
