@@ -427,7 +427,7 @@ function matches(q){
   return out.sort((a,b)=>a[0]-b[0]||a[1].localeCompare(b[1])).slice(0,6).map(x=>x[1]);
 }
 const rolesOf=n=>ROLES[idx[n]]||[20,20,20,20,20];
-const POSMIN=10;
+const POSMIN=15;
 function guessPos(n,side){
   const taken=new Set(st[side].map(x=>st.ps[x]));
   const r=rolesOf(n).map((v,i)=>[v,i+1]).sort((a,b)=>b[0]-a[0]);
