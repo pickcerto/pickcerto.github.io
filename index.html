@@ -102,8 +102,8 @@ kbd{font:600 12px Barlow,sans-serif;border:1px solid var(--line);border-bottom-w
 .topb{display:flex;gap:8px;flex-wrap:wrap}
 .topb button:hover{border-color:color-mix(in srgb,var(--gold) 45%,transparent)}
 .topb button.on{color:var(--gold);border-color:color-mix(in srgb,var(--gold) 45%,transparent)}
-#tut,#rep{max-width:560px;width:calc(100% - 32px);background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:18px 20px;outline:none}
-#tut::backdrop,#rep::backdrop{background:rgba(0,0,0,.6)}
+#tut,#rep,#mt{max-width:560px;width:calc(100% - 32px);background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:18px 20px;outline:none}
+#tut::backdrop,#rep::backdrop,#mt::backdrop{background:rgba(0,0,0,.6)}
 .tut-h{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .tut-h h2{font:700 24px "Barlow Condensed",sans-serif;margin:0}
 .tut-x{min-height:32px;padding:2px 10px}
@@ -116,6 +116,18 @@ kbd{font:600 12px Barlow,sans-serif;border:1px solid var(--line);border-bottom-w
 .t-en{color:var(--dire)}.t-al{color:var(--rad)}.t-go{color:var(--gold)}
 .tut-d{color:var(--mute);font-size:13px;margin:14px 0;padding-top:10px;border-top:1px solid var(--line)}
 .rep-p{color:var(--mute);font-size:14px;margin:10px 0}
+#mt{max-width:640px}
+.mt-pos,.mt-tab{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.mt-pos button,.mt-tab button{min-height:32px;padding:4px 10px;font-size:13px}
+.mt-tab button.on,.mt-pos button.on{color:var(--gold);border-color:var(--gold)}
+.mt-n{font-size:12.5px;color:var(--mute);margin:4px 0 8px}
+.mt-l{display:flex;flex-direction:column;gap:4px;max-height:60vh;overflow:auto}
+.mt-r{display:grid;grid-template-columns:22px 1fr auto;align-items:center;gap:8px;padding:5px 6px;border-radius:6px;background:rgba(255,255,255,.03)}
+.mt-r>i{font-style:normal;color:var(--mute);font-size:12px;text-align:right}
+.mt-r>span{display:flex;align-items:center;gap:6px;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.mt-nm{display:flex;flex-direction:column;line-height:1.2;min-width:0}.mt-nm small{color:var(--mute);font-size:11px}
+.mt-r>b{font-size:13px;white-space:nowrap}.mt-r>b em{font-style:normal;font-weight:400;color:var(--mute);font-size:11.5px;margin-left:6px}
+.mt-h{font:600 12px Barlow,sans-serif;color:var(--mute);text-transform:uppercase;letter-spacing:.05em;margin:10px 0 4px}
 #rep-txt{width:100%;font:15px Barlow,sans-serif;background:#0a0d0f;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px;resize:vertical}
 #rep-txt:focus{outline:none;border-color:var(--gold)}
 .rep-ctx{font-size:12.5px;color:var(--mute);margin:8px 0 12px;white-space:pre-wrap}
@@ -292,7 +304,7 @@ button:focus-visible,.chip:focus-visible{outline:2px solid var(--gold);outline-o
       <div class="brand"><svg class="logo" viewBox="-70 -70 140 140" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe7a0"/><stop offset=".5" stop-color="#e0a83a"/><stop offset="1" stop-color="#8a5a16"/></linearGradient></defs><path d="M0-66 66 0 0 66-66 0Z" fill="#0c1012" stroke="url(#lg)" stroke-width="4"/><path d="M-30-30-60 0 0 60 30 30Z" fill="#1d5a2c"/><path d="M-30-30 0-60 60 0 30 30Z" fill="#7a1d18"/><path d="M-32-32 32 32" stroke="#2c6f93" stroke-width="10"/><circle r="26" fill="#0c1012" stroke="url(#lg)" stroke-width="3"/><circle r="18" fill="none" stroke="#f4f1e6" stroke-width="3"/><circle r="9" fill="none" stroke="#f4f1e6" stroke-width="3"/><circle r="3.5" fill="#f2c14e"/><path d="M0 0 44 44" stroke="url(#lg)" stroke-width="4" stroke-linecap="round"/><path d="M32 32 44 30 48 34 36 36ZM32 32 30 44 34 48 36 36Z" fill="#f4f1e6"/><path d="M38 38 50 36 54 40 42 42ZM38 38 36 50 40 54 42 42Z" fill="#d9d2bd"/><path d="M-4-4 3 0 0 3Z" fill="url(#lg)"/></svg><div><h1><span class="w1">PICK</span><span class="w2">CERTO</span></h1><div class="slogan">DO DRAFT À BUILD</div></div></div>
       <div class="sub" id="meta">Carregando dados…</div>
     </div>
-    <div class="topb"><button id="help" type="button">Como usar</button><button id="bug" type="button">Reportar problema</button><button id="share" type="button" title="Copia um link que abre este mesmo draft">Compartilhar draft</button><button id="clear" type="button">Limpar draft</button><button id="cap" type="button" title="Tire print da tela inteira no Dota (PrtScn) e aperte Ctrl+V aqui, ou clique para escolher a imagem">📷 Ler print</button><input id="capf" type="file" accept="image/*" hidden></div>
+    <div class="topb"><button id="mtb" type="button" title="Heróis mais fortes por posição, tendência da semana e lanes">📊 Meta</button><button id="help" type="button">Como usar</button><button id="bug" type="button">Reportar problema</button><button id="share" type="button" title="Copia um link que abre este mesmo draft">Compartilhar draft</button><button id="clear" type="button">Limpar draft</button><button id="cap" type="button" title="Tire print da tela inteira no Dota (PrtScn) e aperte Ctrl+V aqui, ou clique para escolher a imagem">📷 Ler print</button><input id="capf" type="file" accept="image/*" hidden></div>
   </div>
   <div id="capbar" hidden></div>
 
@@ -374,6 +386,13 @@ button:focus-visible,.chip:focus-visible{outline:2px solid var(--gold);outline-o
   <div class="rep-ctx" id="rep-ctx"></div>
   <div class="rep-b"><button type="button" class="tut-ok" id="rep-copy">Copiar relato</button><a class="rep-gh" id="rep-gh" target="_blank" rel="noopener">Abrir no GitHub ↗</a></div>
   <p class="rep-n" id="rep-n">Depois de copiar, cole no WhatsApp ou Discord de quem te passou o link. Se você tem conta no GitHub, pode enviar direto por lá.</p>
+</dialog>
+
+<dialog id="mt" aria-labelledby="mt-t">
+  <div class="tut-h"><h2 id="mt-t">Meta atual</h2><button type="button" class="tut-x" data-mt-x aria-label="Fechar">✕</button></div>
+  <div class="mt-tab" id="mt-tab"><button type="button" data-t="pos">Posições</button><button type="button" data-t="tend">Tendências</button><button type="button" data-t="lane">Lanes</button></div>
+  <div class="mt-pos" id="mt-pos"></div>
+  <div id="mt-c"></div>
 </dialog>
 
 <dialog id="tut" aria-labelledby="tut-t">
@@ -861,6 +880,36 @@ function linkDraft(){const f=a=>a.map(n=>encodeURIComponent(n)+(st.ps[n]?'~'+st.
 $('#share').addEventListener('click',async()=>{const b=$('#share');const u=linkDraft();let ok=false;
   try{await navigator.clipboard.writeText(u);ok=true}catch(e){try{const t=document.createElement('textarea');t.value=u;document.body.appendChild(t);t.select();ok=document.execCommand('copy');t.remove()}catch(_){}}
   if(!ok)window.prompt('Copie o link:',u);else{b.textContent='Link do draft copiado!';setTimeout(()=>b.textContent='Compartilhar draft',2000)}});
+
+// ---------- tela Meta: Posições, Tendências, Lanes (mesmos dados da ferramenta: STRATZ, Divine e Immortal, ranqueada) ----------
+const mt=$('#mt');const MT={t:'pos',p:null};const LNOME={1:'safe lane',2:'mid',3:'off lane',4:'off lane',5:'safe lane'};
+function mtLane(c){const L=LP[c.p];let s=0,m=0;if(!L)return null;
+  for(const rows of Object.values(c.M))for(const x of rows)if(L.e.includes(x.r)&&x.l!==null){s+=x.l*x.m;m+=x.m}
+  return m>=300?{v:s/m,m}:null}
+function mtRow(i,n,sub,val,tip){return `<div class="mt-r" title="${esc(tip||'')}"><i>${i}</i><span>${pic(n,'s')}<span class="mt-nm">${esc(n)}${sub?`<small>${esc(sub)}</small>`:''}</span></span><b>${val}</b></div>`}
+function mtRender(){if(!D)return;const p=+(MT.p||st.pos);
+  document.querySelectorAll('#mt-tab button').forEach(b=>b.classList.toggle('on',b.dataset.t===MT.t));
+  $('#mt-pos').style.display=MT.t==='tend'?'none':'';
+  $('#mt-pos').innerHTML=[1,2,3,4,5].map(k=>`<button type="button" data-p="${k}" class="${k===p?'on':''}">${RN[k]}</button>`).join('');
+  const pool=C.filter(c=>c.p===p&&rolesOf(c.n)[p-1]>=POSMIN);let h='';
+  if(MT.t==='pos'){
+    const R=pool.map(c=>({c,s:0.5*shr(c.wr-50,c.m)+0.5*(c.r-50)/10})).sort((a,b)=>b.s-a.s).slice(0,12);
+    h=`<p class="mt-n">Os mais fortes de ${RN[p]} na última semana, pela mesma nota de meta da lista de picks (vitória pesada pelo número de partidas). Embaixo do nome: quanto dos jogos do herói são nesta posição.</p><div class="mt-l">${R.map((r,i)=>mtRow(i+1,r.c.n,rolesOf(r.c.n)[p-1]+'% dos jogos dele',`${r.c.wr.toFixed(1)}%<em>${r.c.m.toLocaleString('pt-BR')} jogos</em>`,'')).join('')}</div>`;
+  }else if(MT.t==='lane'){
+    const R=pool.map(c=>({c,l:mtLane(c)})).filter(x=>x.l).sort((a,b)=>shr(b.l.v,b.l.m)-shr(a.l.v,a.l.m));
+    const row=(x,i)=>mtRow(i+1,x.c.n,'',`<span class="${cl(x.l.v)}">${sg(x.l.v)}%</span>`,`Vantagem média de lane aos 10 min contra os adversários da ${LNOME[p]}`);
+    h=`<p class="mt-n">Quem mais ganha a lane aos 10 min jogando de ${RN[p]} (${LNOME[p]}), na média contra todos os adversários de lane.</p><div class="mt-h">Ganham a lane</div><div class="mt-l">${R.slice(0,8).map(row).join('')}</div><div class="mt-h">Sofrem na lane</div><div class="mt-l">${R.slice(-5).reverse().map(row).join('')}</div>`;
+  }else{
+    const T=Object.entries(D.tend||{}).filter(([n])=>idx[n]!==undefined);
+    const main=n=>{const r=rolesOf(n);const k=r.indexOf(Math.max(...r));return RN[k+1]};
+    const row=([n,v],i)=>mtRow(i+1,n,main(n),`<span class="${v>0?'pos-v':'neg-v'}">${v>0?'▲':'▼'} ${Math.abs(v).toFixed(1)}</span>`,'Vitória nos últimos 3 dias comparada com a dos 7 dias antes');
+    const up=T.filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,8),dn=T.filter(x=>x[1]<0).sort((a,b)=>a[1]-b[1]).slice(0,8);
+    h=`<p class="mt-n">Quanto a vitória de cada herói mudou nos últimos 3 dias em relação aos 7 dias antes (pontos percentuais). Mostra quem está subindo ou caindo agora, por exemplo depois de um patch.</p><div class="mt-h">Subindo</div><div class="mt-l">${up.map(row).join('')||'<p class="mt-n">Nenhum.</p>'}</div><div class="mt-h">Caindo</div><div class="mt-l">${dn.map(row).join('')||'<p class="mt-n">Nenhum.</p>'}</div>`;
+  }
+  $('#mt-c').innerHTML=h}
+$('#mtb').addEventListener('click',()=>{MT.p=null;mtRender();try{mt.showModal()}catch(e){mt.setAttribute('open','')}});
+mt.addEventListener('click',e=>{const t=e.target.closest('[data-t]'),q=e.target.closest('[data-p]');
+  if(t){MT.t=t.dataset.t;mtRender()}else if(q){MT.p=q.dataset.p;mtRender()}else if(e.target.closest('[data-mt-x]')||e.target===mt)mt.close()});
 const tut=$('#tut');
 const openTut=()=>{try{tut.showModal()}catch(e){tut.setAttribute('open','')}};
 $('#help').addEventListener('click',openTut);
