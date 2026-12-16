@@ -1073,9 +1073,9 @@ const REP=[
  {id:'pod',ic:'💎',nome:'Runa de poder',t:s=>s>=360&&s%120===0,r:[2,4],cada:'a cada 2 min',
   d:()=>'Aparece em um dos dois lados do rio (dano dobrado, velocidade, ilusão, invisibilidade, regeneração, arcana ou escudo). O mid controla; o suporte 4 ajuda a garantir e aproveita para gankar.',
   resumo:'Desde 6:00, em um dos lados do rio. Mid controla, suporte 4 ajuda.'},
- {id:'sab',ic:'📘',nome:'Santuário de Sabedoria',t:s=>s>0&&s%420===0,r:[3,4],cada:'a cada 7 min',
-  d:s=>`Um na selva do lado da offlane de cada time, entre as torres T1 e T2. Fique perto dele por 3 s: a experiência (${200*Math.round(s/420)} XP desta vez) vai para um herói perto e também para o aliado com menos nível. Se um inimigo entrar, a contagem volta.`,
-  resumo:'Selva do lado da sua offlane. Vale 200 XP a mais a cada vez (200, 400, 600…).'},
+ {id:'sab',ic:'📘',nome:'Runa de XP (Santuário de Sabedoria)',t:s=>s>0&&s%420===0,r:[3,4,5],cada:'a cada 7 min',
+  d:s=>`Desde o 7.38 a antiga runa de XP virou um santuário fixo. Um na selva do lado da offlane de cada time, entre as torres T1 e T2. Fique perto dele por 3 s: a experiência (${200*Math.round(s/420)} XP desta vez) vai para um herói perto e também para o aliado com menos nível. Se um inimigo entrar, a contagem volta.`,
+  resumo:'A antiga runa de XP. Selva do lado da sua offlane. Vale 200 XP a mais a cada vez (200, 400, 600…).'},
  {id:'stk',ic:'⏫',nome:'Stack de acampamento',t:s=>s>=113&&s%60===53,r:[5,4],cada:'todo minuto',
   d:()=>'Ataque as criaturas do acampamento e saia andando para elas te seguirem para fora da área por volta de :53 a :55 (varia de um acampamento para outro). No minuto cheio nasce outro grupo e fica o dobro para o carry ou o mid farmar.',
   resumo:'Puxe por volta de :53 a :55. O acampamento só renasce se a área estiver vazia (herói, ward ou criatura dentro bloqueiam).'},
@@ -1102,14 +1102,14 @@ const EXTRA=[
 const FOCO=['',
  'Farmar. Combine stacks com os suportes e limpe no minuto cheio. Pegue a runa de recompensa da selva quando estiver perto e troque o item neutro aos 15, 30 e 50 min.',
  'Runas de água aos 2:00 e 4:00 e runa de poder a cada 2 min a partir de 6:00. Com runa boa, procure um gank.',
- 'Santuário de Sabedoria do seu lado a cada 7 min, lótus do lago perto da sua torre a cada 3 min e Tormentor a partir de 15:00.',
- 'Runas de recompensa no 0:00, ajudar o mid na runa de poder (6:00, 8:00…), Santuário de Sabedoria com o offlaner e stacks.',
- 'Runas de recompensa no 0:00 e stack todo minuto (:53) para o seu carry. Leve o time ao Tormentor aos 15:00.'];
+ 'Runa de XP (Santuário de Sabedoria) do seu lado a cada 7 min, lótus do lago perto da sua torre a cada 3 min e Tormentor a partir de 15:00.',
+ 'Runas de recompensa no 0:00, ajudar o mid na runa de poder (6:00, 8:00…), runa de XP a cada 7 min com o offlaner e stacks.',
+ 'Runas de recompensa no 0:00, stack todo minuto (:53) para o seu carry e runa de XP a cada 7 min (o aliado com menos nível também ganha, e costuma ser você). Leve o time ao Tormentor aos 15:00.'];
 /* Antecedência do aviso (s) e o que fazer. */
-const AV={rec:[30,'Vá para a runa de recompensa'],agua:[30,'Vá para a runa de água'],pod:[30,'Vá para a runa de poder'],lot:[20,'Lótus nova no lago'],sab:[30,'Vá para o Santuário de Sabedoria'],
+const AV={rec:[30,'Vá para a runa de recompensa'],agua:[30,'Vá para a runa de água'],pod:[30,'Vá para a runa de poder'],lot:[20,'Lótus nova no lago'],sab:[30,'Vá para a runa de XP'],
   stk:[15,'Prepare o stack'],noi:[10,'Vai anoitecer'],dia:[10,'Vai amanhecer'],ros:[10,'Roshan vai trocar de poço'],tor:[60,'Tormentor aparece'],neu:[20,'Novo nível de item neutro']};
 /* Lembretes que o jogador liga ou desliga (grupo -> ids). */
-const LEM=[['stk','⏫ Stack',['stk']],['rec','💰 Recompensa',['rec']],['agua','💧 Água',['agua']],['pod','💎 Runa de poder',['pod']],['lot','🪷 Lótus',['lot']],['sab','📘 Sabedoria',['sab']],
+const LEM=[['stk','⏫ Stack',['stk']],['rec','💰 Recompensa',['rec']],['agua','💧 Água',['agua']],['pod','💎 Runa de poder',['pod']],['lot','🪷 Lótus',['lot']],['sab','📘 Runa de XP',['sab']],
   ['tor','👹 Tormentor',['tor']],['neu','🎒 Neutros',['neu']],['dn','🌙 Dia/noite',['noi','dia','ros']]];
 /* Depois do 'Lembrar até', só os marcos grandes continuam. */
 const SEMPRE=['tor','neu'];
