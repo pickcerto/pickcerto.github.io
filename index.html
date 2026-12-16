@@ -284,6 +284,54 @@ button:focus-visible,.chip:focus-visible{outline:2px solid var(--gold);outline-o
 .ii{font-size:12px}
 @media(max-width:520px){.it{grid-template-columns:22px minmax(0,1fr) auto;padding:11px 11px;gap:6px 9px}.it .pic{width:52px;height:29px}.hn{font-size:19px}.sc{font-size:22px}.parts,.cc,.ln,.risk,.det{grid-column:1/-1}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+#tpo{max-width:680px;width:calc(100% - 24px);max-height:calc(100dvh - 24px);background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:16px 18px;outline:none}
+#tpo::backdrop{background:rgba(0,0,0,.6)}
+.tp-sub{color:var(--mute);font-size:13px;margin:4px 0 10px}
+.tp-pos{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.tp-pos button{min-height:30px;padding:4px 9px;font-size:12.5px}
+.tp-pos button[aria-pressed=true]{border-color:var(--gold);color:var(--gold)}
+.tp-foco{background:#0b0e10;border:1px solid var(--line);border-left:3px solid var(--gold);border-radius:8px;padding:8px 12px;font-size:14px;margin-bottom:12px}
+.tp-foco b{color:var(--gold);font-weight:600}
+.tp-rel{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;align-items:center;background:#0b0e10;border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-bottom:12px}
+.tp-clk{font:700 40px/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;color:var(--ink);min-width:3.6ch;text-align:center}
+.tp-clk.off{color:var(--mute)}
+.tp-ctl{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.tp-ctl button{min-height:30px;padding:4px 9px;font-size:12.5px}
+.tp-ctl input{width:64px;font:600 14px Barlow,sans-serif;padding:5px 7px;border-radius:6px;border:1px solid var(--line);background:#11161a;color:var(--ink)}
+.tp-ctl select{font:500 12.5px Barlow,sans-serif;padding:5px 6px;border-radius:6px;border:1px solid var(--line);background:#11161a;color:var(--ink);min-height:30px}
+.tp-go{background:var(--gold)!important;color:#16130a!important;border-color:var(--gold)!important}
+.tp-prox{grid-column:1/3;display:grid;gap:4px}
+.tp-prox:empty{display:none}
+.tp-px{display:flex;align-items:center;gap:8px;font-size:13.5px;padding:3px 6px;border-radius:6px;background:#11161a}
+.tp-px.ja{background:color-mix(in srgb,var(--gold) 18%,#11161a)}
+.tp-px .cd{margin-left:auto;font-weight:700;font-variant-numeric:tabular-nums;color:var(--gold)}
+.tp-dica{grid-column:1/3;font-size:12px;color:var(--mute)}
+.tp-h{font:600 12px Barlow,sans-serif;color:var(--mute);text-transform:uppercase;letter-spacing:.05em;margin:14px 0 6px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.tp-h label{text-transform:none;letter-spacing:0;font-weight:500;display:flex;gap:5px;align-items:center;cursor:pointer}
+.tp-l{list-style:none;margin:0;padding:0;display:grid;gap:5px}
+.tp-l li{display:grid;grid-template-columns:52px 26px minmax(0,1fr);gap:2px 8px;align-items:start;padding:6px 8px;border-radius:7px;background:#11161a;border:1px solid transparent}
+.tp-l li.meu{border-color:color-mix(in srgb,var(--gold) 45%,transparent)}
+.tp-l li.fora{opacity:.45}
+.tp-l.so li.fora{display:none}
+.tp-t{font:700 16px "Barlow Condensed",sans-serif;color:var(--gold);font-variant-numeric:tabular-nums;padding-top:1px}
+.tp-ic{font-size:17px;line-height:1.3;text-align:center}
+.tp-n{font-weight:600;font-size:14px}
+.tp-d{grid-column:3;color:var(--mute);font-size:13px}
+.tp-tags{display:inline-flex;gap:4px;margin-left:6px;vertical-align:1px}
+.tp-tags span{font:600 10.5px Barlow,sans-serif;padding:0 5px;border-radius:4px;background:#1f262a;color:var(--mute);white-space:nowrap}
+.tp-tags span.eu{background:color-mix(in srgb,var(--gold) 25%,#1f262a);color:var(--gold)}
+.tp-rep{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:6px}
+.tp-rc{background:#11161a;border-radius:7px;padding:7px 9px;font-size:13px;border:1px solid transparent}
+.tp-rc.meu{border-color:color-mix(in srgb,var(--gold) 45%,transparent)}
+.tp-rc b{display:block;font-size:13.5px}
+.tp-rc i{font-style:normal;color:var(--gold);font-weight:600}
+.tp-rc span{color:var(--mute)}
+.tp-fonte{color:var(--mute);font-size:12px;margin:12px 0 0}
+#tpill{position:fixed;right:14px;bottom:14px;z-index:20;display:flex;align-items:center;gap:8px;padding:7px 12px;border-radius:20px;background:#0b0e10;border:1px solid color-mix(in srgb,var(--gold) 55%,transparent);box-shadow:0 4px 16px rgba(0,0,0,.5);font-size:13px;min-height:0;max-width:calc(100vw - 28px)}
+#tpill b{font:700 17px "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;color:var(--gold)}
+#tpill span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--mute)}
+#tpill.ja{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 16%,#0b0e10)}
+@media(max-width:520px){.tp-l li{grid-template-columns:44px 22px minmax(0,1fr)}.tp-clk{font-size:34px}.tp-rel{grid-template-columns:minmax(0,1fr)}.tp-prox,.tp-dica{grid-column:1}}
 </style>
 
 <div class="wrap">
@@ -292,7 +340,7 @@ button:focus-visible,.chip:focus-visible{outline:2px solid var(--gold);outline-o
       <div class="brand"><svg class="logo" viewBox="-70 -70 140 140" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe7a0"/><stop offset=".5" stop-color="#e0a83a"/><stop offset="1" stop-color="#8a5a16"/></linearGradient></defs><path d="M0-66 66 0 0 66-66 0Z" fill="#0c1012" stroke="url(#lg)" stroke-width="4"/><path d="M-30-30-60 0 0 60 30 30Z" fill="#1d5a2c"/><path d="M-30-30 0-60 60 0 30 30Z" fill="#7a1d18"/><path d="M-32-32 32 32" stroke="#2c6f93" stroke-width="10"/><circle r="26" fill="#0c1012" stroke="url(#lg)" stroke-width="3"/><circle r="18" fill="none" stroke="#f4f1e6" stroke-width="3"/><circle r="9" fill="none" stroke="#f4f1e6" stroke-width="3"/><circle r="3.5" fill="#f2c14e"/><path d="M0 0 44 44" stroke="url(#lg)" stroke-width="4" stroke-linecap="round"/><path d="M32 32 44 30 48 34 36 36ZM32 32 30 44 34 48 36 36Z" fill="#f4f1e6"/><path d="M38 38 50 36 54 40 42 42ZM38 38 36 50 40 54 42 42Z" fill="#d9d2bd"/><path d="M-4-4 3 0 0 3Z" fill="url(#lg)"/></svg><div><h1><span class="w1">PICK</span><span class="w2">CERTO</span></h1><div class="slogan">DO DRAFT À BUILD</div></div></div>
       <div class="sub" id="meta">Carregando dados…</div>
     </div>
-    <div class="topb"><button id="help" type="button">Como usar</button><button id="bug" type="button">Reportar problema</button><button id="share" type="button" title="Copia um link que abre este mesmo draft">Compartilhar draft</button><button id="clear" type="button">Limpar draft</button><button id="cap" type="button" title="Tire print da tela inteira no Dota (PrtScn) e aperte Ctrl+V aqui, ou clique para escolher a imagem">📷 Ler print</button><input id="capf" type="file" accept="image/*" hidden></div>
+    <div class="topb"><button id="help" type="button">Como usar</button><button id="bug" type="button">Reportar problema</button><button id="share" type="button" title="Copia um link que abre este mesmo draft">Compartilhar draft</button><button id="clear" type="button">Limpar draft</button><button id="tempos" type="button" title="Runas, stacks, Tormentor e o que fazer em cada minuto, com relógio opcional">⏱ Tempos</button><button id="cap" type="button" title="Tire print da tela inteira no Dota (PrtScn) e aperte Ctrl+V aqui, ou clique para escolher a imagem">📷 Ler print</button><input id="capf" type="file" accept="image/*" hidden></div>
   </div>
   <div id="capbar" hidden></div>
 
@@ -385,11 +433,33 @@ button:focus-visible,.chip:focus-visible{outline:2px solid var(--gold);outline-o
     <li><b>Abra a build</b><span>Clique em <em class="t-go">Build</em> no herói: itens contra este draft, itens iniciais, core, situacionais, neutros, skills e talentos.</span></li>
     <li><b>Plano de jogo</b><span>Embaixo da chance de vitória: em que tempo de jogo seu time é mais forte (lutar cedo ou segurar) e quando os inimigos costumam fechar os itens que mudam a luta. Na lane, <em>⚠ perde feio</em> avisa quem costuma atropelar aquela lane (perder a lane muito atrás em ouro e experiência); ▲▼ ao lado do herói mostra quem está subindo ou caindo na semana.</span></li>
     <li><b>Atalho: print do Dota</b><span>Na escolha de heróis, aperte <kbd>PrtScn</kbd> (tela inteira) e depois <kbd>Ctrl</kbd>+<kbd>V</kbd> aqui (ou clique em <em>📷 Ler print</em>). O PickCerto lê os retratos da barra de cima, descobre seu time e sua posição e marca o draft. Os bans que aparecem no chat ("has been Banned") entram como banidos. Confira e corrija se precisar.</span></li>
+    <li><b>Tempos da partida</b><span>Em <em class="t-go">⏱ Tempos</em>: runas, stacks, lótus, Santuário de Sabedoria, Tormentor e itens neutros, com o que é tarefa da sua posição. O relógio opcional acompanha o tempo do jogo e avisa uns segundos antes.</span></li>
     <li><b>Já pegou seu herói?</b><span>Busque ele e clique em <em class="t-go">Meu</em>. Ele fica fixo no topo com a build aberta, mesmo que não esteja entre as sugestões.</span></li>
   </ol>
   <p class="tut-d">Dicas: clique no nome de um herói marcado para tirar ele; clique em "pos" para trocar a posição dele. "Limpar draft" começa de novo. Os dados são de estatística de jogos do Dota 2 (Divine e Immortal) e se atualizam todo dia.</p>
   <button type="button" class="tut-ok" data-tut-x>Entendi</button>
 </dialog>
+<dialog id="tpo" aria-labelledby="tpo-t">
+  <div class="tut-h"><h2 id="tpo-t">⏱ Tempos da partida</h2><button type="button" class="tut-x" data-tpo-x aria-label="Fechar">✕</button></div>
+  <p class="tp-sub">O que acontece em cada minuto do jogo e o que é tarefa da sua posição. Conferido nas notas do patch <b id="tp-patch">7.42a</b>.</p>
+  <div class="tp-pos" id="tp-pos"></div>
+  <div class="tp-foco" id="tp-foco"></div>
+  <div class="tp-rel">
+    <div class="tp-clk off" id="tp-clk">--:--</div>
+    <div class="tp-ctl" id="tp-ctl"></div>
+    <div class="tp-prox" id="tp-prox"></div>
+    <div class="tp-dica" id="tp-dica">Relógio opcional: clique em <b>Começar</b> quando soar a corneta (0:00) ou digite o tempo que aparece no jogo. Ele avisa uns segundos antes do que é da sua posição. Deixe esta página aberta no celular ou no segundo monitor.</div>
+  </div>
+  <div class="tp-h">Primeiros 10 minutos <label><input type="checkbox" id="tp-so"> só da minha posição</label></div>
+  <ol class="tp-l" id="tp-ini"></ol>
+  <div class="tp-h">Marcos do jogo</div>
+  <ol class="tp-l" id="tp-marcos"></ol>
+  <div class="tp-h">Repetem o jogo todo</div>
+  <div class="tp-rep" id="tp-rep"></div>
+  <p class="tp-fonte">Fonte: notas oficiais dos patches do Dota 2 (até o 7.42a). Quando sair patch novo, os tempos são conferidos de novo.</p>
+</dialog>
+<button type="button" id="tpill" hidden></button>
+
 
 <script>
 {
@@ -980,5 +1050,129 @@ $('#cap').addEventListener('click',()=>$('#capf').click());
 $('#capf').addEventListener('change',e=>{capArquivo(e.target.files[0]);e.target.value=''});
 $('#capbar').addEventListener('click',e=>{if(e.target.closest('[data-cap-x]')){$('#capbar').hidden=true;return}
   if(e.target.closest('[data-cap-swap]')&&CAP.last){CAP.last.ladoUso=1-CAP.last.ladoUso;st.capLado=CAP.last.ladoUso;capAplicar()}});
+/* ===== Tempos da partida (bônus para iniciantes). Tempos conferidos nas notas oficiais até o 7.42a. ===== */
+(()=>{
+const TP_PATCH='7.42a';
+const mmss=s=>{const n=s<0;s=Math.abs(Math.round(s));return(n?'-':'')+Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const TAG=['','Carry','Mid','Offlane','Support','Hard Sup.'];
+/* Eventos que se repetem. r = posições para quem é tarefa (1 carry .. 5 hard support). */
+const REP=[
+ {id:'rec',ic:'💰',nome:'Runas de recompensa',t:s=>s===0||(s>0&&s%240===0),r:[4,5],cada:'a cada 4 min',
+  d:s=>s===0?'As primeiras aparecem no rio, nos dois lugares das runas de poder, e valem mais ouro. Os suportes costumam disputar antes de ir para a lane.':'Aparecem nas selvas (uma do lado de cada time). Quem estiver perto pega: é ouro de graça.',
+  resumo:'Começam no 0:00 (no rio) e depois a cada 4 min nas selvas.'},
+ {id:'agua',ic:'💧',nome:'Runas de água',t:s=>s===120||s===240,r:[2],cada:'só 2:00 e 4:00',
+  d:()=>'Aparecem no rio, nos lugares das runas de poder. Recuperam vida e mana: normalmente ficam para o mid.',
+  resumo:'Só duas vezes: 2:00 e 4:00, no rio. Normalmente do mid.'},
+ {id:'lot',ic:'🪷',nome:'Lótus',t:s=>s>0&&s%180===0,r:[3,4],cada:'a cada 3 min',
+  d:()=>'Cada lago de lótus (um perto da torre da offlane de cada time) ganha 1 lótus, até juntar 6. Fique no centro do lago para coletar; a lótus recupera vida e mana. O inimigo também pode pegar a do seu lado.',
+  resumo:'Cada lago ganha 1 lótus (máximo 6). Entre no centro para pegar.'},
+ {id:'pod',ic:'💎',nome:'Runa de poder',t:s=>s>=360&&s%120===0,r:[2,4],cada:'a cada 2 min',
+  d:()=>'Aparece em um dos dois lados do rio (dano dobrado, velocidade, ilusão, invisibilidade, regeneração, arcana ou escudo). O mid controla; o suporte 4 ajuda a garantir e aproveita para gankar.',
+  resumo:'Desde 6:00, em um dos lados do rio. Mid controla, suporte 4 ajuda.'},
+ {id:'sab',ic:'📘',nome:'Santuário de Sabedoria',t:s=>s>0&&s%420===0,r:[3,4],cada:'a cada 7 min',
+  d:s=>`Um na selva do lado da offlane de cada time, entre as torres T1 e T2. Fique perto dele por 3 s: a experiência (${200*Math.round(s/420)} XP desta vez) vai para um herói perto e também para o aliado com menos nível. Se um inimigo entrar, a contagem volta.`,
+  resumo:'Selva do lado da sua offlane. Vale 200 XP a mais a cada vez (200, 400, 600…).'},
+ {id:'stk',ic:'⏫',nome:'Stack de acampamento',t:s=>s>=113&&s%60===53,r:[5,4],cada:'todo minuto',
+  d:()=>'Ataque as criaturas do acampamento e saia andando para elas te seguirem para fora da área por volta de :53 a :55 (varia de um acampamento para outro). No minuto cheio nasce outro grupo e fica o dobro para o carry ou o mid farmar.',
+  resumo:'Puxe por volta de :53 a :55. O acampamento só renasce se a área estiver vazia (herói, ward ou criatura dentro bloqueiam).'},
+ {id:'noi',ic:'🌙',nome:'Começa a noite',t:s=>s>0&&s%600===300,r:[1,2,3,4,5],cada:'a cada 5 min',
+  d:s=>'A visão de todos diminui: bom para emboscadas e para andar sem ser visto.'+(s>=900?' Roshan atravessa o rio para o outro poço.':''),
+  resumo:'Dia e noite trocam a cada 5 min (noite em 5:00, 15:00, 25:00…). À noite todos enxergam menos.'},
+ {id:'dia',ic:'☀️',nome:'Começa o dia',t:s=>s>0&&s%600===0,r:[1,2,3,4,5],
+  d:s=>'A visão volta ao normal.'+(s>=900?' Roshan atravessa o rio para o outro poço.':'')}
+];
+/* Marcos que acontecem uma vez. */
+const MARCOS=[
+ {s:0,ic:'🎒',nome:'Itens neutros nível 1',r:[1,2,3,4,5],d:'Limpar acampamentos dá Madstone. Com Madstone você monta o item neutro (aba Neutros da loja). Cada nível novo libera itens melhores.'},
+ {s:900,ic:'👹',nome:'Tormentor aparece',r:[3,4,5],d:'Fica num canto do mapa (o marcador ao lado do minimapa mostra qual). Matar dá ouro para cada jogador do time e a Grande Corneta de Batalha (chama uma onda forte de creeps em todas as lanes, ótima para derrubar torres). A partir do 2º Tormentor ele também dá Aghanim\'s Shard. O time costuma ir junto.'},
+ {s:900,ic:'🎒',nome:'Itens neutros nível 2',r:[1,2,3,4,5],d:'Junte Madstone limpando acampamentos e troque seu item neutro.'},
+ {s:900,ic:'🐉',nome:'Roshan começa a trocar de poço',r:[1,2,3,4,5],d:'Daqui em diante ele muda de lado do rio a cada dia/noite. O ícone ao lado do minimapa mostra onde ele está.'},
+ {s:1800,ic:'🎒',nome:'Itens neutros nível 3',r:[1,2,3,4,5],d:'Mais um nível de item neutro liberado. Depois dos 30 min as ondas de creeps também ficam mais fortes.'},
+ {s:3000,ic:'🎒',nome:'Itens neutros nível 4',r:[1,2,3,4,5],d:'Último nível de item neutro.'},
+ {s:3900,ic:'🎒',nome:'Madstone sem limite',r:[1,2,3,4,5],d:'A partir daqui dá para juntar Madstone à vontade e refazer o item neutro.'}
+];
+const EXTRA=[
+ {ic:'🐉',nome:'Roshan',r:[1,2,3,4,5],resumo:'Vivo desde o começo. Dá Aegis (volta à vida uma vez, dura 5 min). Volta de 8 a 11 min depois de morrer; desde o 7.42 esse tempo cai 1 min a cada morte (mínimo 5).'},
+ {ic:'🛡️',nome:'Glyph',r:[1,2,3,4,5],resumo:'Deixa suas torres invulneráveis por uns segundos. Tem 2 cargas; cada uma volta em 6 min.'}
+];
+const FOCO=['',
+ 'Farmar. Combine stacks com os suportes e limpe no minuto cheio. Pegue a runa de recompensa da selva quando estiver perto e troque o item neutro aos 15, 30 e 50 min.',
+ 'Runas de água aos 2:00 e 4:00 e runa de poder a cada 2 min a partir de 6:00. Com runa boa, procure um gank.',
+ 'Santuário de Sabedoria do seu lado a cada 7 min, lótus do lago perto da sua torre a cada 3 min e Tormentor a partir de 15:00.',
+ 'Runas de recompensa no 0:00, ajudar o mid na runa de poder (6:00, 8:00…), Santuário de Sabedoria com o offlaner e stacks.',
+ 'Runas de recompensa no 0:00 e stack todo minuto (:53) para o seu carry. Leve o time ao Tormentor aos 15:00.'];
+const LS='pc_tp';
+let T={pos:null,run:false,base:0,at:0,av:'som',so:false};
+try{Object.assign(T,JSON.parse(localStorage.getItem(LS)||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem(LS,JSON.stringify(T))}catch(e){}};
+const pos=()=>+(T.pos||(typeof st!=='undefined'&&st.pos)||5);
+const agora=()=>T.run?T.base+(Date.now()-T.at)/1000:T.base;
+const dlg=document.getElementById('tpo'),pill=document.getElementById('tpill');
+const $t=id=>document.getElementById(id);
+const tags=r=>`<span class="tp-tags">${r.length===5?'<span>Todos</span>':[...r].sort().map(p=>`<span class="${p===pos()?'eu':''}">${TAG[p]}</span>`).join('')}</span>`;
+/* Eventos entre a e b (segundos, inclusive). */
+function evs(a,b){const o=[];
+  for(let s=Math.max(a,0);s<=b;s++){for(const e of REP)if(e.t(s))o.push({s,ic:e.ic,nome:e.nome,r:e.r,d:e.d(s),id:e.id});
+    for(const m of MARCOS)if(m.s===s)o.push({...m,id:'m'});}
+  return o}
+function li(e){const meu=e.r.includes(pos());return `<li class="${meu&&e.r.length<5?'meu':meu?'':'fora'}"><span class="tp-t">${mmss(e.s)}</span><span class="tp-ic">${e.ic}</span><span class="tp-n">${esc(e.nome)}${tags(e.r)}</span><span class="tp-d">${esc(e.d)}</span></li>`}
+function desenha(){const p=pos();
+  $t('tp-patch').textContent=TP_PATCH;
+  $t('tp-pos').innerHTML=[1,2,3,4,5].map(i=>`<button type="button" data-tpp="${i}" aria-pressed="${i===p}">${ric(i)}${RN[i]}</button>`).join('');
+  $t('tp-foco').innerHTML=`<b>Seu foco (${RN[p]}):</b> ${esc(FOCO[p])}`;
+  const ini=[{s:-90,ic:'🛒',nome:'Antes da corneta',r:[1,2,3,4,5],d:'Compre os itens iniciais (suportes: wards e regeneração para o time) e vá para a lane. Os suportes passam no rio para disputar as runas de recompensa do 0:00.'}]
+    .concat(evs(0,600).filter(e=>!(e.id==='stk'&&e.s>240)).map(e=>e.id==='stk'&&e.s===113?{...e,nome:'Primeiro stack possível'}:e));
+  $t('tp-ini').innerHTML=ini.map(li).join('')+`<li class="${[4,5].includes(p)?'meu':'fora'}"><span class="tp-t">…</span><span class="tp-ic">⏫</span><span class="tp-n">Stack segue todo minuto${tags([5,4])}</span><span class="tp-d">2:53, 3:53, 4:53… (veja "Repetem o jogo todo").</span></li>`;
+  $t('tp-marcos').innerHTML=MARCOS.filter(m=>m.s>0).map(li).join('');
+  $t('tp-ini').classList.toggle('so',T.so);$t('tp-marcos').classList.toggle('so',T.so);$t('tp-so').checked=T.so;
+  $t('tp-rep').innerHTML=REP.filter(e=>e.resumo).concat(EXTRA).map(e=>`<div class="tp-rc ${e.r.includes(p)&&e.r.length<5?'meu':''}"><b>${e.ic} ${esc(e.nome)} ${e.cada?`<i>${esc(e.cada)}</i>`:''}</b><span>${esc(e.resumo)}</span></div>`).join('');
+  ctl();tick()}
+function ctl(){$t('tp-ctl').innerHTML=(T.run?`<button type="button" data-tpa="pause">⏸ Pausar</button>`:`<button type="button" class="tp-go" data-tpa="go">▶ ${T.base||T.at?'Continuar':'Começar no 0:00'}</button>`)+
+  `<button type="button" data-tpa="-5" title="Atrasar 5 s">−5s</button><button type="button" data-tpa="+5" title="Adiantar 5 s">+5s</button>`+
+  `<input id="tp-set" inputmode="numeric" placeholder="12:34" aria-label="Tempo do jogo agora"><button type="button" data-tpa="set">Acertar</button>`+
+  `<select id="tp-av" aria-label="Avisos"><option value="som">Aviso: som</option><option value="voz">Aviso: voz</option><option value="nao">Sem aviso</option></select>`+
+  (T.base||T.at?`<button type="button" data-tpa="zero" title="Zerar relógio">Zerar</button>`:'');
+  $t('tp-av').value=T.av}
+/* Próximos eventos da posição (e dos marcos de todos). */
+function proximos(g,n){const meus=evs(Math.floor(g)-5,Math.floor(g)+420).filter(e=>e.r.includes(pos())&&!((e.id==='dia'||e.id==='noi')&&e.s<900));
+  return meus.filter(e=>e.s>=g-5).slice(0,n)}
+let ac=null;
+function bip(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),v=ac.createGain();o.type='sine';o.frequency.value=880;v.gain.setValueAtTime(.0001,ac.currentTime);v.gain.exponentialRampToValueAtTime(.25,ac.currentTime+.02);v.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+.35);o.connect(v);v.connect(ac.destination);o.start();o.stop(ac.currentTime+.4)}catch(e){}}
+function fala(t){try{const u=new SpeechSynthesisUtterance(t);u.lang='pt-BR';u.rate=1.1;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){bip()}}
+const avisados=new Set();
+function avisa(e,falta){const k=e.id+e.s;if(avisados.has(k))return;avisados.add(k);if(avisados.size>200)avisados.clear();
+  if(T.av==='som')bip();else if(T.av==='voz')fala(`${e.nome} em ${Math.max(1,Math.round(falta))} segundos`)}
+let iv=null,ult='';
+function tick(){const g=agora(),on=T.run||T.base||T.at;
+  const clk=$t('tp-clk');clk.textContent=on?mmss(g):'--:--';clk.classList.toggle('off',!T.run);
+  const px=on?proximos(g,4):[];
+  const html=px.map(e=>{const f=e.s-g;return `<div class="tp-px ${f<=15?'ja':''}"><span>${e.ic}</span><span>${esc(e.nome)}</span><span class="cd">${f<=0?'agora':mmss(f)}</span></div>`}).join('');
+  if(html!==ult){$t('tp-prox').innerHTML=html;ult=html}
+  if(T.run)for(const e of px){const f=e.s-g;const lead=e.id==='stk'?8:15;if(f<=lead&&f>lead-2)avisa(e,f)}
+  if(T.run&&!dlg.open){const e=px.find(e=>e.s-g>-5);pill.hidden=false;pill.classList.toggle('ja',!!e&&e.s-g<=15);
+    pill.innerHTML=`⏱ <b>${mmss(g)}</b>${e?`<span>${e.ic} ${esc(e.nome)} ${e.s-g<=0?'agora':'em '+mmss(e.s-g)}</span>`:''}`}else pill.hidden=true;
+  const precisa=T.run;if(precisa&&!iv)iv=setInterval(tick,250);if(!precisa&&iv){clearInterval(iv);iv=null}}
+function abre(){T.pos=null;desenha();try{dlg.showModal()}catch(e){dlg.setAttribute('open','')}}
+const lerT=v=>{const m=String(v).trim().match(/^(-)?(\d{1,3})(?::(\d{1,2}))?$/);if(!m)return null;const s=m[3]!==undefined?+m[2]*60+ +m[3]:+m[2]*60;return m[1]?-s:s};
+dlg.addEventListener('click',e=>{
+  if(e.target.closest('[data-tpo-x]')||e.target===dlg){dlg.close();return}
+  const b=e.target.closest('[data-tpp]');if(b){T.pos=+b.dataset.tpp;desenha();return}
+  const a=e.target.closest('[data-tpa]');if(!a)return;const k=a.dataset.tpa,g=agora();
+  if(k==='go'){T.base=(T.base||T.at)?T.base:0;T.at=Date.now();T.run=true;avisados.clear();if(T.av==='som')bip()}
+  else if(k==='pause'){T.base=g;T.run=false}
+  else if(k==='+5'||k==='-5'){T.base=g+(+k);T.at=Date.now()}
+  else if(k==='set'){const s=lerT($t('tp-set').value);if(s===null){$t('tp-set').focus();return}T.base=s;T.at=Date.now();T.run=true;avisados.clear()}
+  else if(k==='zero'){T.base=0;T.at=0;T.run=false}
+  save();ctl();ult='';tick()});
+dlg.addEventListener('change',e=>{if(e.target.id==='tp-av'){T.av=e.target.value;save();if(T.av==='voz')fala('Avisos por voz ligados');else if(T.av==='som')bip()}
+  if(e.target.id==='tp-so'){T.so=e.target.checked;save();desenha()}});
+dlg.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='tp-set'){e.preventDefault();dlg.querySelector('[data-tpa="set"]').click()}e.stopPropagation()});
+dlg.addEventListener('paste',e=>e.stopPropagation());
+dlg.addEventListener('close',()=>{ult='';tick()});
+pill.addEventListener('click',abre);
+document.getElementById('tempos').addEventListener('click',abre);
+window.__tp={evs,proximos,REP,MARCOS};
+tick();
+})();
 }
 </script>
