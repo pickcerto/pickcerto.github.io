@@ -326,6 +326,8 @@ button:focus-visible,.chip:focus-visible{outline:2px solid var(--gold);outline-o
 .tp-rep{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:6px}
 .tp-rc{background:#11161a;border-radius:7px;padding:7px 9px;font-size:13px;border:1px solid transparent}
 .tp-rc.meu{border-color:color-mix(in srgb,var(--gold) 45%,transparent)}
+.tp-rc.w{grid-column:1/-1}
+.tp-rc b.xpb{display:inline-block}
 .tp-rc b{display:block;font-size:13.5px}
 .tp-rc i{font-style:normal;color:var(--gold);font-weight:600}
 .tp-rc span{color:var(--mute)}
@@ -1082,23 +1084,23 @@ const REP=[
   d:()=>'Ataque as criaturas do acampamento e saia andando para elas te seguirem para fora da área por volta de :53 a :55 (varia de um acampamento para outro). No minuto cheio nasce outro grupo e fica o dobro para o carry ou o mid farmar.',
   resumo:'Puxe por volta de :53 a :55. O acampamento só renasce se a área estiver vazia (herói, ward ou criatura dentro bloqueiam).'},
  {id:'noi',ic:'🌙',nome:'Começa a noite',t:s=>s>0&&s%600===300,r:[1,2,3,4,5],cada:'a cada 5 min',
-  d:s=>'A visão de todos diminui: bom para emboscadas e para andar sem ser visto.'+(s>=900?' Roshan atravessa o rio para o outro poço.':''),
+  d:s=>'A visão de todos diminui: bom para emboscadas e para andar sem ser visto.'+(s>=900?' Roshan atravessa o rio para o poço de baixo.':''),
   resumo:'Dia e noite trocam a cada 5 min (noite em 5:00, 15:00, 25:00…). À noite todos enxergam menos.'},
  {id:'dia',ic:'☀️',nome:'Começa o dia',t:s=>s>0&&s%600===0,r:[1,2,3,4,5],
-  d:s=>'A visão volta ao normal.'+(s>=900?' Roshan atravessa o rio para o outro poço.':'')}
+  d:s=>'A visão volta ao normal.'+(s>=900?' Roshan atravessa o rio para o poço de cima.':'')}
 ];
 /* Marcos que acontecem uma vez. */
 const MARCOS=[
  {s:0,id:'neu',ic:'🎒',nome:'Itens neutros nível 1',r:[1,2,3,4,5],d:'Limpar acampamentos dá Madstone. Com Madstone você monta o item neutro (aba Neutros da loja). Cada nível novo libera itens melhores.'},
  {s:900,id:'tor',ic:'<svg class="tic" viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 11.5 4 19M12.5 12 15.5 19" stroke="#5d7f95" stroke-width="1.3" stroke-dasharray="1.6 1" fill="none"/><path d="M10 1 17 4.6 15.6 11.8 8.6 13.4 3 9.6 4.2 2.8Z" fill="#9fe0f5"/><path d="M10 1 17 4.6 10.6 6.6 4.2 2.8Z" fill="#d8f6ff"/><path d="M10.6 6.6 17 4.6 15.6 11.8 8.6 13.4Z" fill="#5fb6d8"/><circle cx="12.4" cy="9.6" r="1.7" fill="none" stroke="#2f6f8c" stroke-width=".9"/><path d="M10 1 17 4.6 15.6 11.8 8.6 13.4 3 9.6 4.2 2.8Z" fill="none" stroke="#2f6f8c" stroke-width=".8"/></svg>',nome:'Tormentor aparece',r:[3,4,5],d:'Fica num canto do mapa (o marcador ao lado do minimapa mostra qual). Matar dá ouro para cada jogador do time e a Grande Corneta de Batalha (chama uma onda forte de creeps em todas as lanes, ótima para derrubar torres). A partir do 2º Tormentor ele também dá Aghanim\'s Shard. O time costuma ir junto.'},
  {s:900,id:'neu',ic:'🎒',nome:'Itens neutros nível 2',r:[1,2,3,4,5],d:'Junte Madstone limpando acampamentos e troque seu item neutro.'},
- {s:900,id:'ros',ic:'🐉',nome:'Roshan começa a trocar de poço',r:[1,2,3,4,5],d:'Daqui em diante ele muda de lado do rio a cada dia/noite. O ícone ao lado do minimapa mostra onde ele está.'},
+ {s:900,id:'ros',ic:'🐉',nome:'Roshan começa a trocar de poço',r:[1,2,3,4,5],d:'Começa a noite e ele atravessa o rio para o poço de baixo. Daqui em diante troca a cada 5 min: de dia fica no poço de cima e à noite no de baixo. O ícone ao lado do minimapa mostra onde ele está.'},
  {s:1800,id:'neu',ic:'🎒',nome:'Itens neutros nível 3',r:[1,2,3,4,5],d:'Mais um nível de item neutro liberado. Depois dos 30 min as ondas de creeps também ficam mais fortes.'},
  {s:3000,id:'neu',ic:'🎒',nome:'Itens neutros nível 4',r:[1,2,3,4,5],d:'Último nível de item neutro.'},
  {s:3900,id:'neu',ic:'🎒',nome:'Madstone sem limite',r:[1,2,3,4,5],d:'A partir daqui dá para juntar Madstone à vontade e refazer o item neutro.'}
 ];
 const EXTRA=[
- {ic:'🐉',nome:'Roshan',r:[1,2,3,4,5],resumo:'Vivo desde o começo. Dá Aegis (volta à vida uma vez, dura 5 min). Volta de 8 a 11 min depois de morrer; desde o 7.42 esse tempo cai 1 min a cada morte (mínimo 5).'},
+ {ic:'🐉',nome:'Roshan',w:1,r:[1,2,3,4,5],resumo:'1ª morte: Aegis (volta à vida uma vez; some em 5 min).\n2ª morte em diante: Aegis + Banner (deixa os creeps perto mais fortes para empurrar).\n3ª morte em diante, se morrer de dia: também Queijo (cura muita vida e mana) e Refresher Shard (zera as recargas).\nVolta 8 a 11 min depois de morrer; esse tempo cai 1 min a cada morte (mínimo 5).\nLado: até 15:00 fica no poço de cima. Depois troca a cada 5 min: de dia vai para o poço de cima e à noite para o de baixo (20:00 cima, 25:00 baixo…). Se morrer, volta no poço da hora em que renascer.'},
  {ic:'🔁',nome:'Pull',cada:'opcional',r:[3,4,5],resumo:'Depende de como sua lane quer jogar: combine com o carry ou o offlaner. Puxar a onda até um acampamento da selva faz seus creeps lutarem lá, e a onda inimiga vem para perto da sua torre (lane mais segura, inimigo perde ouro e XP). Desde o 7.42 a onda puxada anda até 25% mais devagar, menos no acampamento colado na torre T1 da safe lane.'},
  {ic:'🚫',nome:'Bloquear o pull',cada:'opcional',r:[3,4],resumo:'Também depende de como sua lane quer jogar. Ficar, ou deixar um ward, dentro da área do acampamento que o inimigo usa para puxar no minuto cheio impede que ele nasça, e o inimigo fica sem o pull. Combine com seu offlaner.'},
  {ic:'🛡️',nome:'Glyph',r:[1,2,3,4,5],resumo:'Deixa suas torres invulneráveis por uns segundos. Tem 2 cargas; cada uma volta em 6 min.'}
@@ -1145,7 +1147,7 @@ function desenha(){const p=pos();
   $t('tp-ini').innerHTML=ini.map(li).join('')+`<li class="${[4,5].includes(p)?'meu':'fora'}"><span class="tp-t">…</span><span class="tp-ic">⏫</span><span class="tp-n">Stack segue todo minuto${tags([5,4])}</span><span class="tp-d">2:53, 3:53, 4:53… (veja "Repetem o jogo todo").</span></li>`;
   $t('tp-marcos').innerHTML=MARCOS.filter(m=>m.s>0).map(li).join('');
   $t('tp-ini').classList.toggle('so',T.so);$t('tp-marcos').classList.toggle('so',T.so);$t('tp-so').checked=T.so;
-  $t('tp-rep').innerHTML=REP.filter(e=>e.resumo).concat(EXTRA).map(e=>`<div class="tp-rc ${e.r.includes(p)&&e.r.length<5?'meu':''}"><b>${e.ic} ${esc(e.nome)} ${e.cada?`<i>${esc(e.cada)}</i>`:''}</b><span>${esc(e.resumo)}</span></div>`).join('');
+  $t('tp-rep').innerHTML=REP.filter(e=>e.resumo).concat(EXTRA).map(e=>`<div class="tp-rc ${e.r.includes(p)&&e.r.length<5?'meu':''} ${e.w?'w':''}"><b>${e.ic} ${esc(e.nome)} ${e.cada?`<i>${esc(e.cada)}</i>`:''}</b><span>${esc(e.resumo).replace(/\n/g,'<br>')}</span></div>`).join('');
   lemHTML();ctl();tick()}
 function lemHTML(){const on=ligados();$t('tp-lem').innerHTML='<span>Lembretes:</span>'+LEM.map(l=>`<button type="button" data-tpl="${l[0]}" aria-pressed="${on.includes(l[0])}">${l[1]}</button>`).join('')}
 function ctl(){$t('tp-ctl').innerHTML=(T.run?`<button type="button" data-tpa="pause">⏸ Pausar</button>`:`<button type="button" class="tp-go" data-tpa="go">▶ ${T.base||T.at?'Continuar':'Começar no 0:00'}</button>`)+
