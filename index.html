@@ -496,7 +496,7 @@ const rtag=p=>`${ric(p)}${RN[p]||('pos '+p)}`;
 
 const ROLEURL=['','carry','mid','offlane','support','hard-support'];
 function score(c){
-  const meta=0.5*shr(c.wr-50,c.m)+0.5*(c.r-50)/10;let ct=0,sy=0;const det=[];
+  const meta=0.5*(c.wr-50)*c.m/(c.m+1000)+0.5*(c.r-50)/10;let ct=0,sy=0;const det=[];
   for(const n of st.en){const x=pair(c.M[idx[n]],st.ps[n]);if(x){const q=contrib(x);ct+=q.v;det.push(['vs '+n,q.v])}else det.push(['vs '+n+' s/ dados',0])}
   for(const n of st.al){const x=pair(c.S[idx[n]],st.ps[n]);if(x){const q=contrib(x);sy+=q.v;det.push(['c/ '+n,q.v])}else det.push(['c/ '+n+' s/ dados',0])}
   // risk: strongest counters still available for the enemy's open positions
@@ -893,8 +893,8 @@ function mtRender(){if(!D)return;const p=+(MT.p||st.pos);
   $('#mt-pos').innerHTML=[1,2,3,4,5].map(k=>`<button type="button" data-p="${k}" class="${k===p?'on':''}">${RN[k]}</button>`).join('');
   const pool=C.filter(c=>c.p===p&&rolesOf(c.n)[p-1]>=POSMIN);let h='';
   if(MT.t==='pos'){
-    const R=pool.map(c=>({c,s:0.5*shr(c.wr-50,c.m)+0.5*(c.r-50)/10})).sort((a,b)=>b.s-a.s).slice(0,12);
-    h=`<p class="mt-n">Os mais fortes de ${RN[p]} na última semana, pela mesma nota de meta da lista de picks (vitória pesada pelo número de partidas). Embaixo do nome: quanto dos jogos do herói são nesta posição.</p><div class="mt-l">${R.map((r,i)=>mtRow(i+1,r.c.n,rolesOf(r.c.n)[p-1]+'% dos jogos dele',`${r.c.wr.toFixed(1)}%<em>${r.c.m.toLocaleString('pt-BR')} jogos</em>`,'')).join('')}</div>`;
+    const R=pool.map(c=>({c,s:0.5*(c.wr-50)*c.m/(c.m+1000)+0.5*(c.r-50)/10})).sort((a,b)=>b.s-a.s).slice(0,12);
+    h=`<p class="mt-n">Os mais fortes de ${RN[p]} na última semana, pela mesma nota de meta da lista de picks (vitória dos últimos 7 dias, pesada pelo número de partidas). Embaixo do nome: quanto dos jogos do herói são nesta posição.</p><div class="mt-l">${R.map((r,i)=>mtRow(i+1,r.c.n,rolesOf(r.c.n)[p-1]+'% dos jogos dele',`${r.c.wr.toFixed(1)}%<em>${r.c.m.toLocaleString('pt-BR')} jogos</em>`,'')).join('')}</div>`;
   }else if(MT.t==='lane'){
     const R=pool.map(c=>({c,l:mtLane(c)})).filter(x=>x.l).sort((a,b)=>shr(b.l.v,b.l.m)-shr(a.l.v,a.l.m));
     const row=(x,i)=>mtRow(i+1,x.c.n,'',`<span class="${cl(x.l.v)}">${sg(x.l.v)}%</span>`,`Vantagem média de lane aos 10 min contra os adversários da ${LNOME[p]}`);
