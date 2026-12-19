@@ -130,7 +130,7 @@ kbd{font:600 12px Barlow,sans-serif;border:1px solid var(--line);border-bottom-w
 .tl{display:flex;flex-direction:column;gap:6px;max-height:62vh;overflow:auto}
 .tl-r{display:grid;grid-template-columns:38px 1fr;gap:8px;align-items:stretch}
 .tl-t{display:flex;align-items:center;justify-content:center;border-radius:6px;font:900 20px Cinzel,Barlow,serif;color:#16130a}
-.tl-S{background:#f2c14e}.tl-A{background:#5fd07a}.tl-B{background:#5aa9e6}.tl-C{background:#9aa5a8}.tl-D{background:#e0705f}
+.tl-S{background:#f2c14e}.tl-A{background:#5fd07a}.tl-B{background:#5aa9e6}.tl-C{background:#9aa5a8}.tl-D{background:#e0705f}.tl-F{background:#a8473b;color:#fff}
 .tl-hs{display:flex;flex-wrap:wrap;gap:5px;padding:5px;border-radius:6px;background:rgba(255,255,255,.03);min-height:40px}
 .tl-h{display:flex;flex-direction:column;align-items:center;width:66px;font-size:10.5px;line-height:1.15;text-align:center;position:relative}
 .tl-h .pic{width:60px;height:34px;border-radius:4px}
@@ -904,8 +904,8 @@ function mtRender(){if(!D)return;const p=+(MT.p||st.pos);
   const pool=C.filter(c=>c.p===p&&rolesOf(c.n)[p-1]>=POSMIN);let h='';
   if(MT.t==='tier'){
     // tier list: calculada na coleta diária (coleta/tier_list.py); se faltar, calcula aqui com os mesmos cortes, sem setas
-    const nt=c=>0.5*(c.wr-50)*c.m/(c.m+1000)+0.5*(c.r-50)/10,fx=s=>s>=1.5?'S':s>=.75?'A':s>=0?'B':s>=-1?'C':'D';
-    const TL=D.tier||{},T=(TL.t||{})[p]||{},A=TL.ant?(TL.ant[p]||{}):null,O='SABCD';
+    const nt=c=>0.5*(c.wr-50)*c.m/(c.m+1000)+0.5*(c.r-50)/10,fx=s=>s>=1.6?'S':s>=1?'A':s>=.25?'B':s>=-.5?'C':s>=-1.5?'D':'F';
+    const TL=D.tier||{},T=(TL.t||{})[p]||{},A=TL.ant?(TL.ant[p]||{}):null,O='SABCDF';
     const dt=x=>x?x.slice(8,10)+'/'+x.slice(5,7):'';
     const R=pool.map(c=>({c,s:nt(c),t:T[c.n]||fx(nt(c))})).sort((a,b)=>b.s-a.s);
     const chip=r=>{const a=A&&A[r.c.n];let m='',tip=`${r.c.n}: ${r.c.wr.toFixed(1)}% de vitória em ${r.c.m.toLocaleString('pt-BR')} jogos`;
