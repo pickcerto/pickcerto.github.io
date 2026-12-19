@@ -127,6 +127,16 @@ kbd{font:600 12px Barlow,sans-serif;border:1px solid var(--line);border-bottom-w
 .mt-r>span{display:flex;align-items:center;gap:6px;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .mt-nm{display:flex;flex-direction:column;line-height:1.2;min-width:0}.mt-nm small{color:var(--mute);font-size:11px}
 .mt-r>b{font-size:13px;white-space:nowrap}.mt-r>b em{font-style:normal;font-weight:400;color:var(--mute);font-size:11.5px;margin-left:6px}
+.tl{display:flex;flex-direction:column;gap:6px;max-height:62vh;overflow:auto}
+.tl-r{display:grid;grid-template-columns:38px 1fr;gap:8px;align-items:stretch}
+.tl-t{display:flex;align-items:center;justify-content:center;border-radius:6px;font:900 20px Cinzel,Barlow,serif;color:#16130a}
+.tl-S{background:#f2c14e}.tl-A{background:#5fd07a}.tl-B{background:#5aa9e6}.tl-C{background:#9aa5a8}.tl-D{background:#e0705f}
+.tl-hs{display:flex;flex-wrap:wrap;gap:5px;padding:5px;border-radius:6px;background:rgba(255,255,255,.03);min-height:40px}
+.tl-h{display:flex;flex-direction:column;align-items:center;width:66px;font-size:10.5px;line-height:1.15;text-align:center;position:relative}
+.tl-h .pic{width:60px;height:34px;border-radius:4px}
+.tl-h span{max-width:66px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tl-h b{position:absolute;top:-3px;right:0;font-size:10px;padding:0 3px;border-radius:3px;background:#0f1214}
+.tl-v{font-size:11.5px;color:var(--mute);margin-top:6px}
 .mt-h{font:600 12px Barlow,sans-serif;color:var(--mute);text-transform:uppercase;letter-spacing:.05em;margin:10px 0 4px}
 #rep-txt{width:100%;font:15px Barlow,sans-serif;background:#0a0d0f;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px;resize:vertical}
 #rep-txt:focus{outline:none;border-color:var(--gold)}
@@ -390,7 +400,7 @@ button:focus-visible,.chip:focus-visible{outline:2px solid var(--gold);outline-o
 
 <dialog id="mt" aria-labelledby="mt-t">
   <div class="tut-h"><h2 id="mt-t">Meta atual</h2><button type="button" class="tut-x" data-mt-x aria-label="Fechar">✕</button></div>
-  <div class="mt-tab" id="mt-tab"><button type="button" data-t="pos">Posições</button><button type="button" data-t="tend">Tendências</button><button type="button" data-t="lane">Lanes</button></div>
+  <div class="mt-tab" id="mt-tab"><button type="button" data-t="tier">Tier list</button><button type="button" data-t="pos">Posições</button><button type="button" data-t="tend">Tendências</button><button type="button" data-t="lane">Lanes</button></div>
   <div class="mt-pos" id="mt-pos"></div>
   <div id="mt-c"></div>
 </dialog>
@@ -882,7 +892,7 @@ $('#share').addEventListener('click',async()=>{const b=$('#share');const u=linkD
   if(!ok)window.prompt('Copie o link:',u);else{b.textContent='Link do draft copiado!';setTimeout(()=>b.textContent='Compartilhar draft',2000)}});
 
 // ---------- tela Meta: Posições, Tendências, Lanes (mesmos dados da ferramenta: STRATZ, Divine e Immortal, ranqueada) ----------
-const mt=$('#mt');const MT={t:'pos',p:null};const LNOME={1:'safe lane',2:'mid',3:'off lane',4:'off lane',5:'safe lane'};
+const mt=$('#mt');const MT={t:'tier',p:null};const LNOME={1:'safe lane',2:'mid',3:'off lane',4:'off lane',5:'safe lane'};
 function mtLane(c){const L=LP[c.p];let s=0,m=0;if(!L)return null;
   for(const rows of Object.values(c.M))for(const x of rows)if(L.e.includes(x.r)&&x.l!==null){s+=x.l*x.m;m+=x.m}
   return m>=300?{v:s/m,m}:null}
@@ -892,7 +902,18 @@ function mtRender(){if(!D)return;const p=+(MT.p||st.pos);
   $('#mt-pos').style.display=MT.t==='tend'?'none':'';
   $('#mt-pos').innerHTML=[1,2,3,4,5].map(k=>`<button type="button" data-p="${k}" class="${k===p?'on':''}">${RN[k]}</button>`).join('');
   const pool=C.filter(c=>c.p===p&&rolesOf(c.n)[p-1]>=POSMIN);let h='';
-  if(MT.t==='pos'){
+  if(MT.t==='tier'){
+    // tier list: calculada na coleta diária (coleta/tier_list.py); se faltar, calcula aqui com os mesmos cortes, sem setas
+    const nt=c=>0.5*(c.wr-50)*c.m/(c.m+1000)+0.5*(c.r-50)/10,fx=s=>s>=1.5?'S':s>=.75?'A':s>=0?'B':s>=-1?'C':'D';
+    const TL=D.tier||{},T=(TL.t||{})[p]||{},A=TL.ant?(TL.ant[p]||{}):null,O='SABCD';
+    const dt=x=>x?x.slice(8,10)+'/'+x.slice(5,7):'';
+    const R=pool.map(c=>({c,s:nt(c),t:T[c.n]||fx(nt(c))})).sort((a,b)=>b.s-a.s);
+    const chip=r=>{const a=A&&A[r.c.n];let m='',tip=`${r.c.n}: ${r.c.wr.toFixed(1)}% de vitória em ${r.c.m.toLocaleString('pt-BR')} jogos`;
+      if(A&&!a){m='<b class="pos-v">novo</b>';tip+=` (não estava na tier list de ${dt(TL.antd)})`}
+      else if(a&&a!==r.t){const up=O.indexOf(r.t)<O.indexOf(a);m=`<b class="${up?'pos-v':'neg-v'}">${up?'▲':'▼'}${a}</b>`;tip+=` (era ${a} em ${dt(TL.antd)})`}
+      return `<div class="tl-h" title="${esc(tip)}">${pic(r.c.n)}<span>${esc(r.c.n)}</span>${m}</div>`};
+    h=`<p class="mt-n">Tier list de ${RN[p]} pela nota de meta da lista de picks: vitória dos últimos 7 dias (Divine e Immortal, ranqueada), pesada pelo número de partidas e pela popularidade. Os cortes são fixos, então um herói só muda de tier quando realmente fica mais forte ou mais fraco, como depois de um patch.</p><div class="tl">${[...O].map(t=>`<div class="tl-r"><div class="tl-t tl-${t}">${t}</div><div class="tl-hs">${R.filter(r=>r.t===t).map(chip).join('')||'<span class="mt-n">—</span>'}</div></div>`).join('')}</div>${A?`<p class="tl-v">▲▼ = subiu ou caiu de tier desde ${dt(TL.antd)} (a letra é o tier de antes). Passe o mouse no herói para ver a vitória e os jogos.</p>`:''}`;
+  }else if(MT.t==='pos'){
     const R=pool.map(c=>({c,s:0.5*(c.wr-50)*c.m/(c.m+1000)+0.5*(c.r-50)/10})).sort((a,b)=>b.s-a.s).slice(0,12);
     h=`<p class="mt-n">Os mais fortes de ${RN[p]} na última semana, pela mesma nota de meta da lista de picks (vitória dos últimos 7 dias, pesada pelo número de partidas). Embaixo do nome: quanto dos jogos do herói são nesta posição.</p><div class="mt-l">${R.map((r,i)=>mtRow(i+1,r.c.n,rolesOf(r.c.n)[p-1]+'% dos jogos dele',`${r.c.wr.toFixed(1)}%<em>${r.c.m.toLocaleString('pt-BR')} jogos</em>`,'')).join('')}</div>`;
   }else if(MT.t==='lane'){
