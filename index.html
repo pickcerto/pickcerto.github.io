@@ -906,16 +906,16 @@ function mtRender(){if(!D)return;const p=+(MT.p||st.pos);
   $('#mt-pos').innerHTML=[1,2,3,4,5].map(k=>`<button type="button" data-p="${k}" class="${k===p?'on':''}">${RN[k]}</button>`).join('');
   const pool=C.filter(c=>c.p===p&&rolesOf(c.n)[p-1]>=POSMIN);let h='';
   if(MT.t==='tier'){
-    // tier list: calculada na coleta diária (coleta/tier_list.py); se faltar, calcula aqui com os mesmos cortes, sem setas
-    const nt=c=>0.5*(c.wr-50)*c.m/(c.m+1000)+0.5*(c.r-50)/10,fx=s=>s>=1.6?'S':s>=1?'A':s>=.25?'B':s>=-.5?'C':s>=-1.5?'D':'F';
+    // tier list no modelo do Dota2ProTracker: calculada na coleta diária (coleta/tier_list.py)
+    const nt=c=>(c.wr-50)+2.55*Math.log(Math.max(c.m,1));
     const TL=D.tier||{},T=(TL.t||{})[p]||{},A=TL.ant?(TL.ant[p]||{}):null,O='SABCDF';
     const dt=x=>x?x.slice(8,10)+'/'+x.slice(5,7):'';
-    const R=pool.map(c=>({c,s:nt(c),t:T[c.n]||fx(nt(c))})).sort((a,b)=>b.s-a.s);
+    const R=pool.filter(c=>T[c.n]).map(c=>({c,s:nt(c),t:T[c.n]})).sort((a,b)=>b.s-a.s);
     const chip=r=>{const a=A&&A[r.c.n];let m='',tip=`${r.c.n}: ${r.c.wr.toFixed(1)}% de vitória em ${r.c.m.toLocaleString('pt-BR')} jogos`;
       if(A&&!a){m='<b class="pos-v">novo</b>';tip+=` (não estava na tier list de ${dt(TL.antd)})`}
       else if(a&&a!==r.t){const up=O.indexOf(r.t)<O.indexOf(a);m=`<b class="${up?'pos-v':'neg-v'}">${up?'▲':'▼'}${a}</b>`;tip+=` (era ${a} em ${dt(TL.antd)})`}
       return `<div class="tl-h" title="${esc(tip)}">${pic(r.c.n)}<span>${esc(r.c.n)}</span>${m}</div>`};
-    h=`<p class="mt-n">Tier list de ${RN[p]} pela nota de meta da lista de picks: vitória dos últimos 7 dias (Divine e Immortal, ranqueada), pesada pelo número de partidas e pela popularidade. Os cortes são fixos, então um herói só muda de tier quando realmente fica mais forte ou mais fraco, como depois de um patch.</p><div class="tl">${[...O].map(t=>`<div class="tl-r"><div class="tl-t tl-${t}">${t}</div><div class="tl-hs">${R.filter(r=>r.t===t).map(chip).join('')||'<span class="mt-n">—</span>'}</div></div>`).join('')}</div>${A?`<p class="tl-v">▲▼ = subiu ou caiu de tier desde ${dt(TL.antd)} (a letra é o tier de antes). Passe o mouse no herói para ver a vitória e os jogos.</p>`:''}`;
+    h=`<p class="mt-n">Tier list de ${RN[p]} no modelo do Dota2ProTracker: junta a vitória e a popularidade (quantas partidas o herói tem nesta posição) dos últimos 7 dias, em Divine e Immortal ranqueada. S é o topo da posição, F o fundo. Só entram heróis com ${(TL.min||800).toLocaleString('pt-BR')}+ partidas na posição. As sugestões de pick continuam pesando a vitória.</p><div class="tl">${[...O].map(t=>`<div class="tl-r"><div class="tl-t tl-${t}">${t}</div><div class="tl-hs">${R.filter(r=>r.t===t).map(chip).join('')||'<span class="mt-n">—</span>'}</div></div>`).join('')}</div>${A?`<p class="tl-v">▲▼ = subiu ou caiu de tier desde ${dt(TL.antd)} (a letra é o tier de antes). Passe o mouse no herói para ver a vitória e os jogos.</p>`:''}`;
   }else if(MT.t==='pos'){
     const R=pool.map(c=>({c,s:0.5*(c.wr-50)*c.m/(c.m+1000)+0.5*(c.r-50)/10})).sort((a,b)=>b.s-a.s).slice(0,12);
     h=`<p class="mt-n">Os mais fortes de ${RN[p]} na última semana, pela mesma nota de meta da lista de picks (vitória dos últimos 7 dias, pesada pelo número de partidas). Embaixo do nome: quanto dos jogos do herói são nesta posição.</p><div class="mt-l">${R.map((r,i)=>mtRow(i+1,r.c.n,rolesOf(r.c.n)[p-1]+'% dos jogos dele',`${r.c.wr.toFixed(1)}%<em>${r.c.m.toLocaleString('pt-BR')} jogos</em>`,'')).join('')}</div>`;
