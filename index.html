@@ -888,14 +888,14 @@ function render(){
   const R=pool.map(score).sort((a,b)=>b.t-a.t).slice(0,15);
   $('#rtitle').textContent=st.en.length||st.al.length?'Melhores picks para este draft':'Melhores picks agora (meta)';
   const mine=meCard();
-  const exp=D.tier&&D.tier.fonte==='D2PT'?`<p class="tl-exp">A letra ao lado do nome é a Tier list (partidas 7000+ MMR, Dota2ProTracker). A ordem desta lista usa Divine e Immortal (STRATZ)${st.en.length||st.al.length?' e o seu draft (counters e sinergias)':''}, por isso nem sempre segue a letra. "–" = poucos jogos 7000+ nesta posição, não que o herói seja ruim.</p>`:'';
+  const exp=D.tier&&D.tier.fonte==='D2PT'?`<p class="tl-exp">Letra = Tier list (jogos 7000+). ${st.en.length||st.al.length?'A ordem da lista leva em conta o seu draft.':'A ordem da lista é o meta da última semana.'}</p>`:'';
   $('#list').innerHTML=mine+(R.length?exp+R.map((r,i)=>itemHTML(r,i,false)).join(''):'<div class="empty">Nenhum herói disponível com esses filtros.</div>');
 }
 function tendHTML(n){const v=D&&D.tend&&D.tend[n];if(v===undefined||Math.abs(v)<1.5)return '';
   return `<span class="tend ${v>0?'up':'dn'}" title="Vitória nos últimos 3 dias ${v>0?'subiu':'caiu'} ${Math.abs(v).toFixed(1)} pontos em relação à semana anterior">${v>0?'▲':'▼'} ${Math.abs(v).toFixed(1)}</span>`}
 /* Letra da Tier list (7000+ MMR, Dota2ProTracker) ao lado do herói sugerido. */
 function tierB(n,p){const TL=D&&D.tier;if(!TL||TL.fonte!=='D2PT')return '';const L=((TL.t||{})[p]||{})[n];
-  return L?`<span class="tlb tl-${L}" title="${esc(`Tier ${L} na Tier list de ${RN[p]} (partidas 7000+ MMR, Dota2ProTracker)`)}">${L}</span>`:`<span class="tlb tl-x" title="${esc(`Fora da Tier list de ${RN[p]}: poucas partidas 7000+ MMR nesta posição, não quer dizer que o herói seja ruim`)}">–</span>`}
+  return L?`<span class="tlb tl-${L}" title="${esc(`Tier ${L} na Tier list de ${RN[p]}: partidas 7000+ MMR (Dota2ProTracker). A ordem da lista usa Divine e Immortal (STRATZ) e o seu draft.`)}">${L}</span>`:''}
 function itemHTML(r,i,mine){
   return `<div class="it ${mine?'mine':i===0?'first':''}">
     <div class="rk">${mine?'★':i+1}</div>
