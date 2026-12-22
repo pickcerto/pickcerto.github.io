@@ -1290,9 +1290,12 @@ function objHTML(){const ob=T.obj||{r:[],t:[]},g=agora(),nr=ob.r.length,nt=ob.t.
   else t+=`<span>1º dá a Corneta; Shard a partir do 2º</span>`;
   return `<div>${r}${nr||nt?'':''}</div><div>${t}</div>${nr||nt?'<div><button type="button" data-tpa="undo" title="Desfaz a última morte marcada">Desfazer última</button></div>':''}`}
 function proximos(g,n){const on=ligados();const meus=evs(Math.floor(g)-5,Math.floor(g)+420).concat(objEvs().filter(e=>e.s>=g-5&&e.s<=g+900)).sort((a,b)=>a.s-b.s).filter(e=>on.includes(grupo(e.id))&&(!T.ate||e.s<=T.ate||SEMPRE.includes(e.id)));
-  /* Santuário (X:00) e stack (X-1:53) caem juntos: um aviso só, o jogador escolhe. */
-  const sabS=new Set(meus.filter(e=>e.id==='sab').map(e=>e.s)),stkS=new Set(meus.filter(e=>e.id==='stk').map(e=>e.s));
-  const jun=meus.filter(e=>!(e.id==='stk'&&sabS.has(e.s+7))).map(e=>e.id==='sab'&&stkS.has(e.s-7)?{...e,vk:'sabstk',nome:'Santuário ou stack',av:[30,'Vá para o Santuário de Sabedoria ou faça o stack']}:e);
+  /* Santuário, runa de recompensa ou de poder (X:00) e stack (X-1:53) caem juntos: um aviso só, o jogador escolhe.
+     Se dois deles caem no mesmo minuto, o stack junta só com o primeiro (Santuário > recompensa > poder). */
+  const JUN={sab:['sabstk','Santuário ou stack','Vá para o Santuário de Sabedoria ou faça o stack'],rec:['recstk','Runa de recompensa ou stack','Vá para a runa de recompensa ou faça o stack'],pod:['podstk','Runa de poder ou stack','Vá para a runa de poder ou faça o stack']};
+  const stkS=new Set(meus.filter(e=>e.id==='stk').map(e=>e.s)),dono={};
+  for(const id of ['sab','rec','pod'])for(const e of meus)if(e.id===id&&stkS.has(e.s-7)&&!(e.s in dono))dono[e.s]=id;
+  const jun=meus.filter(e=>!(e.id==='stk'&&dono[e.s+7])).map(e=>dono[e.s]===e.id?{...e,vk:JUN[e.id][0],nome:JUN[e.id][1],av:[30,JUN[e.id][2]]}:e);
   return jun.filter(e=>e.s>=g-5).slice(0,n)}
 let ac=null;
 function bip(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),v=ac.createGain();o.type='sine';o.frequency.value=880;v.gain.setValueAtTime(.0001,ac.currentTime);v.gain.exponentialRampToValueAtTime(.25,ac.currentTime+.02);v.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+.35);o.connect(v);v.connect(ac.destination);o.start();o.stop(ac.currentTime+.4)}catch(e){}}
