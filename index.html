@@ -367,6 +367,22 @@ button:focus-visible,.chip:focus-visible{outline:2px solid var(--gold);outline-o
 .tic{width:18px;height:18px;display:inline-block;vertical-align:-4px}.tp-ic .tic{width:22px;height:22px}
 .xpb{display:inline-block;font:800 10px/1 Barlow,sans-serif;letter-spacing:.02em;color:#fff;background:linear-gradient(#8a6cff,#4d3bd1);border-radius:4px;padding:3px 3px 2px;vertical-align:1px}
 .tp-fonte{color:var(--mute);font-size:12px;margin:12px 0 0}
+.tp-mpb{margin-left:auto;margin-right:8px;min-height:30px;padding:4px 10px;font-size:13px}
+.tp-mpb[aria-pressed=true]{border-color:var(--gold);color:var(--gold)}
+/* Modo partida: só o que importa durante o jogo, grande. */
+#tpo.mp .tp-sub,#tpo.mp .tp-pos,#tpo.mp .tp-foco,#tpo.mp .tp-lem,#tpo.mp .tp-dica,#tpo.mp .tp-h,#tpo.mp .tp-l,#tpo.mp .tp-rep,#tpo.mp .tp-fonte,#tpo.mp .tp-ctl select,#tpo.mp .tp-ctl [data-tpa=ouvir],#tpo.mp .tp-ctl [data-tpa=zero]{display:none}
+#tpo.mp .tp-rel{grid-template-columns:minmax(0,1fr);justify-items:stretch;gap:10px;padding:14px}
+#tpo.mp .tp-clk{font-size:84px;justify-self:center}
+#tpo.mp .tp-ctl{justify-content:center}
+.tp-mpp{display:none}
+#tpo.mp .tp-mpp{display:block;text-align:center;margin-top:-6px;font-size:14px;color:var(--mute)}
+#tpo.mp .tp-mpp b{color:var(--gold)}
+#tpo.mp .tp-prox,#tpo.mp .tp-obj,#tpo.mp .tp-objm{grid-column:1}
+#tpo.mp .tp-px{font-size:19px;padding:9px 12px}
+#tpo.mp .tp-px .tic{width:24px;height:24px}
+#tpo.mp .tp-px:nth-child(n+4){display:none}
+#tpo.mp .tp-obj{font-size:14.5px}
+#tpo.mp .tp-obj button{min-height:40px;font-size:15px;padding:6px 14px}
 #tpill{position:fixed;right:14px;bottom:14px;z-index:20;display:flex;align-items:center;gap:8px;padding:7px 12px;border-radius:20px;background:#0b0e10;border:1px solid color-mix(in srgb,var(--gold) 55%,transparent);box-shadow:0 4px 16px rgba(0,0,0,.5);font-size:13px;min-height:0;max-width:calc(100vw - 28px)}
 #tpill b{font:700 17px "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;color:var(--gold)}
 #tpill span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--mute)}
@@ -487,12 +503,12 @@ button:focus-visible,.chip:focus-visible{outline:2px solid var(--gold);outline-o
   <button type="button" class="tut-ok" data-tut-x>Entendi</button>
 </dialog>
 <dialog id="tpo" aria-labelledby="tpo-t">
-  <div class="tut-h"><h2 id="tpo-t">⏱ Tempos da partida</h2><button type="button" class="tut-x" data-tpo-x aria-label="Fechar">✕</button></div>
+  <div class="tut-h"><h2 id="tpo-t">⏱ Tempos da partida</h2><button type="button" class="tp-mpb" data-tpa="mp" id="tp-mpb" aria-pressed="false" title="Mostra só o relógio, os próximos avisos e Roshan/Tormentor, grande para olhar durante o jogo">🎮 Modo partida</button><button type="button" class="tut-x" data-tpo-x aria-label="Fechar">✕</button></div>
   <p class="tp-sub">O que acontece em cada minuto do jogo e o que é tarefa da sua posição. Conferido nas notas do patch <b id="tp-patch">7.42a</b>.</p>
   <div class="tp-pos" id="tp-pos"></div>
   <div class="tp-foco" id="tp-foco"></div>
   <div class="tp-rel">
-    <div class="tp-clk off" id="tp-clk">--:--</div>
+    <div class="tp-clk off" id="tp-clk">--:--</div><div class="tp-mpp" id="tp-mpp"></div>
     <div class="tp-ctl" id="tp-ctl"></div>
     <div class="tp-lem" id="tp-lem"></div>
     <div class="tp-obj" id="tp-obj"></div><div class="tp-objm" id="tp-objm"></div>
@@ -1239,7 +1255,8 @@ function desenha(){const p=pos();
   $t('tp-marcos').innerHTML=MARCOS.filter(m=>m.s>600).map(li).join('');
   $t('tp-ini').classList.toggle('so',T.so);$t('tp-marcos').classList.toggle('so',T.so);$t('tp-so').checked=T.so;
   $t('tp-rep').innerHTML=REP.filter(e=>e.resumo).concat(EXTRA).map(e=>`<div class="tp-rc ${e.r.includes(p)&&e.r.length<5?'meu':''} ${e.w?'w':''}"><b>${e.ic} ${esc(e.nome)} ${e.cada?`<i>${esc(e.cada)}</i>`:''}</b><span>${esc(e.resumo).replace(/\n/g,'<br>')}</span></div>`).join('');
-  lemHTML();ctl();tick()}
+  lemHTML();ctl();modo();tick()}
+function modo(){dlg.classList.toggle('mp',!!T.mp);const mpp=$t('tp-mpp');if(mpp)mpp.innerHTML=`Avisos de <b>${esc(RN[pos()])}</b>`;const b=$t('tp-mpb');if(b){b.setAttribute('aria-pressed',String(!!T.mp));b.textContent=T.mp?'📋 Tela completa':'🎮 Modo partida'}}
 function lemHTML(){const on=ligados();$t('tp-lem').innerHTML='<span>Lembretes:</span>'+LEM.map(l=>`<button type="button" data-tpl="${l[0]}" aria-pressed="${on.includes(l[0])}">${l[1]}</button>`).join('')}
 function ctl(){$t('tp-ctl').innerHTML=(T.run?`<button type="button" data-tpa="pause">⏸ Pausar</button>`:`<button type="button" class="tp-go" data-tpa="go">▶ ${T.base||T.at?'Continuar':'Começar no 0:00'}</button>`)+
   `<button type="button" data-tpa="-5" title="Atrasar 5 s">−5s</button><button type="button" data-tpa="+5" title="Adiantar 5 s">+5s</button>`+
@@ -1312,6 +1329,7 @@ dlg.addEventListener('click',e=>{
   else if(k==='set'){const s=lerT($t('tp-set').value);if(s===null){$t('tp-set').focus();return}T.base=s;T.at=Date.now();T.run=true;avisados.clear();if(T.av==='voz')fala('Relógio acertado')}
   else if(k==='zero'){T.base=0;T.at=0;T.run=false;T.obj={r:[],t:[]}}
   else if(k==='rk'||k==='tk'){if(!T.run&&!T.base){$t('tp-objm').textContent='Comece o relógio primeiro, para eu saber o tempo do jogo.';return}T.obj=T.obj||{r:[],t:[]};T.obj[k==='rk'?'r':'t'].push(Math.round(g));$t('tp-objm').textContent='';if(T.av==='voz')fala(k==='rk'?'Roshan anotado, eu aviso quando ele puder voltar':'Tormentor anotado, eu aviso quando ele voltar')}
+  else if(k==='mp'){T.mp=!T.mp;save();modo();return}
   else if(k==='undo'){const ob=T.obj||{r:[],t:[]};const lr=ob.r.length?ob.r[ob.r.length-1]:-1,lt=ob.t.length?ob.t[ob.t.length-1]:-1;if(lr>=lt)ob.r.pop();else ob.t.pop()}
   save();ctl();ult='';tick()});
 dlg.addEventListener('change',e=>{if(e.target.id==='tp-ate'){T.ate=+e.target.value;save();ult='';tick()}
