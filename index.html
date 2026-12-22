@@ -139,6 +139,9 @@ kbd{font:600 12px Barlow,sans-serif;border:1px solid var(--line);border-bottom-w
 .tl-h b{position:absolute;top:-3px;right:0;font-size:10px;padding:0 3px;border-radius:3px;background:#0f1214}
 .tl-q{font-size:9.5px;color:var(--mute)}
 .tl-v{font-size:11.5px;color:var(--mute);margin-top:6px}
+.tlb{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;margin-left:6px;padding:0 3px;border-radius:4px;font:900 12px Cinzel,Barlow,serif;color:#16130a;vertical-align:2px;cursor:help}
+.tlb.tl-x{background:rgba(255,255,255,.08);color:var(--mute)}
+.tl-exp{font-size:11.5px;color:var(--mute);margin:0 0 8px}
 .mt-h{font:600 12px Barlow,sans-serif;color:var(--mute);text-transform:uppercase;letter-spacing:.05em;margin:10px 0 4px}
 #rep-txt{width:100%;font:15px Barlow,sans-serif;background:#0a0d0f;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px;resize:vertical}
 #rep-txt:focus{outline:none;border-color:var(--gold)}
@@ -885,14 +888,18 @@ function render(){
   const R=pool.map(score).sort((a,b)=>b.t-a.t).slice(0,15);
   $('#rtitle').textContent=st.en.length||st.al.length?'Melhores picks para este draft':'Melhores picks agora (meta)';
   const mine=meCard();
-  $('#list').innerHTML=mine+(R.length?R.map((r,i)=>itemHTML(r,i,false)).join(''):'<div class="empty">Nenhum herói disponível com esses filtros.</div>');
+  const exp=D.tier&&D.tier.fonte==='D2PT'?`<p class="tl-exp">A letra ao lado do nome é a Tier list (partidas 7000+ MMR, Dota2ProTracker). A ordem desta lista usa Divine e Immortal (STRATZ)${st.en.length||st.al.length?' e o seu draft (counters e sinergias)':''}, por isso nem sempre segue a letra.</p>`:'';
+  $('#list').innerHTML=mine+(R.length?exp+R.map((r,i)=>itemHTML(r,i,false)).join(''):'<div class="empty">Nenhum herói disponível com esses filtros.</div>');
 }
 function tendHTML(n){const v=D&&D.tend&&D.tend[n];if(v===undefined||Math.abs(v)<1.5)return '';
   return `<span class="tend ${v>0?'up':'dn'}" title="Vitória nos últimos 3 dias ${v>0?'subiu':'caiu'} ${Math.abs(v).toFixed(1)} pontos em relação à semana anterior">${v>0?'▲':'▼'} ${Math.abs(v).toFixed(1)}</span>`}
+/* Letra da Tier list (7000+ MMR, Dota2ProTracker) ao lado do herói sugerido. */
+function tierB(n,p){const TL=D&&D.tier;if(!TL||TL.fonte!=='D2PT')return '';const L=((TL.t||{})[p]||{})[n];
+  return L?`<span class="tlb tl-${L}" title="${esc(`Tier ${L} na Tier list de ${RN[p]} (partidas 7000+ MMR, Dota2ProTracker)`)}">${L}</span>`:`<span class="tlb tl-x" title="${esc(`Fora da Tier list de ${RN[p]}: poucas partidas 7000+ MMR nesta posição`)}">–</span>`}
 function itemHTML(r,i,mine){
   return `<div class="it ${mine?'mine':i===0?'first':''}">
     <div class="rk">${mine?'★':i+1}</div>
-    <div class="hrow">${pic(r.c.n)}<div><span class="hn">${esc(r.c.n)}</span>${tendHTML(r.c.n)}${mine?`<button type="button" class="me-x" data-me-x title="Tirar seu pick">Trocar</button>`:''}<span class="pos">${rtag(r.c.p)} · ${r.c.wr.toFixed(1)}% em ${r.c.m} jogos</span></div></div>
+    <div class="hrow">${pic(r.c.n)}<div><span class="hn">${esc(r.c.n)}</span>${tierB(r.c.n,r.c.p)}${tendHTML(r.c.n)}${mine?`<button type="button" class="me-x" data-me-x title="Tirar seu pick">Trocar</button>`:''}<span class="pos">${rtag(r.c.p)} · ${r.c.wr.toFixed(1)}% em ${r.c.m} jogos</span></div></div>
     <div class="sc ${cl(r.t)}">${sg(r.t)}<button type="button" class="bld" data-b="${esc(r.c.n+'@'+r.c.p)}" aria-expanded="${st.open===r.c.n+'@'+r.c.p}">Build</button></div>
     <div class="parts">${st.al.length||st.en.length?`<span>Vitória <b class="${cl(r.wc-50)}">${r.wc.toFixed(0)}%</b></span>`:''}<span>Meta <b class="${cl(r.meta)}">${sg(r.meta)}</b></span>${st.en.length?`<span>Counter <b class="${cl(r.ct)}">${sg(r.ct)}</b></span>`:''}${st.al.length?`<span>Sinergia <b class="${cl(r.sy)}">${sg(r.sy)}</b></span>`:''}${r.risk?`<span>Risco <b class="neg-v">${sg(r.risk)}</b></span>`:''}</div>
     ${cardLane(r.c)}
@@ -1002,7 +1009,7 @@ function mtRender(){if(!D)return;const tod=MT.t==='tier'&&MT.p==='0'&&D.tier&&D.
       if(A&&!a){m='<b class="pos-v">novo</b>';tip+=` (não estava na tier list de ${dt(TL.antd)})`}
       else if(a&&a!==r.t){const up=O.indexOf(r.t)<O.indexOf(a);m=`<b class="${up?'pos-v':'neg-v'}">${up?'▲':'▼'}${a}</b>`;tip+=` (era ${a} em ${dt(TL.antd)})`}
       return `<div class="tl-h" title="${esc(tip)}">${pic(r.c.n)}<span>${esc(r.c.n)}</span>${r.q?`<small class="tl-q">${RN[r.q]}</small>`:''}${m}</div>`};
-    h=DP&&p===0?`<p class="mt-n">Tier list geral do <b>Dota2ProTracker</b> (partidas 7000+ MMR dos últimos 8 dias), lida em ${dt(TL.d)}: cada herói aparece uma vez, com a melhor letra dele e a posição em que ela vale (embaixo do nome).</p>`:DP?`<p class="mt-n">Tier list de ${RN[p]} do <b>Dota2ProTracker</b> (partidas 7000+ MMR dos últimos 8 dias), lida em ${dt((TL.dp||{})[p]||TL.d)}. Só aparecem heróis com partidas suficientes nesta posição. As sugestões de pick e a build continuam com os nossos dados (STRATZ, Divine e Immortal).</p>`:`<p class="mt-n">Tier list de ${RN[p]} no modelo do Dota2ProTracker: junta a vitória e a popularidade (quantas partidas o herói tem nesta posição) dos últimos 7 dias, em Divine e Immortal ranqueada. S é o topo da posição, F o fundo. Só entram heróis com ${(TL.min||800).toLocaleString('pt-BR')}+ partidas na posição. As sugestões de pick continuam pesando a vitória.</p>`;h+=`<div class="tl">${[...O].map(t=>`<div class="tl-r"><div class="tl-t tl-${t}">${t}</div><div class="tl-hs">${R.filter(r=>r.t===t).map(chip).join('')||'<span class="mt-n">—</span>'}</div></div>`).join('')}</div>${A?`<p class="tl-v">▲▼ = subiu ou caiu de tier desde ${dt(TL.antd)} (a letra é o tier de antes). Passe o mouse no herói para ver a vitória e os jogos.</p>`:''}`;
+    h=DP&&p===0?`<p class="mt-n">Tier list geral do <b>Dota2ProTracker</b> (partidas 7000+ MMR dos últimos 8 dias), lida em ${dt(TL.d)}: cada herói aparece uma vez, com a melhor letra dele e a posição em que ela vale (embaixo do nome).</p>`:DP?`<p class="mt-n">Tier list de ${RN[p]} do <b>Dota2ProTracker</b> (partidas 7000+ MMR dos últimos 8 dias), lida em ${dt((TL.dp||{})[p]||TL.d)}. Só aparecem heróis com partidas suficientes nesta posição. As sugestões de pick e a build usam os nossos dados (STRATZ, Divine e Immortal, um grupo maior de jogadores) e o draft, por isso a ordem delas pode ser diferente. A letra daqui aparece ao lado de cada herói sugerido.</p>`:`<p class="mt-n">Tier list de ${RN[p]} no modelo do Dota2ProTracker: junta a vitória e a popularidade (quantas partidas o herói tem nesta posição) dos últimos 7 dias, em Divine e Immortal ranqueada. S é o topo da posição, F o fundo. Só entram heróis com ${(TL.min||800).toLocaleString('pt-BR')}+ partidas na posição. As sugestões de pick continuam pesando a vitória.</p>`;h+=`<div class="tl">${[...O].map(t=>`<div class="tl-r"><div class="tl-t tl-${t}">${t}</div><div class="tl-hs">${R.filter(r=>r.t===t).map(chip).join('')||'<span class="mt-n">—</span>'}</div></div>`).join('')}</div>${A?`<p class="tl-v">▲▼ = subiu ou caiu de tier desde ${dt(TL.antd)} (a letra é o tier de antes). Passe o mouse no herói para ver a vitória e os jogos.</p>`:''}`;
   }else if(MT.t==='pos'){
     const R=pool.map(c=>({c,s:0.5*(c.wr-50)*c.m/(c.m+1000)+0.5*(c.r-50)/10})).sort((a,b)=>b.s-a.s).slice(0,12);
     h=`<p class="mt-n">Os mais fortes de ${RN[p]} na última semana, pela mesma nota de meta da lista de picks (vitória dos últimos 7 dias, pesada pelo número de partidas). Embaixo do nome: quanto dos jogos do herói são nesta posição.</p><div class="mt-l">${R.map((r,i)=>mtRow(i+1,r.c.n,rolesOf(r.c.n)[p-1]+'% dos jogos dele',`${r.c.wr.toFixed(1)}%<em>${r.c.m.toLocaleString('pt-BR')} jogos</em>`,'')).join('')}</div>`;
