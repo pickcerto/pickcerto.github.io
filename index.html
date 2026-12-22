@@ -1196,12 +1196,12 @@ const FOCO=['',
 /* Antecedência do aviso (s) e o que fazer. */
 const AV={rec:[30,'Vá para a runa de recompensa'],agua:[30,'Vá para a runa de água'],pod:[30,'Vá para a runa de poder'],lot:[20,'Lótus nova no lago'],sab:[30,'Vá para o Santuário de Sabedoria'],
   stk:[15,'Prepare o stack'],noi:[10,'Vai anoitecer'],dia:[10,'Vai amanhecer'],ros:[10,'Roshan vai trocar de poço'],tor:[60,'Tormentor aparece'],neu:[20,'Novo nível de item neutro'],
-  rosv:[60,'Roshan pode voltar'],rosc:[30,'Roshan com certeza vivo'],aeg:[30,'Aegis vai acabar'],torv:[60,'Tormentor vai voltar']};
+  rosv:[60,'Roshan pode voltar'],rosp:[20,'Roshan vai trocar de poço'],rosc:[30,'Roshan com certeza vivo'],aeg:[30,'Aegis vai acabar'],torv:[60,'Tormentor vai voltar']};
 /* Lembretes que o jogador liga ou desliga (grupo -> ids). */
 const LEM=[['stk','⏫ Stack',['stk']],['rec','💰 Recompensa',['rec']],['agua','💧 Água',['agua']],['pod','💎 Runa de poder',['pod']],['lot','🪷 Lótus',['lot']],['sab','<b class="xpb">XP</b> Sabedoria',['sab']],
-  ['tor','<svg class="tic" viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 11.5 4 19M12.5 12 15.5 19" stroke="#5d7f95" stroke-width="1.3" stroke-dasharray="1.6 1" fill="none"/><path d="M10 1 17 4.6 15.6 11.8 8.6 13.4 3 9.6 4.2 2.8Z" fill="#9fe0f5"/><path d="M10 1 17 4.6 10.6 6.6 4.2 2.8Z" fill="#d8f6ff"/><path d="M10.6 6.6 17 4.6 15.6 11.8 8.6 13.4Z" fill="#5fb6d8"/><circle cx="12.4" cy="9.6" r="1.7" fill="none" stroke="#2f6f8c" stroke-width=".9"/><path d="M10 1 17 4.6 15.6 11.8 8.6 13.4 3 9.6 4.2 2.8Z" fill="none" stroke="#2f6f8c" stroke-width=".8"/></svg> Tormentor',['tor','torv']],['rosh','🐉 Roshan',['rosv','rosc','aeg']],['neu','🎒 Neutros',['neu']],['dn','🌙 Dia/noite',['noi','dia','ros']]];
+  ['tor','<svg class="tic" viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 11.5 4 19M12.5 12 15.5 19" stroke="#5d7f95" stroke-width="1.3" stroke-dasharray="1.6 1" fill="none"/><path d="M10 1 17 4.6 15.6 11.8 8.6 13.4 3 9.6 4.2 2.8Z" fill="#9fe0f5"/><path d="M10 1 17 4.6 10.6 6.6 4.2 2.8Z" fill="#d8f6ff"/><path d="M10.6 6.6 17 4.6 15.6 11.8 8.6 13.4Z" fill="#5fb6d8"/><circle cx="12.4" cy="9.6" r="1.7" fill="none" stroke="#2f6f8c" stroke-width=".9"/><path d="M10 1 17 4.6 15.6 11.8 8.6 13.4 3 9.6 4.2 2.8Z" fill="none" stroke="#2f6f8c" stroke-width=".8"/></svg> Tormentor',['tor','torv']],['rosh','🐉 Roshan',['ros','rosp','rosv','rosc','aeg']],['neu','🎒 Neutros',['neu']],['dn','🌙 Dia/noite',['noi','dia']]];
 /* Depois do 'Lembrar até', só os marcos grandes continuam. */
-const SEMPRE=['tor','neu','torv','rosv','rosc','aeg'];
+const SEMPRE=['tor','neu','torv','rosv','rosc','aeg','rosp'];
 const grupo=id=>(LEM.find(l=>l[2].includes(id))||[''])[0];
 const LS='pc_tp';
 let T={pos:null,run:false,base:0,at:0,av:'som',so:false,lem:{},ate:1200,obj:{r:[],t:[]}};
@@ -1246,6 +1246,10 @@ const rBase=n=>Math.max(5,8-(n-1))*60;
 const ICT='<svg class="tic" viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 11.5 4 19M12.5 12 15.5 19" stroke="#5d7f95" stroke-width="1.3" stroke-dasharray="1.6 1" fill="none"/><path d="M10 1 17 4.6 15.6 11.8 8.6 13.4 3 9.6 4.2 2.8Z" fill="#9fe0f5"/><path d="M10 1 17 4.6 10.6 6.6 4.2 2.8Z" fill="#d8f6ff"/><path d="M10.6 6.6 17 4.6 15.6 11.8 8.6 13.4Z" fill="#5fb6d8"/><circle cx="12.4" cy="9.6" r="1.7" fill="none" stroke="#2f6f8c" stroke-width=".9"/><path d="M10 1 17 4.6 15.6 11.8 8.6 13.4 3 9.6 4.2 2.8Z" fill="none" stroke="#2f6f8c" stroke-width=".8"/></svg>';
 function objEvs(){const o=[],ob=T.obj||{r:[],t:[]};
   ob.r.forEach((d,i)=>{const b=rBase(i+1);o.push({s:d+300,id:'aeg',ic:'🛡️',nome:'Aegis acaba',r:[1,2,3,4,5]},{s:d+b,id:'rosv',ic:'🐉',nome:'Roshan pode ter voltado',r:[1,2,3,4,5]},{s:d+b+180,id:'rosc',ic:'🐉',nome:'Roshan com certeza vivo',r:[1,2,3,4,5]})});
+  /* troca de poço a cada 5 min desde 20:00 (15:00 é o marco); some se ele estiver morto pelo que foi marcado */
+  const g0=Math.floor(agora());for(let s=Math.max(1200,Math.ceil((g0-5)/300)*300);s<=g0+900;s+=300){
+    const morto=ob.r.some((d,i)=>s>=d&&s<d+rBase(i+1));if(morto)continue;
+    const cima=s%600===0;o.push({s,id:'rosp',ic:'🐉',nome:`Roshan vai para o poço de ${cima?'cima':'baixo'}`,r:[1,2,3,4,5]});}
   ob.t.forEach(d=>o.push({s:d+600,id:'torv',ic:ICT,nome:'Tormentor de volta',r:[1,2,3,4,5]}));
   return o}
 const DROP=['Aegis','Aegis + Banner','Aegis + Banner + Queijo + Refresher Shard'];
