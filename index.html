@@ -1276,7 +1276,7 @@ function toca(k,t){if(T.vz==='nav'||!k){fala(t);return}fila.push([k,t,Date.now()
 function proxima(){let it=fila.shift();while(it&&Date.now()-it[2]>8000)it=fila.shift();if(!it){tocando=false;return}tocando=true;const[k,t]=it;let feito=false;
   const fim=erro=>{if(feito)return;feito=true;if(erro)fala(t);setTimeout(proxima,erro?1500:120)};
   try{const a=new Audio(`voz/${T.vz||'f'}/${k}.mp3`);a.onended=()=>fim(false);a.onerror=()=>fim(true);const pr=a.play();if(pr)pr.catch(()=>fim(true))}catch(e){fim(true)}}
-function fala(t){try{const u=new SpeechSynthesisUtterance(t);u.lang='pt-BR';u.rate=1.1;speechSynthesis.speak(u)}catch(e){bip()}}
+function fala(t){try{const u=new SpeechSynthesisUtterance(String(t).replace(/creeps/gi,'crips'));u.lang='pt-BR';u.rate=1.1;speechSynthesis.speak(u)}catch(e){bip()}}
 const avisados=new Set();
 function avisa(e,falta){const k=e.id+e.s;if(avisados.has(k))return;avisados.add(k);if(avisados.size>200)avisados.clear();
   if(T.av==='som')bip();else if(T.av==='voz'){const[l,txt]=(e.av||AV[e.id]||[0,e.nome]),k=e.vk||e.id;
