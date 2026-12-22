@@ -375,6 +375,9 @@ button:focus-visible,.chip:focus-visible{outline:2px solid var(--gold);outline-o
 #tpo.mp .tp-rel{grid-template-columns:minmax(0,1fr);justify-items:stretch;gap:10px;padding:14px}
 #tpo.mp .tp-clk{font-size:84px;justify-self:center}
 #tpo.mp .tp-ctl{justify-content:center}
+.tp-mpp{display:none}
+#tpo.mp .tp-mpp{display:block;text-align:center;margin-top:-6px;font-size:14px;color:var(--mute)}
+#tpo.mp .tp-mpp b{color:var(--gold)}
 #tpo.mp .tp-prox,#tpo.mp .tp-obj,#tpo.mp .tp-objm{grid-column:1}
 #tpo.mp .tp-px{font-size:19px;padding:9px 12px}
 #tpo.mp .tp-px .tic{width:24px;height:24px}
@@ -506,7 +509,7 @@ button:focus-visible,.chip:focus-visible{outline:2px solid var(--gold);outline-o
   <div class="tp-pos" id="tp-pos"></div>
   <div class="tp-foco" id="tp-foco"></div>
   <div class="tp-rel">
-    <div class="tp-clk off" id="tp-clk">--:--</div>
+    <div class="tp-clk off" id="tp-clk">--:--</div><div class="tp-mpp" id="tp-mpp"></div>
     <div class="tp-ctl" id="tp-ctl"></div>
     <div class="tp-lem" id="tp-lem"></div>
     <div class="tp-obj" id="tp-obj"></div><div class="tp-objm" id="tp-objm"></div>
@@ -1254,7 +1257,7 @@ function desenha(){const p=pos();
   $t('tp-ini').classList.toggle('so',T.so);$t('tp-marcos').classList.toggle('so',T.so);$t('tp-so').checked=T.so;
   $t('tp-rep').innerHTML=REP.filter(e=>e.resumo).concat(EXTRA).map(e=>`<div class="tp-rc ${e.r.includes(p)&&e.r.length<5?'meu':''} ${e.w?'w':''}"><b>${e.ic} ${esc(e.nome)} ${e.cada?`<i>${esc(e.cada)}</i>`:''}</b><span>${esc(e.resumo).replace(/\n/g,'<br>')}</span></div>`).join('');
   lemHTML();ctl();modo();tick()}
-function modo(){dlg.classList.toggle('mp',!!T.mp);const b=$t('tp-mpb');if(b){b.setAttribute('aria-pressed',String(!!T.mp));b.textContent=T.mp?'📋 Tela completa':'🎮 Modo partida'}}
+function modo(){dlg.classList.toggle('mp',!!T.mp);const mpp=$t('tp-mpp');if(mpp)mpp.innerHTML=`Avisos de <b>${esc(RN[pos()])}</b>`;const b=$t('tp-mpb');if(b){b.setAttribute('aria-pressed',String(!!T.mp));b.textContent=T.mp?'📋 Tela completa':'🎮 Modo partida'}}
 function lemHTML(){const on=ligados();$t('tp-lem').innerHTML='<span>Lembretes:</span>'+LEM.map(l=>`<button type="button" data-tpl="${l[0]}" aria-pressed="${on.includes(l[0])}">${l[1]}</button>`).join('')}
 function ctl(){$t('tp-ctl').innerHTML=(T.run?`<button type="button" data-tpa="pause">⏸ Pausar</button>`:`<button type="button" class="tp-go" data-tpa="go">▶ ${T.base||T.at?'Continuar':'Começar no 0:00'}</button>`)+
   `<button type="button" data-tpa="-5" title="Atrasar 5 s">−5s</button><button type="button" data-tpa="+5" title="Adiantar 5 s">+5s</button>`+
