@@ -1070,20 +1070,22 @@ async function capRefs(){
   if(CAP.refs)return CAP.refs;const out=[];
   await Promise.all(names.filter(n=>P[n]).map(n=>new Promise(ok=>{const im=new Image();im.onload=()=>{
     const v=[57,59,61].map(w=>{const h=Math.round(w*144/256),g=capCanvas(w,h);g.imageSmoothingQuality='high';g.drawImage(im,0,0,w,h);return {w,h,d:g.getImageData(0,0,w,h).data}});
-    out.push({n,v});ok()};im.onerror=()=>ok();im.src=P[n]})));
+    const j=[62,64,66].map(w=>{const h=Math.round(w*144/256),g=capCanvas(w,h);g.imageSmoothingQuality='high';g.drawImage(im,0,0,w,h);return {w,h,d:g.getImageData(0,0,w,h).data}});
+    out.push({n,v,j});ok()};im.onerror=()=>ok();im.src=P[n]})));
   return CAP.refs=out;
 }
 // erro médio (0-255) do recorte do slot contra um retrato, procurando o melhor encaixe
 function capErr(s,sw,sh,r,step){let best=1e9;
-  for(let dy=0;dy+sh<=r.h;dy++)for(let dx=0;dx<=12&&dx+sw<=r.w;dx++){let e=0,k=0,lim=best*sw*sh*3/(step*step);
+  for(let dy=0;dy+sh<=r.h;dy++)for(let dx=0;dx<=14&&dx+sw<=r.w;dx++){let e=0,k=0,lim=best*sw*sh*3/(step*step);
     for(let y=0;y<sh&&e<lim;y+=step){let si=y*sw*4,ri=((y+dy)*r.w+dx)*4;
       for(let x=0;x<sw;x+=step,si+=4*step,ri+=4*step){e+=Math.abs(s[si]-r.d[ri])+Math.abs(s[si+1]-r.d[ri+1])+Math.abs(s[si+2]-r.d[ri+2]);k+=3}}
     if(e<lim){const m=e/k;if(m<best){best=m;CAP.dx=dx}}}
   return best;
 }
-function capSlot(s,refs){const SW=47,SH=14;
-  const r1=refs.map(f=>[capErr(s,SW,SH,f.v[1],2),f]).sort((a,b)=>a[0]-b[0]).slice(0,6);
-  const r2=r1.map(([,f])=>{let m=1e9,dx=0;for(const v of f.v){const e=capErr(s,SW,SH,v,1);if(e<m){m=e;dx=CAP.dx+(v.w-59)/2}}return [m,f.n,dx]}).sort((a,b)=>a[0]-b[0]);
+function capSlot(s,refs,jogo){const SW=jogo?42:47,SH=jogo?22:14,K=jogo?'j':'v';
+  {let m=0,q=0,k=0;for(let i=0;i<s.length;i+=4){const v=(s[i]+s[i+1]+s[i+2])/3;m+=v;q+=v*v;k++}m/=k;if(m<20||Math.sqrt(q/k-m*m)<10)return {n:null,e:99,c:null,dx:0}}
+  const r1=refs.map(f=>[capErr(s,SW,SH,f[K][1],2),f]).sort((a,b)=>a[0]-b[0]).slice(0,6);
+  const r2=r1.map(([,f])=>{let m=1e9,dx=0;for(const v of f[K]){const e=capErr(s,SW,SH,v,1);if(e<m){m=e;dx=CAP.dx}}return [m,f.n,dx]}).sort((a,b)=>a[0]-b[0]);
   const [b,s2]=[r2[0],r2[1]||[99]];return {n:b[0]<23&&s2[0]>=b[0]*1.6?b[1]:null,e:b[0],c:b[1],dx:b[2]};
 }
 async function capLer(img){
@@ -1098,6 +1100,9 @@ async function capLer(img){
   let best=null;
   for(const cx of cands){const sl=CAP.X.map(o=>capSlot(crop(cx,o),refs));const sc=sl.filter(s=>s.n).length*100-sl.reduce((a,s)=>a+Math.min(s.e,30),0);
     if(!best||sc>best.sc)best={sc,cx,sl}}
+  if(best.sl.filter(s=>s.n).length<4){const j=capLerJogo(img,refs,cands);if(j.her.filter(Boolean).length>best.sl.filter(s=>s.n).length){
+    const tg=capCanvas(64,36);tg.drawImage(img,0,0,64,36);const td=tg.getImageData(0,0,64,36).data;let lum=0;for(let i=0;i<td.length;i+=4)lum+=Math.max(td[i],td[i+1],td[i+2]);
+    return Object.assign(j,{lum:lum/(64*36),W,H})}}
   // nomes e posições (texto embaixo do nome aparece só para o seu time, no Dota em inglês)
   const X0=o=>Math.round(best.cx*fs+o);
   const lab=CAP.X.map(o=>{const x0=X0(o);let br=0;for(let y=91;y<107;y++)for(let x=x0+8;x<x0+104;x++){if(x<0||x>=fw)continue;if(capGray(fd,(y*fw+x)*4)>110)br++}
@@ -1109,7 +1114,32 @@ async function capLer(img){
   const brL=lab.slice(0,5).reduce((a,l)=>a+l.br,0),brR=lab.slice(5).reduce((a,l)=>a+l.br,0);
   const lado=brR>300&&brL<brR/4?1:brL>300&&brR<brL/4?0:null;
   let eu=null;if(lado!==null){const ns=nome.slice(lado*5,lado*5+5),mx=Math.max(...ns),i=ns.indexOf(mx);if(mx>=172&&ns.filter(v=>v>=mx-12).length===1)eu=lado*5+i}
-  return {her:best.sl.map(s=>s.n),pos:lab.map(l=>l.pos),lado,eu,cx:best.cx};
+  const tg=capCanvas(64,36);tg.drawImage(img,0,0,64,36);const td=tg.getImageData(0,0,64,36).data;let lum=0;for(let i=0;i<td.length;i+=4)lum+=Math.max(td[i],td[i+1],td[i+2]);lum/=64*36;
+  return {her:best.sl.map(s=>s.n),pos:lab.map(l=>l.pos),lado,eu,cx:best.cx,nomes:nome.filter(v=>v>0).length,lum,W,H};
+}
+
+// Barra de cima DENTRO da partida (retratos menores e juntos no centro; medidas de um print 1919x1079).
+CAP.XJ=[548,610,672,734,796,1065,1127,1189,1251,1313].map(x=>x-959.5);
+CAP.LABJ='AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADADAEAAAAAAAQAQAQAAAAAABABABAAAAAAAGFGeEKPPAAAAMGRIQMkkAAAAJ5EBDyKAAAAAkkQEJIoAAAAceQ4e8icAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIJBhECgAAAAAxkCEAcAAAAADGAIQAIAAAAAKZPhCnzwAAAAqkiMTJJAAAACaSIR8igAAAAJJJhGSaAAAABgkePvJnAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGgwAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAGAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADAzEAAAAAAAAREQQAAAAAAACCRBAAAAAAAAIJmEKPPAAAAAgkQQMkkAAAACCRBDyKAAAAAMREEJIoAAAAAOEQe8icAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAYAAAAAAAAAACAAAAACAAAAAIAAAAAIAAAAAwk8ePOwAAAABiSJEkiAAAAABJIkSKIAAAAAEkiRJIgAAAADhzx4YhAAAAAAAIEAAAAAAAAAAgQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAhAAGAAAAAAACEAAIAAAAAAAIQAAgAAAAAAAzKO+AAAAAAADEMiIAAAAAAAITyIgAAAAAAAhJImAAAAAAACE8h4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGAAAAAAAAAAAgAAAAAgAAAACAAAAACAAAAAMJPHjzsAAAAAYkiRJIgAAAAASSJEiiAAAAABJIkSSIAAAAA4c8eGIQAAAAAACBAAAAAAAAAAIEAAAAAAAAAAAAAAAAAA==';
+CAP.LABJD=(()=>{const b=Uint8Array.from(atob(CAP.LABJ),c=>c.charCodeAt(0)),o=new Uint8Array(b.length*8);for(let i=0;i<o.length;i++)o[i]=(b[i>>3]>>(7-(i&7)))&1;return o})();
+function capLerJogo(img,refs,cands){
+  const W=img.naturalWidth,H=img.naturalHeight,fs=1079/H,fw=Math.round(W*fs),g=capCanvas(fw,72);g.drawImage(img,0,0,W,72/fs,0,0,fw,72);const d=g.getImageData(0,0,fw,72).data;
+  const crop=(cx,o)=>{const x0=Math.round(cx*fs+o)+8,s=new Uint8ClampedArray(42*22*4);
+    for(let y=0;y<22;y++)for(let x=0;x<42;x++){const xx=x0+x;if(xx<0||xx>=fw)continue;const si=((y+8)*fw+xx)*4,di=(y*42+x)*4;s[di]=d[si];s[di+1]=d[si+1];s[di+2]=d[si+2]}return s};
+  let best=null;
+  for(const cx of cands){const sl=CAP.XJ.map(o=>capSlot(crop(cx,o),refs,true));const sc=sl.filter(s=>s.n).length*100-sl.reduce((a,s)=>a+Math.min(s.e,30),0);
+    if(!best||sc>best.sc)best={sc,cx,sl}}
+  // texto de posição embaixo dos retratos: só no seu time
+  const lab=CAP.XJ.map(o=>{const x0=Math.round(best.cx*fs+o)-4;let bp=0,be=9;
+    for(let p=0;p<5;p++){const T=CAP.LABJD.subarray(p*1960,p*1960+1960);let nt=0;for(const v of T)nt+=v;
+      for(let dy=-2;dy<=2;dy++)for(let dx=-3;dx<=3;dx++){let e=0;
+        for(let y=0;y<28;y++)for(let x=0;x<70;x++){const X=x0+x+dx,Y=41+y+dy;const m=X>=0&&X<fw&&Y>=0&&Y<72&&capGray(d,(Y*fw+X)*4)>170?1:0;if(m!==T[y*70+x])e++}
+        e/=nt;if(e<be){be=e;bp=p+1}}}
+    return {e:be,pos:be<0.6?bp:0}});
+  const eL=lab.slice(0,5).filter(l=>l.pos).length,eR=lab.slice(5).filter(l=>l.pos).length;
+  const lado=eL>=3&&eR<=1?0:eR>=3&&eL<=1?1:null;
+  const pos=lab.map((l,i)=>lado!==null&&Math.floor(i/5)===lado?l.pos:0);
+  return {her:best.sl.map(s=>s.n),pos,lado,eu:null,cx:best.cx,jogo:true,nomes:10,sc:best.sc};
 }
 
 // Bans: lê as linhas "<Herói> has been Banned." do chat (OCR carregado só na primeira vez, arquivos em ocr/)
@@ -1122,12 +1152,13 @@ function capOCR(){if(CAP.ocr)return CAP.ocr;const u=f=>new URL('ocr/'+f,location
     .then(()=>Tesseract.createWorker('eng',1,{workerPath:u('worker.min.js'),corePath:u('tesseract-core-simd-lstm.wasm.js'),langPath:new URL('ocr',location.href).href,gzip:true,workerBlobURL:false}))
     .catch(e=>{CAP.ocr=null;throw e})}
 async function capBans(img,r){
-  const H=img.naturalHeight,f=H/1064,x0=Math.max(0,r.cx-110*f),y0=845*f,w=Math.min(490*f,img.naturalWidth-x0),h=Math.min(175*f,H-y0);if(w<50||h<30)return;
-  const k=3*1064/H,g=capCanvas(Math.round(w*k),Math.round(h*k));g.imageSmoothingQuality='high';g.filter='grayscale(1) invert(1)';g.drawImage(img,x0,y0,w,h,0,0,g.canvas.width,g.canvas.height);
+  const H=img.naturalHeight,J=r.jogo,f=H/(J?1079:1064),x0=Math.max(0,r.cx-(J?405:110)*f),y0=(J?555:845)*f,w=Math.min((J?405:490)*f,img.naturalWidth-x0),h=Math.min((J?215:175)*f,H-y0);if(w<50||h<30)return;
+  const k=3*1064/H,g=capCanvas(Math.round(w*k),Math.round(h*k));g.imageSmoothingQuality='high';g.drawImage(img,x0,y0,w,h,0,0,g.canvas.width,g.canvas.height);
+  {const id=g.getImageData(0,0,g.canvas.width,g.canvas.height),q=id.data;for(let i=0;i<q.length;i+=4){const v=Math.min(q[i],q[i+1],q[i+2])>150?0:255;q[i]=q[i+1]=q[i+2]=v}g.putImageData(id,0,0)}
   CAP.bansMsg=' Lendo os bans…';capBarra();
   let txt='';try{const wk=await capOCR();txt=(await wk.recognize(g.canvas)).data.text}catch(e){CAP.bansMsg=' (Não consegui ler os bans.)';capBarra();return}
   if(CAP.last!==r)return;
-  const lidos=[];for(const l of txt.split('\n')){const m=l.match(/^\W*(.+?)\s+has\s*been\s+ban/i);if(!m)continue;const n=capNome(m[1]);if(n&&!lidos.includes(n))lidos.push(n)}
+  const lidos=[];for(const l of txt.split('\n')){const m=l.match(/^\W*(.+?)\s+\S{2,4}?\s*been\W*ban/i);if(!m)continue;const n=capNome(m[1]);if(n&&!lidos.includes(n))lidos.push(n)}
   r.bans=lidos;CAP.bansMsg=lidos.length?` Bans lidos: <b>${lidos.length}</b>.`:' Nenhum ban no chat do print.';
   for(const n of lidos)if(!st.ban.includes(n)&&!st.en.includes(n)&&!st.al.includes(n)&&st.me!==n)st.ban.push(n);
   render();capBarra();
@@ -1136,7 +1167,8 @@ CAP.LABD=Uint8Array.from(atob(CAP.LAB),c=>c.charCodeAt(0));
 function capAplicar(){const r=CAP.last;if(!r)return;const lado=r.ladoUso;
   const mine=[0,1,2,3,4].map(i=>lado*5+i),theirs=[0,1,2,3,4].map(i=>(1-lado)*5+i);
   st.en=[];st.al=[];st.me=null;st.meOpen=null;st.open=null;st.ps={};st.meta=false;
-  const eu=lado===r.lado?r.eu:null;
+  let eu=lado===r.lado?r.eu:null;
+  if(r.jogo&&eu===null&&lado===r.lado){const i=mine.find(i=>r.pos[i]===+st.pos&&r.her[i]);if(i!==undefined){eu=i;r.euSite=true}}
   if(eu!==null&&r.pos[eu]){st.pos=String(r.pos[eu]);syncSeg()}
   if(eu!==null&&r.her[eu]&&r.her[eu] in idx)st.me=r.her[eu];
   for(const i of mine){const n=r.her[i];if(!n||i===eu||!(n in idx)||st.al.length>=4)continue;st.al.push(n);st.ps[n]=lado===r.lado&&r.pos[i]?r.pos[i]:guessPos(n,'al')}
@@ -1148,16 +1180,20 @@ function capBarra(msg){const b=$('#capbar');if(!b)return;
   if(msg){b.innerHTML=`<span>${msg}</span><button type="button" data-cap-x aria-label="Fechar">✕</button>`;b.hidden=false;return}
   const r=CAP.last,lado=r.ladoUso,nm=['Radiant (esquerda)','Dire (direita)'];
   const vaz=r.her.slice(lado*5,lado*5+5).filter(n=>!n).length,vi=r.her.slice((1-lado)*5,(1-lado)*5+5).filter(n=>!n).length;
-  const eu=lado===r.lado&&r.eu!==null?r.eu:null;
-  b.innerHTML=`<span><b>📷 Print lido.</b> Seu time: <b>${nm[lado]}</b>${r.lado===null?' (não deu para ver no print; confira)':lado===r.lado?'':' (trocado por você)'}. `+
-    `${eu!==null&&r.pos[eu]?'Sua posição: <b>'+CAP.POSN[r.pos[eu]-1]+'</b>. ':''}${eu!==null&&r.her[eu]?'Seu herói: <b>'+esc(r.her[eu])+'</b>. ':''}`+
-    `Faltam escolher: ${vaz} do seu time, ${vi} do inimigo.${CAP.bansMsg||''}</span><button type="button" data-cap-swap>Trocar lado</button><button type="button" data-cap-x aria-label="Fechar">✕</button>`;
+  const eu=lado===r.lado?(r.eu!==null?r.eu:r.jogo?[0,1,2,3,4].map(i=>lado*5+i).find(i=>r.pos[i]===+st.pos&&r.her[i])??null:null):null;
+  const nada=!r.her.some(Boolean)&&!r.jogo;
+  b.innerHTML=`<span><b>📷 Print lido.</b>${nada?' Ninguém escolheu herói ainda; cole um print novo depois dos picks.':''} Seu time: <b>${nm[lado]}</b>${r.lado===null?' (não deu para ver no print; confira)':lado===r.lado?'':' (trocado por você)'}. `+
+    `${eu!==null&&r.pos[eu]?'Sua posição: <b>'+CAP.POSN[r.pos[eu]-1]+'</b>. ':''}${eu!==null&&r.her[eu]?'Seu herói: <b>'+esc(r.her[eu])+'</b>'+(r.jogo?' (pela posição escolhida no site)':'')+'. ':''}`+
+    `${r.jogo?(vaz+vi?`Não reconheci ${vaz+vi} retrato${vaz+vi>1?'s':''} (pode ser skin, como Arcana): marque esse${vaz+vi>1?'s':''} na mão.`:'Todos os heróis reconhecidos.'):`Faltam escolher: ${vaz} do seu time, ${vi} do inimigo.`}${CAP.bansMsg||''}</span><button type="button" data-cap-swap>Trocar lado</button><button type="button" data-cap-x aria-label="Fechar">✕</button>`;
   b.hidden=false;
 }
 async function capArquivo(f){if(!f||!/^image\//.test(f.type))return false;capBarra('📷 Lendo o print…');
   try{const url=URL.createObjectURL(f);const img=new Image();await new Promise((ok,no)=>{img.onload=ok;img.onerror=()=>no(new Error('não abriu a imagem'));img.src=url});
     const r=await capLer(img);
-    if(!r.her.some(Boolean)){capBarra('📷 Não reconheci nenhum herói. Use o print da <b>tela inteira</b> (tecla PrtScn) na hora da escolha de heróis, com a barra de cima aparecendo.');return true}
+    if(!r.her.some(Boolean)){
+      if(r.lum<12){capBarra('📷 O print saiu todo preto. Isso acontece com o Dota em <b>tela cheia</b>: no Dota, vá em Opções &gt; Vídeo e troque o modo de tela para <b>Janela sem bordas</b> (Borderless Window). Depois tire o print de novo.');return true}
+      if(r.nomes<6){capBarra(`📷 Não achei a barra de heróis do Dota neste print (imagem de ${r.W}×${r.H}). Use o print da <b>tela inteira</b> (tecla PrtScn, sem recortar) na hora da escolha de heróis, com a barra de cima aparecendo.`);return true}
+    }
     if(CAP.last&&CAP.last.bans)st.ban=st.ban.filter(n=>!CAP.last.bans.includes(n));CAP.bansMsg='';r.ladoUso=r.lado===null?(st.capLado??1):r.lado;CAP.last=r;capAplicar();
     capBans(img,r).finally(()=>URL.revokeObjectURL(url));
   }catch(e){capBarra('📷 Não consegui ler o print: '+esc(e.message))}
