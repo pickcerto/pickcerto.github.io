@@ -990,7 +990,7 @@ function novidadesHTML(nv){
   $('.top').after(d);
 }
 // Contagem de uso (GoatCounter, sem cookies): só no site público.
-const PUBSITE=/(^|\.)pickcerto\.github\.io$/.test(location.hostname);let usoContado=false;
+const PUBSITE=/(^|\.)pickcerto\.(github\.io|com\.br)$/.test(location.hostname);let usoContado=false;
 function contaUso(){if(usoContado||!PUBSITE)return;usoContado=true;try{window.goatcounter&&window.goatcounter.count&&window.goatcounter.count({path:'draft-montado',title:'Draft montado',event:true})}catch(e){}}
 if(PUBSITE){const g=document.createElement('script');g.async=true;g.src='https://gc.zgo.at/count.js';g.dataset.goatcounter='https://pickcerto.goatcounter.com/count';document.head.appendChild(g);
   fetch('https://pickcerto.goatcounter.com/counter/draft-montado.json').then(r=>r.ok?r.json():null).then(j=>{if(j&&j.count){const u=$('#usos');u.innerHTML='<b>'+esc(j.count)+'</b> '+(j.count==='1'?'draft montado':'drafts montados');u.hidden=false}}).catch(()=>{})}
@@ -1026,10 +1026,10 @@ rep.addEventListener('click',e=>{if(e.target.closest('[data-rep-x]')||e.target==
 $('#rep-copy').addEventListener('click',async()=>{const b=$('#rep-copy');const txt='PickCerto - relato\n'+repBody();
   let ok=false;try{await navigator.clipboard.writeText(txt);ok=true}catch(e){try{const t=document.createElement('textarea');t.value=txt;document.body.appendChild(t);t.select();ok=document.execCommand('copy');t.remove()}catch(_){}}
   b.textContent=ok?'Copiado! Agora é só colar na conversa':'Não consegui copiar; selecione o texto e copie';setTimeout(()=>b.textContent='Copiar relato',2500)});
-const PUB='https://pickcerto.github.io/';
+const PUB='https://pickcerto.com.br/';
 function linkDraft(){const f=a=>a.map(n=>encodeURIComponent(n)+(st.ps[n]?'~'+st.ps[n]:'')).join(',');const q=['p='+st.pos];
   if(st.en.length)q.push('e='+f(st.en));if(st.al.length)q.push('a='+f(st.al));if(st.ban.length)q.push('b='+f(st.ban));if(st.me)q.push('m='+encodeURIComponent(st.me));
-  const base=/github\.io$/.test(location.hostname)?location.origin+location.pathname:PUB;return base+'#'+q.join('&')}
+  const base=PUBSITE?location.origin+location.pathname:PUB;return base+'#'+q.join('&')}
 $('#share').addEventListener('click',async()=>{const b=$('#share');const u=linkDraft();let ok=false;
   try{await navigator.clipboard.writeText(u);ok=true}catch(e){try{const t=document.createElement('textarea');t.value=u;document.body.appendChild(t);t.select();ok=document.execCommand('copy');t.remove()}catch(_){}}
   if(!ok)window.prompt('Copie o link:',u);else{b.textContent='Link do draft copiado!';setTimeout(()=>b.textContent='Compartilhar draft',2000)}});
