@@ -140,6 +140,8 @@ kbd{font:600 12px Barlow,sans-serif;border:1px solid var(--line);border-bottom-w
 .tl-q{font-size:9.5px;color:var(--mute)}
 .tl-v{font-size:11.5px;color:var(--mute);margin-top:6px}
 .tlb{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;margin-left:6px;padding:0 3px;border-radius:4px;font:900 12px Cinzel,Barlow,serif;color:#16130a;vertical-align:2px;cursor:help}
+.mt-nm{white-space:normal}.esp{display:inline-block;margin-left:6px;padding:1px 6px;border:1px solid #d9a441;border-radius:4px;font:700 10.5px Barlow,sans-serif;color:#f0c060;letter-spacing:.02em;vertical-align:2px;white-space:nowrap}.esp-t{display:block;font:500 12.5px Barlow,sans-serif;color:#f0c060;margin-top:2px}
+.mt-r>b.mt-v{text-align:right;line-height:1.25}.mt-r>b.mt-v em{display:block;margin:0}
 .tl-exp{font-size:11.5px;color:var(--mute);margin:0 0 8px}
 .mt-h{font:600 12px Barlow,sans-serif;color:var(--mute);text-transform:uppercase;letter-spacing:.05em;margin:10px 0 4px}
 #rep-txt{width:100%;font:15px Barlow,sans-serif;background:#0a0d0f;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px;resize:vertical}
@@ -944,10 +946,14 @@ function tendHTML(n){const v=D&&D.tend&&D.tend[n];if(v===undefined||Math.abs(v)<
 /* Letra da Tier list (7000+ MMR, Dota2ProTracker) ao lado do herói sugerido. */
 function tierB(n,p){const TL=D&&D.tier;if(!TL||TL.fonte!=='D2PT')return '';const L=((TL.t||{})[p]||{})[n];
   return L?`<span class="tlb tl-${L}" title="${esc(`Tier ${L} na Tier list de ${RN[p]}: partidas 7000+ MMR (Dota2ProTracker). A ordem da lista usa Divine e Immortal (STRATZ) e o seu draft.`)}">${L}</span>`:''}
+/* Herói de especialista: quem joga com ele nessa posição costuma ter muitas partidas dele (lista em dados.json 'esp', coleta/especialistas.py). */
+const isEsp=(n,p)=>!!(D&&D.esp&&D.esp[n+'@'+p]);
+const espB=(n,p)=>isEsp(n,p)?`<span class="esp" title="Quem joga com ele nesta posição costuma ter umas 3 vezes mais partidas com o herói do que o normal, ou mais. Então a vitória dele é de gente treinada.">Especialista</span>`:'';
+const pct1=v=>v.toFixed(1).replace('.',',')+'%',mil=n=>n.toLocaleString('pt-BR');
 function itemHTML(r,i,mine){
   return `<div class="it ${mine?'mine':i===0?'first':''}">
     <div class="rk">${mine?'★':i+1}</div>
-    <div class="hrow">${pic(r.c.n)}<div><span class="hn">${esc(r.c.n)}</span>${tierB(r.c.n,r.c.p)}${tendHTML(r.c.n)}${mine?`<button type="button" class="me-x" data-me-x title="Tirar seu pick">Trocar</button>`:''}<span class="pos">${rtag(r.c.p)} · ${r.c.wr.toFixed(1)}% em ${r.c.m} jogos</span></div></div>
+    <div class="hrow">${pic(r.c.n)}<div><span class="hn">${esc(r.c.n)}</span>${tierB(r.c.n,r.c.p)}${espB(r.c.n,r.c.p)}${tendHTML(r.c.n)}${mine?`<button type="button" class="me-x" data-me-x title="Tirar seu pick">Trocar</button>`:''}<span class="pos">${rtag(r.c.p)} · ${pct1(r.c.wr)} de vitória em ${mil(r.c.m)} jogos</span>${isEsp(r.c.n,r.c.p)?`<span class="esp-t">Herói de muita prática: prefira se você já joga com ele.</span>`:''}</div></div>
     <div class="sc ${cl(r.t)}">${sg(r.t)}<button type="button" class="bld" data-b="${esc(r.c.n+'@'+r.c.p)}" aria-expanded="${st.open===r.c.n+'@'+r.c.p}">Build</button></div>
     <div class="parts">${st.al.length||st.en.length?`<span>Vitória <b class="${cl(r.wc-50)}">${r.wc.toFixed(0)}%</b></span>`:''}<span>Meta <b class="${cl(r.meta)}">${sg(r.meta)}</b></span>${st.en.length?`<span>Counter <b class="${cl(r.ct)}">${sg(r.ct)}</b></span>`:''}${st.al.length?`<span>Sinergia <b class="${cl(r.sy)}">${sg(r.sy)}</b></span>`:''}${r.risk?`<span>Risco <b class="neg-v">${sg(r.risk)}</b></span>`:''}</div>
     ${cardLane(r.c)}
@@ -990,7 +996,7 @@ function novidadesHTML(nv){
   $('.top').after(d);
 }
 // Contagem de uso (GoatCounter, sem cookies): só no site público.
-const PUBSITE=/(^|\.)pickcerto\.github\.io$/.test(location.hostname);let usoContado=false;
+const PUBSITE=/(^|\.)pickcerto\.(github\.io|com\.br)$/.test(location.hostname);let usoContado=false;
 function contaUso(){if(usoContado||!PUBSITE)return;usoContado=true;try{window.goatcounter&&window.goatcounter.count&&window.goatcounter.count({path:'draft-montado',title:'Draft montado',event:true})}catch(e){}}
 if(PUBSITE){const g=document.createElement('script');g.async=true;g.src='https://gc.zgo.at/count.js';g.dataset.goatcounter='https://pickcerto.goatcounter.com/count';document.head.appendChild(g);
   fetch('https://pickcerto.goatcounter.com/counter/draft-montado.json').then(r=>r.ok?r.json():null).then(j=>{if(j&&j.count){const u=$('#usos');u.innerHTML='<b>'+esc(j.count)+'</b> '+(j.count==='1'?'draft montado':'drafts montados');u.hidden=false}}).catch(()=>{})}
@@ -1026,10 +1032,10 @@ rep.addEventListener('click',e=>{if(e.target.closest('[data-rep-x]')||e.target==
 $('#rep-copy').addEventListener('click',async()=>{const b=$('#rep-copy');const txt='PickCerto - relato\n'+repBody();
   let ok=false;try{await navigator.clipboard.writeText(txt);ok=true}catch(e){try{const t=document.createElement('textarea');t.value=txt;document.body.appendChild(t);t.select();ok=document.execCommand('copy');t.remove()}catch(_){}}
   b.textContent=ok?'Copiado! Agora é só colar na conversa':'Não consegui copiar; selecione o texto e copie';setTimeout(()=>b.textContent='Copiar relato',2500)});
-const PUB='https://pickcerto.github.io/';
+const PUB='https://pickcerto.com.br/';
 function linkDraft(){const f=a=>a.map(n=>encodeURIComponent(n)+(st.ps[n]?'~'+st.ps[n]:'')).join(',');const q=['p='+st.pos];
   if(st.en.length)q.push('e='+f(st.en));if(st.al.length)q.push('a='+f(st.al));if(st.ban.length)q.push('b='+f(st.ban));if(st.me)q.push('m='+encodeURIComponent(st.me));
-  const base=/github\.io$/.test(location.hostname)?location.origin+location.pathname:PUB;return base+'#'+q.join('&')}
+  const base=PUBSITE?location.origin+location.pathname:PUB;return base+'#'+q.join('&')}
 $('#share').addEventListener('click',async()=>{const b=$('#share');const u=linkDraft();let ok=false;
   try{await navigator.clipboard.writeText(u);ok=true}catch(e){try{const t=document.createElement('textarea');t.value=u;document.body.appendChild(t);t.select();ok=document.execCommand('copy');t.remove()}catch(_){}}
   if(!ok)window.prompt('Copie o link:',u);else{b.textContent='Link do draft copiado!';setTimeout(()=>b.textContent='Compartilhar draft',2000)}});
@@ -1039,7 +1045,7 @@ const mt=$('#mt');const MT={t:'tier',p:null};const LNOME={1:'safe lane',2:'mid',
 function mtLane(c){const L=LP[c.p];let s=0,m=0;if(!L)return null;
   for(const rows of Object.values(c.M))for(const x of rows)if(L.e.includes(x.r)&&x.l!==null){s+=x.l*x.m;m+=x.m}
   return m>=300?{v:s/m,m}:null}
-function mtRow(i,n,sub,val,tip){return `<div class="mt-r" title="${esc(tip||'')}"><i>${i}</i><span>${pic(n,'s')}<span class="mt-nm">${esc(n)}${sub?`<small>${esc(sub)}</small>`:''}</span></span><b>${val}</b></div>`}
+function mtRow(i,n,sub,val,tip,bd,vc){return `<div class="mt-r" title="${esc(tip||'')}"><i>${i}</i><span>${pic(n,'s')}<span class="mt-nm"><span>${esc(n)}${bd||''}</span>${sub?`<small>${esc(sub)}</small>`:''}</span></span><b${vc?` class="${vc}"`:''}>${val}</b></div>`}
 function mtRender(){if(!D)return;const tod=MT.t==='tier'&&MT.p==='0'&&D.tier&&D.tier.t&&D.tier.t['0'];const p=tod?0:+((MT.p&&MT.p!=='0'?MT.p:'')||st.pos);
   document.querySelectorAll('#mt-tab button').forEach(b=>b.classList.toggle('on',b.dataset.t===MT.t));
   $('#mt-pos').style.display=MT.t==='tend'?'none':'';
@@ -1060,7 +1066,7 @@ function mtRender(){if(!D)return;const tod=MT.t==='tier'&&MT.p==='0'&&D.tier&&D.
     h=DP&&p===0?`<p class="mt-n">Tier list geral do <b>Dota2ProTracker</b> (partidas 7000+ MMR dos últimos 8 dias), lida em ${dt(TL.d)}: cada herói aparece uma vez, com a melhor letra dele e a posição em que ela vale (embaixo do nome).</p>`:DP?`<p class="mt-n">Tier list de ${RN[p]} do <b>Dota2ProTracker</b> (partidas 7000+ MMR dos últimos 8 dias), lida em ${dt((TL.dp||{})[p]||TL.d)}. Só aparecem heróis com partidas suficientes nesta posição. As sugestões de pick e a build usam os nossos dados (STRATZ, Divine e Immortal, um grupo maior de jogadores) e o draft, por isso a ordem delas pode ser diferente. A letra daqui aparece ao lado de cada herói sugerido.</p>`:`<p class="mt-n">Tier list de ${RN[p]} no modelo do Dota2ProTracker: junta a vitória e a popularidade (quantas partidas o herói tem nesta posição) dos últimos 7 dias, em Divine e Immortal ranqueada. S é o topo da posição, F o fundo. Só entram heróis com ${(TL.min||800).toLocaleString('pt-BR')}+ partidas na posição. As sugestões de pick continuam pesando a vitória.</p>`;h+=`<div class="tl">${[...O].map(t=>`<div class="tl-r"><div class="tl-t tl-${t}">${t}</div><div class="tl-hs">${R.filter(r=>r.t===t).map(chip).join('')||'<span class="mt-n">—</span>'}</div></div>`).join('')}</div>${A?`<p class="tl-v">▲▼ = subiu ou caiu de tier desde ${dt(TL.antd)} (a letra é o tier de antes). Passe o mouse no herói para ver a vitória e os jogos.</p>`:''}`;
   }else if(MT.t==='pos'){
     const R=pool.map(c=>({c,s:0.5*(c.wr-50)*c.m/(c.m+1000)+0.5*(c.r-50)/10})).sort((a,b)=>b.s-a.s).slice(0,12);
-    h=`<p class="mt-n">Os mais fortes de ${RN[p]} na última semana, pela mesma nota de meta da lista de picks (vitória dos últimos 7 dias, pesada pelo número de partidas). Embaixo do nome: quanto dos jogos do herói são nesta posição.</p><div class="mt-l">${R.map((r,i)=>mtRow(i+1,r.c.n,rolesOf(r.c.n)[p-1]+'% dos jogos dele',`${r.c.wr.toFixed(1)}%<em>${r.c.m.toLocaleString('pt-BR')} jogos</em>`,'')).join('')}</div>`;
+    h=`<p class="mt-n">Os mais fortes de ${RN[p]} na última semana, pela mesma nota de meta da lista de picks (vitória dos últimos 7 dias, pesada pelo número de partidas). ${R.some(r=>isEsp(r.c.n,p))?' <b>Especialista</b>: quem joga com ele costuma ter umas 3 vezes mais partidas com o herói do que o normal, ou mais. Prefira se você já treina ele.':''}</p><div class="mt-l">${R.map((r,i)=>mtRow(i+1,r.c.n,`joga de ${RN[p]} em ${rolesOf(r.c.n)[p-1]}% das partidas`,`${pct1(r.c.wr)} de vitória<em>${mil(r.c.m)} jogos</em>`,'',espB(r.c.n,p),'mt-v')).join('')}</div>`;
   }else if(MT.t==='lane'){
     const R=pool.map(c=>({c,l:mtLane(c)})).filter(x=>x.l).sort((a,b)=>shr(b.l.v,b.l.m)-shr(a.l.v,a.l.m));
     const row=(x,i)=>mtRow(i+1,x.c.n,'',`<span class="${cl(x.l.v)}">${sg(x.l.v)}%</span>`,`Vantagem média de lane aos 10 min contra os adversários da ${LNOME[p]}`);
