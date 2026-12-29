@@ -396,7 +396,7 @@ button:focus-visible,.chip:focus-visible{outline:2px solid var(--gold);outline-o
       <div class="brand"><h1 class="brand-h"><img class="logo3d" src="logo-3d.png" alt="Pickcerto — Do draft à build" width="282" height="64"></h1></div></div>
       <div class="sub" id="meta">Carregando dados…</div>
     </div>
-    <div class="topb"><button id="mtb" type="button" title="Heróis mais fortes por posição, tendência da semana e lanes">📊 Meta</button><button id="help" type="button">Como usar</button><button id="bug" type="button">Reportar problema</button><button id="share" type="button" title="Copia um link que abre este mesmo draft">Compartilhar draft</button><button id="clear" type="button">Limpar draft</button><button id="tempos" type="button" title="Runas, stacks, Tormentor e o que fazer em cada minuto, com relógio opcional">⏱ Tempos</button><button id="cap" type="button" title="Tire print da tela inteira no Dota (PrtScn) e aperte Ctrl+V aqui, ou clique para escolher a imagem">📷 Ler print</button><input id="capf" type="file" accept="image/*" hidden></div>
+    <div class="topb"><button id="mtb" type="button" title="Heróis mais fortes por posição, tendência da semana e lanes">📊 Meta</button><button id="help" type="button">Como usar</button><button id="bug" type="button">Reportar problema</button><button id="share" type="button" title="Copia um link que abre este mesmo draft">Compartilhar draft</button><button id="clear" type="button">Limpar draft</button><button id="tempos" type="button" title="Runas, stacks, Tormentor e o que fazer em cada minuto, com relógio opcional">⏱ Assistente de partida</button><button id="cap" type="button" title="Tire print da tela inteira no Dota (PrtScn) e aperte Ctrl+V aqui, ou clique para escolher a imagem">📷 Ler print</button><input id="capf" type="file" accept="image/*" hidden></div>
   </div>
   <div id="capbar" hidden></div>
 
@@ -496,14 +496,14 @@ button:focus-visible,.chip:focus-visible{outline:2px solid var(--gold);outline-o
     <li><b>Abra a build</b><span>Clique em <em class="t-go">Build</em> no herói: itens contra este draft, itens iniciais, core, situacionais, neutros, skills e talentos.</span></li>
     <li><b>Plano de jogo</b><span>Embaixo da chance de vitória: em que tempo de jogo seu time é mais forte (lutar cedo ou segurar) e quando os inimigos costumam fechar os itens que mudam a luta. Na lane, <em>⚠ perde feio</em> avisa quem costuma atropelar aquela lane (perder a lane muito atrás em ouro e experiência); ▲▼ ao lado do herói mostra quem está subindo ou caindo na semana.</span></li>
     <li><b>Atalho: print do Dota</b><span>Na escolha de heróis, aperte <kbd>PrtScn</kbd> (tela inteira) e depois <kbd>Ctrl</kbd>+<kbd>V</kbd> aqui (ou clique em <em>📷 Ler print</em>). O PickCerto lê os retratos da barra de cima, descobre seu time e sua posição e marca o draft. Os bans que aparecem no chat ("has been Banned") entram como banidos. Confira e corrija se precisar.</span></li>
-    <li><b>Tempos da partida</b><span>Em <em class="t-go">⏱ Tempos</em>: runas, stacks, lótus, Santuário de Sabedoria, Tormentor e itens neutros, com o que é tarefa da sua posição. O relógio opcional acompanha o tempo do jogo e avisa uns segundos antes.</span></li>
+    <li><b>Assistente de partida</b><span>Em <em class="t-go">⏱ Assistente de partida</em>: runas, stacks, lótus, Santuário de Sabedoria, Tormentor e itens neutros, com o que é tarefa da sua posição. O relógio opcional acompanha o tempo do jogo e avisa uns segundos antes.</span></li>
     <li><b>Já pegou seu herói?</b><span>Busque ele e clique em <em class="t-go">Meu</em>. Ele fica fixo no topo com a build aberta, mesmo que não esteja entre as sugestões.</span></li>
   </ol>
   <p class="tut-d">Dicas: clique no nome de um herói marcado para tirar ele; clique em "pos" para trocar a posição dele. "Limpar draft" começa de novo. Os dados são de estatística de jogos do Dota 2 (Divine e Immortal) e se atualizam todo dia.</p>
   <button type="button" class="tut-ok" data-tut-x>Entendi</button>
 </dialog>
 <dialog id="tpo" aria-labelledby="tpo-t">
-  <div class="tut-h"><h2 id="tpo-t">⏱ Tempos da partida</h2><button type="button" class="tp-mpb" data-tpa="mp" id="tp-mpb" aria-pressed="false" title="Mostra só o relógio, os próximos avisos e Roshan/Tormentor, grande para olhar durante o jogo">🎮 Modo partida</button><button type="button" class="tut-x" data-tpo-x aria-label="Fechar">✕</button></div>
+  <div class="tut-h"><h2 id="tpo-t">⏱ Assistente de partida</h2><button type="button" class="tp-mpb" data-tpa="mp" id="tp-mpb" aria-pressed="false" title="Mostra só o relógio, os próximos avisos e Roshan/Tormentor, grande para olhar durante o jogo">🎮 Modo partida</button><button type="button" class="tut-x" data-tpo-x aria-label="Fechar">✕</button></div>
   <p class="tp-sub">O que acontece em cada minuto do jogo e o que é tarefa da sua posição. Conferido nas notas do patch <b id="tp-patch">7.42a</b>.</p>
   <div class="tp-pos" id="tp-pos"></div>
   <div class="tp-foco" id="tp-foco"></div>
