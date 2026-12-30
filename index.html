@@ -224,10 +224,21 @@ kbd{font:600 12px Barlow,sans-serif;border:1px solid var(--line);border-bottom-w
 .leg span{display:inline-flex;align-items:center;gap:5px}
 .leg img{width:18px;height:18px;border-radius:3px}
 .leg em{font-style:normal;color:var(--mute)}
-.tal{display:grid;gap:3px;font-size:13px}
-.tal div{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:8px;align-items:baseline}
-.tal b{font:700 14px "Barlow Condensed",sans-serif;color:var(--gold)}
-.tal em{font-style:normal;color:var(--mute);font-size:12px;white-space:nowrap}
+.tal{display:grid;gap:4px;font-size:13px;max-width:560px}
+.tn{display:grid;grid-template-columns:minmax(0,1fr) 30px minmax(0,1fr);gap:6px;align-items:center;line-height:1.2}
+.tn>b{width:30px;height:30px;border-radius:50%;border:1px solid var(--gold);display:grid;place-items:center;font-size:13px;color:var(--gold)}
+.tn>div{display:flex;gap:6px;align-items:center;justify-content:space-between;align-self:stretch;padding:4px 7px;border-radius:6px;border:1px solid transparent;color:var(--mute);overflow-wrap:anywhere}
+.tn>div:first-child{flex-direction:row-reverse;text-align:right}
+.tn>div>span{min-width:0}.tn>div>em{flex:none}
+.tn>.sim{color:var(--ink);border-color:var(--gold);font-weight:600;background:linear-gradient(90deg,#f2c14e33,#f2c14e0d)}.tn>.sim:first-child{background:linear-gradient(270deg,#f2c14e33,#f2c14e0d)}
+.tn>b{border-color:#4a5459;color:var(--ink);background:#0b0e10}.tn>.le{background:linear-gradient(90deg,#c8922a 50%,#0b0e10 50%)}.tn>.ld{background:linear-gradient(270deg,#c8922a 50%,#0b0e10 50%)}.tn>.le,.tn>.ld{border-color:var(--gold);text-shadow:0 0 3px #000,0 0 3px #000}
+.tw{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center}.tar{width:112px;height:auto}
+.tar path{fill:none;stroke:#3b454a;stroke-width:3.5;stroke-linecap:round}.tar .tr{stroke:#6b5a34;stroke-width:5}.tar circle{fill:#1c2226;stroke:#3b454a;stroke-width:2}
+.tar .on path{stroke:var(--gold)}.tar .on circle{fill:var(--gold);stroke:#fff3c9;filter:drop-shadow(0 0 4px #f2c14e)}.tar .qs path,.tar .qs circle{stroke:#a8842f}
+.tar text{font:700 11px Inter,Barlow,sans-serif;text-anchor:middle;fill:var(--mute);stroke:#0b0e10;stroke-width:4px;paint-order:stroke}.tar text.on{fill:#fff}.tn>.par{border-style:dashed}
+.tal em{font-style:normal;font-size:12px;white-space:nowrap;font-variant-numeric:tabular-nums}.tn>.sim em{color:var(--gold)}
+.tal>small{color:var(--mute);font-size:11px;font-weight:400}
+.tw{grid-template-columns:minmax(0,1fr);max-width:560px;gap:6px}.tw .tar{margin:0 auto;width:132px}
 @media(max-width:520px){.brow{grid-template-columns:minmax(0,1fr)}}
 .plano{margin:-4px 0 12px;padding:8px 12px;border-radius:8px;background:#0b0e10;border:1px solid var(--line)}.plano summary{cursor:pointer;font:600 12px Barlow,sans-serif;color:var(--mute);text-transform:uppercase;letter-spacing:.05em}.plano summary small{text-transform:none;letter-spacing:0;font-weight:400;margin-left:6px}.pl-r{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 0;border-top:1px solid rgba(255,255,255,.04)}.pl-r:first-of-type{border-top:0}.pl-n{display:flex;align-items:center;gap:6px;font-size:13px;min-width:0}.pl-i{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.pl-it{display:flex;align-items:center;gap:3px}.pl-it b{font-size:12px;color:var(--gold)}.pl-it .ii{transform:scale(.8)}.pl-dica{margin:6px 0 0;font-size:12px;color:var(--mute)}.pl-dica b{color:var(--txt,#e8e6e3)}
 .plano .pl-it-d summary,.pl-h{cursor:pointer;font:600 12px Barlow,sans-serif;color:var(--mute);text-transform:uppercase;letter-spacing:.05em}.pl-h{cursor:default;margin-bottom:6px}.tempo{padding-bottom:8px;margin-bottom:8px;border-bottom:1px solid var(--line)}.tp-b{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.tp-c{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;color:var(--mute)}.tp-bar{position:relative;width:100%;height:46px;background:rgba(255,255,255,.03);border-radius:4px}.tp-bar:after{content:'';position:absolute;left:0;right:0;top:50%;border-top:1px dashed rgba(255,255,255,.15)}.tp-bar i{position:absolute;left:20%;right:20%;border-radius:3px}.tp-bar i.p{background:var(--rad)}.tp-bar i.n{background:var(--dire)}.tend{font-size:11px;font-weight:700;margin-left:6px}.tend.up{color:var(--rad)}.tend.dn{color:var(--dire)}.stomp{font-style:normal;font-size:10.5px;color:#f0a040;margin-left:6px;white-space:nowrap}
@@ -760,6 +771,24 @@ function botas(lista,b,sep){
   const out=[];let pos=false;for(const it of lista){if(BOTA_ALT.has(it[0])){if(!pos){out.push(grupo);pos=true}}else out.push(itmU(it[0],it[1]+' min',r,ja))}
   return out.join(sep);
 }
+// árvore de talentos como no Dota: 25 em cima, cada talento no lado em que aparece no jogo; dourado = o mais escolhido
+// desenho da árvore (próprio, no estilo do jogo): o galho aceso mostra o lado sem precisar ler
+function talLado(x){return x[2]==null?'':x[5]||''}
+function talArvore(t){
+  const nv=[10,15,20,25],X=[40,37,33,27];let g='',al=[];
+  for(const x of t){const i=nv.indexOf(x[0]),y=86-i*22,l=talLado(x);if(i<0)continue;
+    if(l)al.push(x[0]+' '+(l==='e'?'esquerda':'direita'));
+    for(const s of['e','d']){const k=s==='e'?-1:1,on=l===s,q=l&&!on&&x[2]<55,e=60+k*X[i];
+      g+=`<g class="${on?'on':q?'qs':''}"><path d="M60 ${y+9}Q${60+k*X[i]*.75} ${y+9} ${e} ${y-3}"/><circle cx="${e}" cy="${y-5}" r="7"/></g>`}
+    g+=`<text class="${l?'on':''}" x="60" y="${y+1}">${x[0]}</text>`}
+  return `<svg class="tar" viewBox="0 0 120 112" role="img" aria-label="Talentos: ${al.join(', ')}"><path class="tr" d="M60 110V14"/>${g}</svg>`;
+}
+function talHTML(t){
+  const la=(tx,p,x)=>`<div class="${x}"><span>${esc(tx)}</span>${p==null?'':`<em>${Math.round(p)}%</em>`}</div>`;
+  return `<div class="tal" role="group" aria-label="Árvore de talentos">${[...t].reverse().map(([l,a,p,o,q,lado])=>{
+    const A=la(a,p,p==null?'':p<55?'sim par':'sim'),O=la(o,q,p!=null&&p<55?'sim par':''),d=lado==='d';
+    return `<div class="tn">${d?O:A}<b class="${p==null?'':d?'ld':'le'}">${l}</b>${d?A:O}</div>`}).join('')}<small>${t.every(x=>x[5])?'Lados iguais aos do jogo. ':''}% = quantos escolhem.${t.some(x=>x[2]==null)?' Sem %: poucos jogos chegam nesse nível.':''}</small></div>`;
+}
 function usaFX(b,ct){
   FX={dg:[5,4,3,2].find(k=>((b.r||{})['dagon_'+k]||0)>=10)||0,ct:Object.fromEntries(ct.map(x=>[x.it,[...new Set([x.quem,...x.mais.map(m=>m[1])].flat())].join(', ')])),v:b.v||{}};
 }
@@ -781,7 +810,7 @@ function buildHTML(c){
     ${!b.fs&&b.o&&b.o.length?`<details class="outros"><summary>Outros itens que os jogadores fazem (${b.o.length})</summary><div class="its">${b.o.map(([s,r,m])=>itm(s,r+'% · '+m+' min')).join('')}</div></details>`:''}
     ${b.n?row('Neutros',`<div class="neu">${b.n.map(([t,its,en])=>`<div class="nt"><span class="tl">T${t}</span>${its.map(([sl,p])=>itm(sl,Math.round(p)+'%')).join('')}${en?`<span class="ench">${itm(en[0],Math.round(en[1])+'%')}</span>`:''}</div>`).join('')}</div>`):''}
     ${b.k?row('Skills',`<div><div class="sk">${b.k.map((a,i)=>abl(a,String(i+1))).join('')}</div><div class="leg">${[...new Set(b.k)].map(a=>`<span>${HB[a]?`<img src="${esc(HB[a])}" alt="">`:''}${esc((BD.abil&&BD.abil[a])||a)} <em>x${b.k.filter(x=>x===a).length}</em></span>`).join('')}</div></div>`):''}
-    ${b.t?row('Talentos',`<div class="tal">${b.t.map(([l,a,p,o,q])=>`<div><b>${l}</b><span>${esc(a)}</span><em>${Math.round(p)}% escolhem</em></div>`).join('')}</div>`):''}
+    ${b.t?row('Talentos',`<div class="tw">${talArvore(b.t)}${talHTML(b.t)}</div>`):''}
     <div class="bfoot"><span>Build mais jogada${b.g?` · ${b.g} partidas`:''}${b.w?` · ${b.w}% de vitória`:''} · Build para este jogo = itens que a maioria faz, na ordem do minuto (~ = minuto médio); escudo azul = item de defesa e espadas vermelhas = item de ataque contra um inimigo marcado · minutos = quando a maioria já comprou · cada item: % dos jogadores que fazem · minuto ("até X'" = meta de farm: quem fecha até esse minuto ganha bem mais; itens com escudo ou espadas vêm primeiro na fase; no Fim, % entre os jogos que chegam a 50 min) · skills = níveis 1 a 10 · neutros: item mais pego no tier e encantamento (redondo)</span><a href="${esc(link)}" target="_blank" rel="noopener">Build completa ↗</a></div>
   </div>`;
 }
@@ -1510,7 +1539,23 @@ body.mini{padding:2px;height:100vh;display:block;overflow:hidden}
 img.it{width:32px;height:23px;border-radius:3px;flex:none;object-fit:cover}#jmx img.it{height:1.9em;width:2.6em}
 .bs{display:grid;grid-template-columns:repeat(auto-fill,minmax(185px,1fr));gap:4px}.bp{display:flex;align-items:center;gap:5px;padding:2px 5px;border:1px solid transparent;border-radius:6px;background:var(--panel)}.bp.px1{border-color:var(--gold)}.bp.fe{opacity:.5}.bp i{font-style:normal;color:var(--mute);width:11px;font-size:12px}.bp>div{flex:1;display:grid}
 .bi{display:flex;align-items:center;gap:6px;width:100%;border:0;background:none;padding:3px 0;text-align:left;min-height:30px}.bi em{font-style:normal;color:var(--gold);font-variant-numeric:tabular-nums}.bn2{flex:1;display:grid;line-height:1.15}.bn2 small,.bl small{font-size:11px;font-weight:500}.df{color:#8fc4ff}.ou{line-height:1;padding-left:38px}
-.bl{display:grid;grid-template-columns:68px 1fr;gap:6px;font-size:12px;align-items:center}.bl>b{color:var(--mute);font-weight:600}.bl>span{display:flex;flex-wrap:wrap;gap:3px 9px;align-items:center}.x{display:inline-flex;align-items:center;gap:4px}.sk{flex-direction:column;gap:0;font-size:11px;color:var(--mute)}.sk img{width:24px;height:24px;border-radius:3px}.tl{width:100%}
+.bl{display:grid;grid-template-columns:68px 1fr;gap:6px;font-size:12px;align-items:center}.bl>b{color:var(--mute);font-weight:600}.bl>span{display:flex;flex-wrap:wrap;gap:3px 9px;align-items:center}.x{display:inline-flex;align-items:center;gap:4px}.sk{flex-direction:column;gap:0;font-size:11px;color:var(--mute)}.sk img{width:24px;height:24px;border-radius:3px}
+.tal{display:grid;gap:4px;font-size:12px;margin-top:6px}
+.tn{display:grid;grid-template-columns:minmax(0,1fr) 30px minmax(0,1fr);gap:6px;align-items:center;line-height:1.2}
+.tn>b{width:30px;height:30px;border-radius:50%;border:1px solid var(--gold);display:grid;place-items:center;font-size:13px;color:var(--gold)}
+.tn>div{display:flex;gap:6px;align-items:center;justify-content:space-between;align-self:stretch;padding:4px 7px;border-radius:6px;border:1px solid transparent;color:var(--mute);overflow-wrap:anywhere}
+.tn>div:first-child{flex-direction:row-reverse;text-align:right}
+.tn>div>span{min-width:0}.tn>div>em{flex:none}
+.tn>.sim{color:var(--ink);border-color:var(--gold);font-weight:600;background:linear-gradient(90deg,#f2c14e33,#f2c14e0d)}.tn>.sim:first-child{background:linear-gradient(270deg,#f2c14e33,#f2c14e0d)}
+.tn>b{border-color:#4a5459;color:var(--ink);background:#0b0e10}.tn>.le{background:linear-gradient(90deg,#c8922a 50%,#0b0e10 50%)}.tn>.ld{background:linear-gradient(270deg,#c8922a 50%,#0b0e10 50%)}.tn>.le,.tn>.ld{border-color:var(--gold);text-shadow:0 0 3px #000,0 0 3px #000}
+.tw{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center}.tar{width:112px;height:auto}
+.tar path{fill:none;stroke:#3b454a;stroke-width:3.5;stroke-linecap:round}.tar .tr{stroke:#6b5a34;stroke-width:5}.tar circle{fill:#1c2226;stroke:#3b454a;stroke-width:2}
+.tar .on path{stroke:var(--gold)}.tar .on circle{fill:var(--gold);stroke:#fff3c9;filter:drop-shadow(0 0 4px #f2c14e)}.tar .qs path,.tar .qs circle{stroke:#a8842f}
+.tar text{font:700 11px Inter,Barlow,sans-serif;text-anchor:middle;fill:var(--mute);stroke:#0b0e10;stroke-width:4px;paint-order:stroke}.tar text.on{fill:#fff}.tn>.par{border-style:dashed}
+.tal em{font-style:normal;font-size:12px;white-space:nowrap;font-variant-numeric:tabular-nums}.tn>.sim em{color:var(--gold)}
+.tal>small{color:var(--mute);font-size:11px;font-weight:400}
+.tw{gap:8px}.tar{width:104px}.tc{display:grid;gap:3px;font-size:12px;line-height:1.15}.tc>div{display:flex;gap:6px;align-items:center;min-height:20px}.tc b{color:var(--gold);width:12px;flex:none}.tc span{flex:1;min-width:0;overflow-wrap:anywhere}.tc em{font-style:normal;color:var(--mute);font-size:11px}
+@media(max-width:320px){.tw{grid-template-columns:minmax(0,1fr)}.tar{margin:0 auto}.tn>div{padding:3px 5px;font-size:11px;flex-direction:column!important;gap:1px;text-align:center!important;justify-content:center}}
 details{display:grid;gap:5px}summary{cursor:pointer;font-size:12px;color:var(--mute);padding:3px 0}details .bl{margin-top:5px}
 .pic{width:38px;height:21px;object-fit:cover;border-radius:3px;flex:none}
 .sg{display:grid;gap:3px}.sg div{display:flex;align-items:center;gap:6px;padding:3px 4px;border:1px solid var(--line);border-radius:6px;background:#11161a}
@@ -1528,7 +1573,7 @@ details{display:grid;gap:5px}summary{cursor:pointer;font-size:12px;color:var(--m
 const j$=s=>W.document.querySelector(s);
 let sel=0,aviso='',mini=null,modo='pick';
 // tamanhos que o jogador escolheu puxando a borda (barrinha, Pick e Partida); o navegador não deixa passar de 240x52 para baixo
-const TAM={mini:[240,52],pick:[400,560],build:[400,410],partida:[400,385]};
+const TAM={mini:[240,52],pick:[400,560],build:[400,510],partida:[400,385]};
 try{const t=JSON.parse(localStorage.getItem('pc_jan')||'{}');for(const k in TAM)if(Array.isArray(t[k])&&t[k].every(n=>n>0&&n<4000))TAM[k]=t[k]}catch(e){}
 const tamanho=k=>{try{W.resizeTo(TAM[k][0]+W.outerWidth-W.innerWidth,TAM[k][1]+W.outerHeight-W.innerHeight)}catch(_){}};
 let tamT=0;
@@ -1602,7 +1647,8 @@ ${lin('Se precisar',k.extra.map(x=>`<span class="x">${nm(x.it)} <small class="${
 ${k.alem?lin('Também vale',`<span class="x">${nm(k.alem[0])} <small>~${k.alem[2]}'</small></span>`):''}
 ${sh&&!rota?lin('Shard',sh[1]>=15&&sh[2]<=25?`compre cedo, por volta de ${sh[2]} min`:'pegue no Tormentor ou compre depois'):''}
 ${k.dica?lin('🎯 Meta',`${esc(nomeIt(k.dica.it))} até ${k.dica.v[0]} min`):''}
-${b.k||b.t||b.n?`<details${detB?' open':''}><summary>Skills, talentos e neutros</summary>${b.k?lin('Skills',b.k.map((a,i)=>`<span class="x sk" title="${esc((BD.abil&&BD.abil[a])||a)}">${HB[a]?`<img src="${esc(HB[a])}" alt="${esc((BD.abil&&BD.abil[a])||a)}">`:esc(a)}${i+1}</span>`).join('')):''}${b.t?lin('Talentos',b.t.map(([l,a])=>`<span class="tl"><b>${l}</b> ${esc(a)}</span>`).join('')):''}${b.n?lin('Neutros',b.n.map(([t,its])=>its[0]?`<span class="x">T${t} ${nm(its[0][0])}</span>`:'').join('')):''}</details>`:''}`);
+${b.t?`<div class="tw">${talArvore(b.t)}<div class="tc">${[...b.t].reverse().map(x=>{const l=talLado(x);return `<div>${l?`<b title="Lado ${l==='e'?'esquerdo':'direito'}">${l==='e'?'◀':'▶'}</b><span>${esc(x[1])}</span><em>${Math.round(x[2])}%</em>`:`<b>·</b><span class="dica">${x[0]}: poucos dados</span>`}</div>`}).join('')}</div></div>`:''}
+${b.k||b.t||b.n?`<details${detB?' open':''}><summary>Os dois lados dos talentos, skills e neutros</summary>${b.t?talHTML(b.t):''}${b.k?lin('Skills',b.k.map((a,i)=>`<span class="x sk" title="${esc((BD.abil&&BD.abil[a])||a)}">${HB[a]?`<img src="${esc(HB[a])}" alt="${esc((BD.abil&&BD.abil[a])||a)}">`:esc(a)}${i+1}</span>`).join('')):''}${b.n?lin('Neutros',b.n.map(([t,its])=>its[0]?`<span class="x">T${t} ${nm(its[0][0])}</span>`:'').join('')):''}</details>`:''}`);
   const q=prox&&prox[0];
   poe('#jmx',q?`${ic(q[0])}<span class="nm">${prox.map(x=>esc(nomeIt(x[0]))).join(' ou ')}</span><em>${q[2]?'~'+q[2]+"'":'inicial'}</em>`:`${pic(n)}<span class="nm">Build completa</span><em>Abrir</em>`);
 }
