@@ -400,7 +400,7 @@ button:focus-visible,.chip:focus-visible{outline:2px solid var(--gold);outline-o
       <div class="brand"><h1 class="brand-h"><img class="logo3d" src="logo-3d.png" alt="Pickcerto — Do draft à build" width="282" height="64"></h1></div></div>
       <div class="sub" id="meta">Carregando dados…</div>
     </div>
-    <div class="topb"><button id="mtb" type="button" title="Heróis mais fortes por posição, tendência da semana e lanes">📊 Meta</button><button id="help" type="button">Como usar</button><button id="bug" type="button">Reportar problema</button><button id="share" type="button" title="Copia um link que abre este mesmo draft">Compartilhar draft</button><button id="clear" type="button">Limpar draft</button><button id="tempos" type="button" title="Runas, stacks, Tormentor e o que fazer em cada minuto, com relógio opcional">⏱ Assistente de partida</button><button id="jan" type="button" title="Abre uma janela pequena que fica por cima do Dota, para marcar o draft sem Alt+Tab" hidden>🗔 Janela flutuante</button><div id="jav" class="aviso" role="status" hidden></div></div>
+    <div class="topb"><button id="mtb" type="button" title="Heróis mais fortes por posição, tendência da semana e lanes">📊 Meta</button><button id="help" type="button">Como usar</button><button id="bug" type="button">Reportar problema</button><button id="share" type="button" title="Copia um link que abre este mesmo draft">Compartilhar draft</button><button id="clear" type="button">Limpar draft</button><button id="tempos" type="button" title="Runas, stacks, Tormentor e o que fazer em cada minuto, com relógio opcional">⏱ Assistente de partida</button><button id="jan" type="button" title="Marque o draft e veja os melhores picks numa janela pequena por cima do Dota, sem Alt+Tab" hidden>🎯 Pick ao vivo</button><div id="jav" class="aviso" role="status" hidden></div></div>
   </div>
   <div id="capbar" hidden></div>
 
@@ -499,15 +499,15 @@ button:focus-visible,.chip:focus-visible{outline:2px solid var(--gold);outline-o
     <li><b>Veja os melhores picks</b><span>A lista se atualiza a cada herói marcado. O número grande é a nota; embaixo vêm a chance de vitória, contra quem ele vai bem ou mal, com quem combina, a lane e quem pode te counterar ("Cuidado com").</span></li>
     <li><b>Abra a build</b><span>Clique em <em class="t-go">Build</em> no herói: itens contra este draft, itens iniciais, core, situacionais, neutros, skills e talentos.</span></li>
     <li><b>Plano de jogo</b><span>Embaixo da chance de vitória: em que tempo de jogo seu time é mais forte (lutar cedo ou segurar) e quando os inimigos costumam fechar os itens que mudam a luta. Na lane, <em>⚠ perde feio</em> avisa quem costuma atropelar aquela lane (perder a lane muito atrás em ouro e experiência); ▲▼ ao lado do herói mostra quem está subindo ou caindo na semana.</span></li>
-    <li><b>Janela por cima do Dota</b><span>No computador, clique em <em>🗔 Janela flutuante</em> antes do draft. Abre uma janela pequena que fica por cima do jogo: clique nela, digite o herói e veja os melhores picks sem Alt+Tab. O Dota precisa estar em janela sem bordas (Configurações, Vídeo) e esta aba precisa ficar aberta.</span></li>
-    <li><b>Assistente de partida</b><span>Em <em class="t-go">⏱ Assistente de partida</em>: runas, stacks, lótus, Santuário de Sabedoria, Tormentor e itens neutros, com o que é tarefa da sua posição. O relógio opcional acompanha o tempo do jogo e avisa uns segundos antes.</span></li>
+    <li><b>Pick ao vivo</b><span>No computador, clique em <em>🎯 Pick ao vivo</em> antes do draft. Abre uma janela pequena que fica por cima do jogo: clique nela, digite o herói e veja os melhores picks sem Alt+Tab. O Dota precisa estar em janela sem bordas (Configurações, Vídeo) e esta aba precisa ficar aberta.</span></li>
+    <li><b>Assistente de partida</b><span>Em <em class="t-go">⏱ Assistente de partida</em>: runas, stacks, lótus, Santuário de Sabedoria, Tormentor e itens neutros, com o que é tarefa da sua posição. O relógio opcional acompanha o tempo do jogo e avisa uns segundos antes. Você pode só ouvir os avisos ou, no computador, clicar em <em>🗔 Ver por cima do jogo</em>.</span></li>
     <li><b>Já pegou seu herói?</b><span>Busque ele e clique em <em class="t-go">Meu</em>. Ele fica fixo no topo com a build aberta, mesmo que não esteja entre as sugestões.</span></li>
   </ol>
   <p class="tut-d">Dicas: clique no nome de um herói marcado para tirar ele; clique em "pos" para trocar a posição dele. "Limpar draft" começa de novo. Os dados são de estatística de jogos do Dota 2 (Divine e Immortal) e se atualizam todo dia.</p>
   <button type="button" class="tut-ok" data-tut-x>Entendi</button>
 </dialog>
 <dialog id="tpo" aria-labelledby="tpo-t">
-  <div class="tut-h"><h2 id="tpo-t">⏱ Assistente de partida</h2><button type="button" class="tp-mpb" data-tpa="mp" id="tp-mpb" aria-pressed="false" title="Mostra só o relógio, os próximos avisos e Roshan/Tormentor, grande para olhar durante o jogo">🎮 Modo partida</button><button type="button" class="tut-x" data-tpo-x aria-label="Fechar">✕</button></div>
+  <div class="tut-h"><h2 id="tpo-t">⏱ Assistente de partida</h2><button type="button" class="tp-mpb" data-tpa="mp" id="tp-mpb" aria-pressed="false" title="Mostra só o relógio, os próximos avisos e Roshan/Tormentor, grande para olhar durante o jogo">🎮 Modo partida</button><button type="button" class="tp-mpb" data-tpa="jan" id="tp-jan" style="margin-left:0" title="Abre o relógio e os próximos avisos numa janela pequena por cima do Dota. É opcional: sem ela, os avisos por voz continuam." hidden>🗔 Ver por cima do jogo</button><button type="button" class="tut-x" data-tpo-x aria-label="Fechar">✕</button></div>
   <p class="tp-sub">O que acontece em cada minuto do jogo e o que é tarefa da sua posição. Conferido nas notas do patch <b id="tp-patch">7.42a</b>.</p>
   <div class="tp-pos" id="tp-pos"></div>
   <div class="tp-foco" id="tp-foco"></div>
@@ -517,7 +517,7 @@ button:focus-visible,.chip:focus-visible{outline:2px solid var(--gold);outline-o
     <div class="tp-lem" id="tp-lem"></div>
     <div class="tp-obj" id="tp-obj"></div><div class="tp-objm" id="tp-objm"></div>
     <div class="tp-prox" id="tp-prox"></div>
-    <div class="tp-dica" id="tp-dica">Relógio opcional: clique em <b>Começar</b> quando soar a corneta (0:00) ou digite o tempo que aparece no jogo. Ele avisa antes, com tempo de chegar (stack: 15 s antes do :53). Escolha em <b>Lembretes</b> o que quer ser avisado e até quando (depois disso só Roshan, Tormentor e neutros continuam). Quando o Roshan ou o Tormentor morrerem, aperte o botão e eu aviso quando voltam. Deixe esta página aberta no celular ou no segundo monitor.</div>
+    <div class="tp-dica" id="tp-dica">Relógio opcional: clique em <b>Começar</b> quando soar a corneta (0:00) ou digite o tempo que aparece no jogo. Ele avisa antes, com tempo de chegar (stack: 15 s antes do :53). Escolha em <b>Lembretes</b> o que quer ser avisado e até quando (depois disso só Roshan, Tormentor e neutros continuam). Quando o Roshan ou o Tormentor morrerem, aperte o botão e eu aviso quando voltam. Deixe esta página aberta no celular ou no segundo monitor. No computador, também dá para <b>ver por cima do jogo</b> ou só ouvir os avisos.</div>
   </div>
   <div class="tp-h">Primeiros 10 minutos <label><input type="checkbox" id="tp-so"> só da minha posição</label></div>
   <ol class="tp-l" id="tp-ini"></ol>
@@ -1422,6 +1422,7 @@ function tick(){const g=agora(),on=T.run||T.base||T.at;
   if(T.run)for(const e of proximos(g,30)){const f=e.s-g,l=lead(e);if(f<=l&&f>-2)avisa(e,f)}
   if(T.run&&!dlg.open){const e=px.find(e=>e.s-g>-5);pill.hidden=false;pill.classList.toggle('ja',!!e&&e.s-g<=lead(e));
     pill.innerHTML=`⏱ <b>${mmss(g)}</b>${e?`<span>${e.ic} ${esc(txt(e,e.s-g))} ${e.s-g<=0?'agora':'em '+mmss(e.s-g)}</span>`:''}`}else pill.hidden=true;
+  if(window.__janP)window.__janP();
   const precisa=T.run;if(precisa&&!iv)iv=relogio();if(!precisa&&iv){iv.parar();iv=null}}
 /* Relógio num Worker: o navegador não atrasa os timers dele quando a aba fica em segundo plano. Sem Worker, usa setInterval. */
 function relogio(){try{const w=new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),250)'],{type:'text/javascript'})));w.onmessage=()=>tick();return{parar:()=>w.terminate()}}catch(e){const i=setInterval(tick,250);return{parar:()=>clearInterval(i)}}}
@@ -1431,30 +1432,39 @@ dlg.addEventListener('click',e=>{
   if(e.target.closest('[data-tpo-x]')||e.target===dlg){dlg.close();return}
   const b=e.target.closest('[data-tpp]');if(b){T.pos=+b.dataset.tpp;desenha();return}
   const l=e.target.closest('[data-tpl]');if(l){const on=new Set(ligados()),g=l.dataset.tpl;on.has(g)?on.delete(g):on.add(g);T.lem=T.lem||{};T.lem[pos()]=LEM.map(x=>x[0]).filter(x=>on.has(x));save();lemHTML();ult='';tick();return}
-  const a=e.target.closest('[data-tpa]');if(!a)return;const k=a.dataset.tpa,g=agora();
+  const a=e.target.closest('[data-tpa]');if(a)acao(a.dataset.tpa)});
+function acao(k,v){const g=agora();
+  if(k==='jan'){window.__jan&&window.__jan('partida');return}
   if(k==='go'){T.base=(T.base||T.at)?T.base:0;T.at=Date.now();T.run=true;avisados.clear();if(T.av==='som')bip();else if(T.av==='voz')fala('Relógio ligado')}
   else if(k==='pause'){T.base=g;T.run=false}
   else if(k==='+5'||k==='-5'){T.base=g+(+k);T.at=Date.now()}
-  else if(k==='set'){const s=lerT($t('tp-set').value);if(s===null){$t('tp-set').focus();return}T.base=s;T.at=Date.now();T.run=true;avisados.clear();if(T.av==='voz')fala('Relógio acertado')}
+  else if(k==='set'){const s=lerT(v===undefined?$t('tp-set').value:v);if(s===null){if(v===undefined)$t('tp-set').focus();return}T.base=s;T.at=Date.now();T.run=true;avisados.clear();if(T.av==='voz')fala('Relógio acertado')}
   else if(k==='zero'){T.base=0;T.at=0;T.run=false;T.obj={r:[],t:[]}}
   else if(k==='rk'||k==='tk'){if(!T.run&&!T.base){$t('tp-objm').textContent='Comece o relógio primeiro, para eu saber o tempo do jogo.';return}T.obj=T.obj||{r:[],t:[]};T.obj[k==='rk'?'r':'t'].push(Math.round(g));$t('tp-objm').textContent='';if(T.av==='voz')fala(k==='rk'?'Roshan anotado, eu aviso quando ele puder voltar':'Tormentor anotado, eu aviso quando ele voltar')}
   else if(k==='mp'){T.mp=!T.mp;save();modo();return}
   else if(k==='undo'){const ob=T.obj||{r:[],t:[]};const lr=ob.r.length?ob.r[ob.r.length-1]:-1,lt=ob.t.length?ob.t[ob.t.length-1]:-1;if(lr>=lt)ob.r.pop();else ob.t.pop()}
-  save();ctl();ult='';tick()});
+  save();ctl();ult='';tick()}
 dlg.addEventListener('change',e=>{if(e.target.id==='tp-ate'){T.ate=+e.target.value;save();ult='';tick()}
   if(e.target.id==='tp-av'){T.av=e.target.value;T.avEsc=1;save();if(T.av==='voz')fala('Avisos por voz ligados');else if(T.av==='som')bip()}
   if(e.target.id==='tp-so'){T.so=e.target.checked;save();desenha()}});
-dlg.addEventListener('input',e=>{if(e.target.id!=='tp-set')return;const i=e.target,neg=/^\s*-/.test(i.value),n=i.value.replace(/\D/g,'').slice(0,4);
-  i.value=(neg?'-':'')+(n.length>2?n.slice(0,-2)+':'+n.slice(-2):n)});
+const masc=i=>{const neg=/^\s*-/.test(i.value),n=i.value.replace(/\D/g,'').slice(0,4);
+  i.value=(neg?'-':'')+(n.length>2?n.slice(0,-2)+':'+n.slice(-2):n)};
+dlg.addEventListener('input',e=>{if(e.target.id==='tp-set')masc(e.target)});
 dlg.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='tp-set'){e.preventDefault();dlg.querySelector('[data-tpa="set"]').click()}e.stopPropagation()});
 dlg.addEventListener('paste',e=>e.stopPropagation());
 dlg.addEventListener('close',()=>{ult='';tick()});
 pill.addEventListener('click',abre);
 document.getElementById('tempos').addEventListener('click',abre);
-window.__tp={evs,proximos,REP,MARCOS};
+/* O que a janela por cima do jogo precisa para mostrar e controlar o assistente. */
+const estado=()=>{const g=agora(),on=!!(T.run||T.base||T.at),ob=T.obj||{r:[],t:[]},nr=ob.r.length,nt=ob.t.length;
+  const px=on?proximos(g,4).filter(e=>e.s-g>-5).slice(0,3).map(e=>{const f=e.s-g,l=(e.av||AV[e.id]||[15])[0];return{ic:e.ic,ja:f<=l,n:f<=l&&f>0?(e.av||AV[e.id]||[0,e.nome])[1]:e.nome,cd:f<=0?'agora':mmss(f)}}):[];
+  return{on,run:T.run,clk:on?mmss(g):'--:--',px,av:T.av,pos:RN[pos()],fim:!!(on&&T.ate&&g>T.ate)&&T.ate/60,morte:nr+nt>0,
+    ros:nr?`volta entre ${mmss(ob.r[nr-1]+rBase(nr))} e ${mmss(ob.r[nr-1]+rBase(nr)+180)}`:'1ª morte dá Aegis',tor:nt?`volta em ${mmss(ob.t[nt-1]+600)}`:'aparece aos 15:00'}};
+const aviso=v=>{T.av=v;T.avEsc=1;save();ctl();if(v==='voz')fala('Avisos por voz ligados');else if(v==='som')bip()};
+window.__tp={evs,proximos,REP,MARCOS,acao,estado,aviso,masc,ICT};
 tick();
 })();
-// ===== Janela flutuante: fica por cima do Dota em janela sem bordas (Document Picture-in-Picture) =====
+// ===== Janela por cima do jogo, com duas abas (Pick e Partida): fica por cima do Dota em janela sem bordas (Document Picture-in-Picture) =====
 {
 let W=null;const JCSS=`
 [hidden]{display:none!important}
@@ -1466,7 +1476,12 @@ button:hover{border-color:var(--mute)}button:focus-visible{outline:2px solid var
 #jq{width:100%;font:500 17px Barlow,"Segoe UI",sans-serif;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:#0b0e10;color:var(--ink);outline:none}
 #jq:focus{border-color:var(--gold)}
 .cx{display:grid;gap:7px;align-content:start}.lin{display:flex;gap:6px}.lin input{flex:1}#jmin{font-size:13px}
-#jmx{display:flex;align-items:center;gap:8px;width:100%;min-height:36px;text-align:left}#jmx .nm{font-size:13px}#jmx em{font-style:normal;color:var(--gold)}
+#jmx{display:flex;align-items:center;gap:8px;width:100%;min-height:36px;text-align:left}#jmx .nm{font-size:13px}#jmx em{font-style:normal;color:var(--gold)}.abas{display:flex;gap:4px}.abas button{flex:1}.abas [aria-selected=true]{border-color:var(--gold);color:var(--gold)}
+#jpt{display:grid;gap:8px}.rl{display:flex;flex-wrap:wrap;gap:5px;align-items:center}.rl input{width:58px;font:600 13px Barlow,"Segoe UI",sans-serif;padding:4px 6px;border-radius:6px;border:1px solid var(--line);background:#0b0e10;color:var(--ink)}
+.rl select{font:500 12px Barlow,"Segoe UI",sans-serif;min-height:28px;border-radius:6px;border:1px solid var(--line);background:#11161a;color:var(--ink)}
+.clk{font:700 44px/1 "Barlow Condensed","Segoe UI",sans-serif;font-variant-numeric:tabular-nums}.clk.off{color:var(--mute)}.go{background:var(--gold);color:#16130a;border-color:var(--gold)}
+#jpx{display:grid;gap:4px}.px{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:6px;background:var(--panel);font-size:15px}.px.ja{background:#4a3f1c}.px b{margin-left:auto;color:var(--gold);font-variant-numeric:tabular-nums}
+.ob{display:grid;grid-template-columns:auto 1fr;gap:5px 8px;align-items:center;font-size:12px;color:var(--mute)}.tic{width:18px;height:18px;vertical-align:-4px}.xpb{color:#b58cff}
 .dica{color:var(--mute);font-size:12px}
 .pic{width:38px;height:21px;object-fit:cover;border-radius:3px;flex:none}
 .sg{display:grid;gap:3px}.sg div{display:flex;align-items:center;gap:6px;padding:3px 4px;border:1px solid var(--line);border-radius:6px;background:#11161a}
@@ -1482,7 +1497,7 @@ button:hover{border-color:var(--mute)}button:focus-visible{outline:2px solid var
 .pk div:first-child{border-color:var(--gold)}.pk i{font-style:normal;color:var(--mute);width:12px}.pk small{color:var(--mute);font-size:12px;white-space:nowrap}
 .pk b{width:42px;text-align:right}.pos-v{color:var(--rad)}.neg-v{color:var(--dire)}`;
 const j$=s=>W.document.querySelector(s);
-let sel=0,aviso='',mini=null;
+let sel=0,aviso='',mini=null,modo='pick';const alt={pick:560,partida:350};
 function marca(n,side){
   if(!n)return;contaUso();aviso='';const lim={en:5,al:4,ban:99}[side];
   if(st[side].length>=lim){aviso=side==='en'?'Já tem 5 inimigos. Clique em um retrato para tirar.':'Já tem 4 aliados. Clique em um retrato para tirar.';desenha();return}
@@ -1501,30 +1516,54 @@ function sugestoes(){
 const time=(k)=>st[k].map(n=>`<span><button data-x="${esc(n)}" title="Tirar ${esc(n)}" aria-label="Tirar ${esc(n)}">${pic(n)||esc(n)}</button>${k==='ban'?'':`<button data-c="${esc(n)}" title="Trocar a posição">pos ${st.ps[n]}</button>`}</span>`).join('');
 function desenha(){
   if(!W||W.closed||!D)return;
+  if(modo==='partida'){desenhaP();return}
   sugestoes();
   j$('#jen').innerHTML=time('en');j$('#jal').innerHTML=time('al');j$('#jbn').innerHTML=time('ban');j$('#jbt').hidden=!st.ban.length;
   W.document.querySelectorAll('[data-p]').forEach(b=>b.setAttribute('aria-pressed',st.pos===b.dataset.p));
   const tem=st.en.length||st.al.length;
   j$('#jwc').textContent=tem?`Seu time: ${winChance(teamA(),teamE()).toFixed(0)}% de chance`:'Mais fortes agora';
   const u=used(),top=C.filter(c=>!u.has(c.n)&&st.pos.includes(String(c.p))&&rolesOf(c.n)[c.p-1]>=POSMIN).map(score).sort((a,b)=>b.t-a.t).slice(0,6);
-  j$('#jmx').innerHTML=(top[0]?pic(top[0].c.n)+`<span class="nm">1º ${esc(top[0].c.n)}</span>`:'<span class="nm">PickCerto</span>')+'<em>Abrir</em>';
+  poe('#jmx',(top[0]?pic(top[0].c.n)+`<span class="nm">1º ${esc(top[0].c.n)}</span>`:'<span class="nm">PickCerto</span>')+'<em>Abrir</em>');
   j$('#jpk').innerHTML=top.map((r,i)=>`<div><i>${i+1}</i>${pic(r.c.n)}<span class="nm">${esc(r.c.n)}</span>${tem?`<small>vitória ${r.wc.toFixed(0)}%</small>`:''}<b class="${cl(r.t)}">${sg(r.t)}</b></div>`).join('');
+}
+// troca o HTML só quando muda, para não perder um clique no meio da atualização do relógio
+const poe=(q,h)=>{const e=j$(q);if(e.__h!==h){e.__h=h;e.innerHTML=h}};
+function desenhaP(){
+  if(!W||W.closed||modo!=='partida')return;const e=window.__tp.estado(),p=e.px[0];
+  j$('#jck').textContent=e.clk;j$('#jck').classList.toggle('off',!e.run);
+  poe('#jgo',e.run?'⏸ Pausar':e.on?'▶ Continuar':'▶ Começar no 0:00');j$('#jgo').className=e.run?'':'go';
+  poe('#jpx',e.px.map(x=>`<div class="px ${x.ja?'ja':''}"><span>${x.ic}</span><span>${esc(x.n)}</span><b>${x.cd}</b></div>`).join('')+(e.on?'':'<span class="dica">Clique em Começar quando soar a corneta (0:00) ou digite o tempo do jogo e clique em Acertar.</span>')+(e.fim?`<span class="dica">Depois de ${e.fim} min, só Roshan, Tormentor e neutros avisam.</span>`:''));
+  poe('#jpo',`Avisos de <b>${esc(e.pos)}</b>`);poe('#jro',esc(e.ros));poe('#jto',esc(e.tor));
+  for(const i of['#jrk','#jtk'])j$(i).disabled=!e.on;j$('#jun').hidden=!e.morte;
+  if(W.document.activeElement!==j$('#jav2'))j$('#jav2').value=e.av;
+  poe('#jmx',`<b>${e.clk}</b><span class="nm">${p?p.ic+' '+esc(p.n):'Assistente de partida'}</span><em>${p?p.cd:'Abrir'}</em>`);
+}
+window.__janP=desenhaP;
+function rotulos(){const ab=W&&!W.closed;bt.textContent=ab&&modo==='pick'?'✕ Fechar janela':'🎯 Pick ao vivo';bp.textContent=ab&&modo==='partida'?'✕ Fechar janela':'🗔 Ver por cima do jogo'}
+function troca(m,tam){
+  if(tam&&!mini&&m!==modo){alt[modo]=W.innerHeight;try{W.resizeTo(W.outerWidth,alt[m]+W.outerHeight-W.innerHeight)}catch(_){}}
+  modo=m;j$('#jdr').hidden=m!=='pick';j$('#jpt').hidden=m!=='partida';
+  W.document.querySelectorAll('[data-j]').forEach(b=>b.setAttribute('aria-selected',b.dataset.j===m));
+  rotulos();desenha();if(m==='pick'&&!mini)j$('#jq').focus();
 }
 const render0=render;render=function(){render0();desenha()};
 // minimizar: encolhe para uma barrinha com o 1º pick; clicar nela volta ao tamanho de antes
 function minimiza(){mini=[W.outerWidth,W.outerHeight];j$('#jcx').hidden=true;j$('#jmx').hidden=false;
-  const bw=W.outerWidth-W.innerWidth,bh=W.outerHeight-W.innerHeight;try{W.resizeTo(260+bw,52+bh)}catch(_){}}
-function restaura(){const t=mini;mini=null;j$('#jcx').hidden=false;j$('#jmx').hidden=true;try{W.resizeTo(t[0],t[1])}catch(_){}j$('#jq').focus()}
-async function abreJanela(){
-  if(W&&!W.closed){W.close();return}
+  const bw=W.outerWidth-W.innerWidth,bh=W.outerHeight-W.innerHeight;try{W.resizeTo((modo==='partida'?310:260)+bw,52+bh)}catch(_){}}
+function restaura(){const t=mini;mini=null;j$('#jcx').hidden=false;j$('#jmx').hidden=true;try{W.resizeTo(t[0],t[1])}catch(_){}if(modo==='pick')j$('#jq').focus()}
+async function abreJanela(m){
+  if(W&&!W.closed){if(modo===m)W.close();else troca(m,true);return}
   if(!window.documentPictureInPicture){return}
-  try{W=await documentPictureInPicture.requestWindow({width:400,height:560,disallowReturnToOpener:true})}catch(e){W=null;alertaJ('O navegador não deixou abrir a janela. Clique no botão de novo.');return}
+  try{W=await documentPictureInPicture.requestWindow({width:400,height:alt[m],disallowReturnToOpener:true})}catch(e){W=null;alertaJ('O navegador não deixou abrir a janela. Clique no botão de novo.');return}
   alertaJ('Janela aberta. Deixe o Dota em <b>janela sem bordas</b>, arraste ela para um canto da tela e não feche esta aba.');const d=W.document;d.documentElement.lang='pt-BR';d.title='PickCerto';
   const s=d.createElement('style');s.textContent=JCSS;d.head.append(s);
-  d.body.innerHTML=`<button id="jmx" title="Abrir a janela de novo" hidden></button><div class="cx" id="jcx"><div class="lin"><input id="jq" type="text" autocomplete="off" spellcheck="false" placeholder="Herói (ex.: sven, am, wd)" aria-label="Buscar herói"><button id="jmin" title="Deixa só uma barrinha na tela">Minimizar</button></div><div class="sg" id="jsg"></div>
+  d.body.innerHTML=`<button id="jmx" title="Abrir a janela de novo" hidden></button><div class="cx" id="jcx"><div class="abas" role="tablist"><button role="tab" data-j="pick">🎯 Pick</button><button role="tab" data-j="partida">⏱ Partida</button><button id="jmin" style="flex:none" title="Deixa só uma barrinha na tela">Minimizar</button></div><div class="cx" id="jdr"><input id="jq" type="text" autocomplete="off" spellcheck="false" placeholder="Herói (ex.: sven, am, wd)" aria-label="Buscar herói"><div class="sg" id="jsg"></div>
 <div class="tm"><b class="en">Inimigos</b><div class="sl" id="jen"></div></div><div class="tm"><b class="al">Aliados</b><div class="sl" id="jal"></div></div><div class="tm" id="jbt" hidden><b class="bn">Banidos</b><div class="sl" id="jbn"></div></div>
 <div class="ps" role="group" aria-label="Sua posição">${['Carry','Mid','Offlane','Support','Hard Sup.'].map((t,i)=>`<button data-p="${i+1}">${t}</button>`).join('')}</div>
-<div class="bar"><span id="jwc"></span><button id="jlp">Limpar</button></div><div class="pk" id="jpk"></div></div>`;
+<div class="bar"><span id="jwc"></span><button id="jlp">Limpar</button></div><div class="pk" id="jpk"></div></div>
+<div id="jpt" hidden><div class="rl"><span class="clk" id="jck" style="margin-right:6px">--:--</span><button id="jgo"></button><button data-t="-5" title="Atrasar 5 s">−5s</button><button data-t="+5" title="Adiantar 5 s">+5s</button></div>
+<div class="rl"><input id="jse" inputmode="numeric" placeholder="1234" maxlength="6" title="Só os números: 153 = 1:53" aria-label="Tempo do jogo agora (só números)"><button data-t="set">Acertar</button><select id="jav2" aria-label="Avisos"><option value="voz">Aviso: voz</option><option value="som">Aviso: som</option><option value="nao">Sem aviso</option></select><span class="dica" id="jpo"></span></div>
+<div id="jpx"></div><div class="ob"><button id="jrk" data-t="rk">🐉 Roshan morreu</button><span id="jro"></span><button id="jtk" data-t="tk">${window.__tp.ICT} Tormentor morreu</button><span id="jto"></span></div><div class="rl"><button id="jun" data-t="undo" hidden>Desfazer última</button></div></div></div>`;
   const q=j$('#jq');
   q.addEventListener('input',()=>{sel=0;aviso='';sugestoes()});
   q.addEventListener('keydown',e=>{const m=matches(q.value).slice(0,4);
@@ -1537,18 +1576,25 @@ async function abreJanela(){
     if(mini){if(b)restaura();return}
     if(b&&b.id==='jmin'){minimiza();return}
     if(b){const x=b.dataset;
+      if(x.j){troca(x.j,true);return}
+      if(b.id==='jgo'){window.__tp.acao(window.__tp.estado().run?'pause':'go');return}
+      if(x.t){if(x.t==='set'){const i=j$('#jse');if(!i.value.trim()){i.focus();return}window.__tp.acao('set',i.value);i.value=''}else window.__tp.acao(x.t);return}
       if(x.m)marca(x.n,x.m);else if(x.x)tira(x.x);else if(x.c){st.ps[x.c]=st.ps[x.c]%5+1;render()}
       else if(x.p){st.pos=x.p;try{localStorage.setItem('d2s_pos',JSON.stringify(st.pos))}catch(_){}syncSeg();render()}
       else if(b.id==='jlp'){aviso='';st.meta=false;st.en=[];st.al=[];st.ban=[];st.me=null;st.meOpen=null;st.open=null;st.ps={};q.value='';render()}}
-    q.focus()});
-  W.addEventListener('focus',()=>{if(!mini)q.focus()});
-  W.addEventListener('pagehide',()=>{W=null;mini=null;bt.textContent='🗔 Janela flutuante';alertaJ('')});
-  bt.textContent='🗔 Fechar janela';desenha();q.focus();
+    if(modo==='pick')q.focus()});
+  j$('#jse').addEventListener('input',e=>window.__tp.masc(e.target));
+  j$('#jse').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();d.querySelector('[data-t=set]').click()}});
+  j$('#jav2').addEventListener('change',e=>{window.__tp.aviso(e.target.value);e.target.blur()});
+  W.addEventListener('focus',()=>{if(!mini&&modo==='pick')q.focus()});
+  W.addEventListener('pagehide',()=>{W=null;mini=null;rotulos();alertaJ('')});
+  troca(m);
 }
 const bt=document.getElementById('jan');
 function alertaJ(t){const a=document.getElementById('jav');a.innerHTML=t;a.hidden=!t}
-bt.hidden=!window.documentPictureInPicture||window.top!==window;
-bt.addEventListener('click',abreJanela);
+const bp=document.getElementById('tp-jan');
+bt.hidden=bp.hidden=!window.documentPictureInPicture||window.top!==window;
+bt.addEventListener('click',()=>abreJanela('pick'));window.__jan=abreJanela;
 }
 }
 </script>
