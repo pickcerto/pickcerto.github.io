@@ -101,6 +101,7 @@ kbd{font:600 12px Barlow,sans-serif;border:1px solid var(--line);border-bottom-w
 .calc.keys{margin-top:10px}
 .calc.keys ul{margin-top:6px}
 .topb{display:flex;gap:8px;flex-wrap:wrap}
+#jav{margin:0;align-self:center}#jav[hidden]{display:none}
 .topb button:hover{border-color:color-mix(in srgb,var(--gold) 45%,transparent)}
 .topb button.on{color:var(--gold);border-color:color-mix(in srgb,var(--gold) 45%,transparent)}
 #tut,#rep,#mt{max-width:560px;width:calc(100% - 32px);background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:18px 20px;outline:none}
@@ -399,7 +400,7 @@ button:focus-visible,.chip:focus-visible{outline:2px solid var(--gold);outline-o
       <div class="brand"><h1 class="brand-h"><img class="logo3d" src="logo-3d.png" alt="Pickcerto — Do draft à build" width="282" height="64"></h1></div></div>
       <div class="sub" id="meta">Carregando dados…</div>
     </div>
-    <div class="topb"><button id="mtb" type="button" title="Heróis mais fortes por posição, tendência da semana e lanes">📊 Meta</button><button id="help" type="button">Como usar</button><button id="bug" type="button">Reportar problema</button><button id="share" type="button" title="Copia um link que abre este mesmo draft">Compartilhar draft</button><button id="clear" type="button">Limpar draft</button><button id="tempos" type="button" title="Runas, stacks, Tormentor e o que fazer em cada minuto, com relógio opcional">⏱ Assistente de partida</button><button id="cap" type="button" title="Tire print da tela inteira no Dota (PrtScn) e aperte Ctrl+V aqui, ou clique para escolher a imagem">📷 Ler print</button><input id="capf" type="file" accept="image/*" hidden></div>
+    <div class="topb"><button id="mtb" type="button" title="Heróis mais fortes por posição, tendência da semana e lanes">📊 Meta</button><button id="help" type="button">Como usar</button><button id="bug" type="button">Reportar problema</button><button id="share" type="button" title="Copia um link que abre este mesmo draft">Compartilhar draft</button><button id="clear" type="button">Limpar draft</button><button id="tempos" type="button" title="Runas, stacks, Tormentor e o que fazer em cada minuto, com relógio opcional">⏱ Assistente de partida</button><button id="cap" type="button" title="Tire print da tela inteira no Dota (PrtScn) e aperte Ctrl+V aqui, ou clique para escolher a imagem">📷 Ler print</button><input id="capf" type="file" accept="image/*" hidden><button id="jan" type="button" title="Abre uma janela pequena que fica por cima do Dota, para marcar o draft sem Alt+Tab" hidden>🗔 Janela flutuante</button><div id="jav" class="aviso" role="status" hidden></div></div>
   </div>
   <div id="capbar" hidden></div>
 
@@ -498,6 +499,7 @@ button:focus-visible,.chip:focus-visible{outline:2px solid var(--gold);outline-o
     <li><b>Veja os melhores picks</b><span>A lista se atualiza a cada herói marcado. O número grande é a nota; embaixo vêm a chance de vitória, contra quem ele vai bem ou mal, com quem combina, a lane e quem pode te counterar ("Cuidado com").</span></li>
     <li><b>Abra a build</b><span>Clique em <em class="t-go">Build</em> no herói: itens contra este draft, itens iniciais, core, situacionais, neutros, skills e talentos.</span></li>
     <li><b>Plano de jogo</b><span>Embaixo da chance de vitória: em que tempo de jogo seu time é mais forte (lutar cedo ou segurar) e quando os inimigos costumam fechar os itens que mudam a luta. Na lane, <em>⚠ perde feio</em> avisa quem costuma atropelar aquela lane (perder a lane muito atrás em ouro e experiência); ▲▼ ao lado do herói mostra quem está subindo ou caindo na semana.</span></li>
+    <li><b>Janela por cima do Dota</b><span>No computador, clique em <em>🗔 Janela flutuante</em> antes do draft. Abre uma janela pequena que fica por cima do jogo: clique nela, digite o herói e veja os melhores picks sem Alt+Tab. O Dota precisa estar em janela sem bordas (Configurações, Vídeo) e esta aba precisa ficar aberta.</span></li>
     <li><b>Atalho: print do Dota</b><span>Na escolha de heróis, aperte <kbd>PrtScn</kbd> (tela inteira) e depois <kbd>Ctrl</kbd>+<kbd>V</kbd> aqui (ou clique em <em>📷 Ler print</em>). O PickCerto lê os retratos da barra de cima, descobre seu time e sua posição e marca o draft. Os bans que aparecem no chat ("has been Banned") entram como banidos. Confira e corrija se precisar.</span></li>
     <li><b>Assistente de partida</b><span>Em <em class="t-go">⏱ Assistente de partida</em>: runas, stacks, lótus, Santuário de Sabedoria, Tormentor e itens neutros, com o que é tarefa da sua posição. O relógio opcional acompanha o tempo do jogo e avisa uns segundos antes.</span></li>
     <li><b>Já pegou seu herói?</b><span>Busque ele e clique em <em class="t-go">Meu</em>. Ele fica fixo no topo com a build aberta, mesmo que não esteja entre as sugestões.</span></li>
@@ -1455,5 +1457,101 @@ document.getElementById('tempos').addEventListener('click',abre);
 window.__tp={evs,proximos,REP,MARCOS};
 tick();
 })();
+// ===== Janela flutuante: fica por cima do Dota em janela sem bordas (Document Picture-in-Picture) =====
+{
+let W=null;const JCSS=`
+[hidden]{display:none!important}
+:root{color-scheme:dark;--bg:#0f1214;--panel:#171c1f;--line:#2a3236;--ink:#e9ecec;--mute:#9aa5a8;--rad:#5fd07a;--dire:#ff5d4f;--gold:#f2c14e}
+*{box-sizing:border-box;min-width:0}html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:14px/1.3 Barlow,"Segoe UI",system-ui,sans-serif;padding:8px;display:grid;gap:7px;align-content:start}
+button{font:600 12px Barlow,"Segoe UI",sans-serif;border-radius:6px;border:1px solid var(--line);background:#1f262a;color:var(--ink);padding:3px 8px;min-height:28px;cursor:pointer}
+button:hover{border-color:var(--mute)}button:focus-visible{outline:2px solid var(--gold)}
+#jq{width:100%;font:500 17px Barlow,"Segoe UI",sans-serif;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:#0b0e10;color:var(--ink);outline:none}
+#jq:focus{border-color:var(--gold)}
+.cx{display:grid;gap:7px;align-content:start}.lin{display:flex;gap:6px}.lin input{flex:1}#jmin{font-size:13px}
+#jmx{display:flex;align-items:center;gap:8px;width:100%;min-height:36px;text-align:left}#jmx .nm{font-size:13px}#jmx em{font-style:normal;color:var(--gold)}
+.dica{color:var(--mute);font-size:12px}
+.pic{width:38px;height:21px;object-fit:cover;border-radius:3px;flex:none}
+.sg{display:grid;gap:3px}.sg div{display:flex;align-items:center;gap:6px;padding:3px 4px;border:1px solid var(--line);border-radius:6px;background:#11161a}
+.sg .on{border-color:var(--gold)}.nm{flex:1;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.en{color:var(--dire)}.al{color:var(--rad)}.bn{color:var(--mute)}
+.ps{display:flex;gap:4px}.ps button{flex:1;padding:3px 2px;white-space:nowrap}.ps [aria-pressed=true]{border-color:var(--gold);color:var(--gold)}
+.tm{display:flex;align-items:start;gap:6px;min-height:42px}.tm>b{width:58px;font-size:12px;padding-top:4px;flex:none}
+.sl{display:flex;flex-wrap:wrap;gap:4px}.sl span{display:grid;justify-items:center}
+.sl button{border:0;background:none;padding:0;min-height:0;font-size:11px;font-weight:500;color:var(--mute);line-height:17px}.sl button:hover{color:var(--ink)}
+.sl .pic{width:46px;height:26px;display:block}.sl button:first-child:hover .pic{opacity:.4}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:600}
+.pk{display:grid;gap:3px}.pk div{display:flex;align-items:center;gap:7px;padding:3px 6px;border-radius:6px;background:var(--panel);border:1px solid transparent}
+.pk div:first-child{border-color:var(--gold)}.pk i{font-style:normal;color:var(--mute);width:12px}.pk small{color:var(--mute);font-size:12px;white-space:nowrap}
+.pk b{width:42px;text-align:right}.pos-v{color:var(--rad)}.neg-v{color:var(--dire)}`;
+const j$=s=>W.document.querySelector(s);
+let sel=0,aviso='',mini=null;
+function marca(n,side){
+  if(!n)return;contaUso();aviso='';const lim={en:5,al:4,ban:99}[side];
+  if(st[side].length>=lim){aviso=side==='en'?'Já tem 5 inimigos. Clique em um retrato para tirar.':'Já tem 4 aliados. Clique em um retrato para tirar.';desenha();return}
+  if(st.me===n){st.me=null;st.meOpen=null}
+  for(const k of['en','al','ban'])st[k]=st[k].filter(x=>x!==n);
+  st[side].push(n);if(side!=='ban')st.ps[n]=guessPos(n,side);
+  j$('#jq').value='';sel=0;render();
+}
+function tira(n){aviso='';for(const k of['en','al','ban'])st[k]=st[k].filter(x=>x!==n);render()}
+function sugestoes(){
+  const m=matches(j$('#jq').value).slice(0,4);if(sel>=m.length)sel=0;
+  j$('#jsg').innerHTML=(aviso?`<span class="dica en" role="status">${aviso}</span>`:'')+(m.map((n,i)=>`<div class="${i===sel?'on':''}">${pic(n)}<span class="nm">${esc(n)}</span><button class="en" data-m="en" data-n="${esc(n)}">Inimigo</button><button class="al" data-m="al" data-n="${esc(n)}">Aliado</button><button class="bn" data-m="ban" data-n="${esc(n)}">Ban</button></div>`).join('')
+    ||(j$('#jq').value.trim()?'<span class="dica">Nenhum herói com esse nome.</span>':'<span class="dica">Enter: inimigo · Shift+Enter: aliado · Ctrl+Enter: ban</span>'));
+  return m;
+}
+const time=(k)=>st[k].map(n=>`<span><button data-x="${esc(n)}" title="Tirar ${esc(n)}" aria-label="Tirar ${esc(n)}">${pic(n)||esc(n)}</button>${k==='ban'?'':`<button data-c="${esc(n)}" title="Trocar a posição">pos ${st.ps[n]}</button>`}</span>`).join('');
+function desenha(){
+  if(!W||W.closed||!D)return;
+  sugestoes();
+  j$('#jen').innerHTML=time('en');j$('#jal').innerHTML=time('al');j$('#jbn').innerHTML=time('ban');j$('#jbt').hidden=!st.ban.length;
+  W.document.querySelectorAll('[data-p]').forEach(b=>b.setAttribute('aria-pressed',st.pos===b.dataset.p));
+  const tem=st.en.length||st.al.length;
+  j$('#jwc').textContent=tem?`Seu time: ${winChance(teamA(),teamE()).toFixed(0)}% de chance`:'Mais fortes agora';
+  const u=used(),top=C.filter(c=>!u.has(c.n)&&st.pos.includes(String(c.p))&&rolesOf(c.n)[c.p-1]>=POSMIN).map(score).sort((a,b)=>b.t-a.t).slice(0,6);
+  j$('#jmx').innerHTML=(top[0]?pic(top[0].c.n)+`<span class="nm">1º ${esc(top[0].c.n)}</span>`:'<span class="nm">PickCerto</span>')+'<em>Abrir</em>';
+  j$('#jpk').innerHTML=top.map((r,i)=>`<div><i>${i+1}</i>${pic(r.c.n)}<span class="nm">${esc(r.c.n)}</span>${tem?`<small>vitória ${r.wc.toFixed(0)}%</small>`:''}<b class="${cl(r.t)}">${sg(r.t)}</b></div>`).join('');
+}
+const render0=render;render=function(){render0();desenha()};
+// minimizar: encolhe para uma barrinha com o 1º pick; clicar nela volta ao tamanho de antes
+function minimiza(){mini=[W.outerWidth,W.outerHeight];j$('#jcx').hidden=true;j$('#jmx').hidden=false;
+  const bw=W.outerWidth-W.innerWidth,bh=W.outerHeight-W.innerHeight;try{W.resizeTo(260+bw,52+bh)}catch(_){}}
+function restaura(){const t=mini;mini=null;j$('#jcx').hidden=false;j$('#jmx').hidden=true;try{W.resizeTo(t[0],t[1])}catch(_){}j$('#jq').focus()}
+async function abreJanela(){
+  if(W&&!W.closed){W.close();return}
+  if(!window.documentPictureInPicture){return}
+  try{W=await documentPictureInPicture.requestWindow({width:400,height:560,disallowReturnToOpener:true})}catch(e){W=null;alertaJ('O navegador não deixou abrir a janela. Clique no botão de novo.');return}
+  alertaJ('Janela aberta. Deixe o Dota em <b>janela sem bordas</b>, arraste ela para um canto da tela e não feche esta aba.');const d=W.document;d.documentElement.lang='pt-BR';d.title='PickCerto';
+  const s=d.createElement('style');s.textContent=JCSS;d.head.append(s);
+  d.body.innerHTML=`<button id="jmx" title="Abrir a janela de novo" hidden></button><div class="cx" id="jcx"><div class="lin"><input id="jq" type="text" autocomplete="off" spellcheck="false" placeholder="Herói (ex.: sven, am, wd)" aria-label="Buscar herói"><button id="jmin" title="Deixa só uma barrinha na tela">Minimizar</button></div><div class="sg" id="jsg"></div>
+<div class="tm"><b class="en">Inimigos</b><div class="sl" id="jen"></div></div><div class="tm"><b class="al">Aliados</b><div class="sl" id="jal"></div></div><div class="tm" id="jbt" hidden><b class="bn">Banidos</b><div class="sl" id="jbn"></div></div>
+<div class="ps" role="group" aria-label="Sua posição">${['Carry','Mid','Offlane','Support','Hard Sup.'].map((t,i)=>`<button data-p="${i+1}">${t}</button>`).join('')}</div>
+<div class="bar"><span id="jwc"></span><button id="jlp">Limpar</button></div><div class="pk" id="jpk"></div></div>`;
+  const q=j$('#jq');
+  q.addEventListener('input',()=>{sel=0;aviso='';sugestoes()});
+  q.addEventListener('keydown',e=>{const m=matches(q.value).slice(0,4);
+    if(e.key==='ArrowDown'){e.preventDefault();sel=Math.min(sel+1,Math.max(0,m.length-1));sugestoes()}
+    else if(e.key==='ArrowUp'){e.preventDefault();sel=Math.max(sel-1,0);sugestoes()}
+    else if(e.key==='Enter'){e.preventDefault();if(!e.repeat)marca(m[sel],e.ctrlKey||e.metaKey||e.altKey?'ban':e.shiftKey?'al':'en')}
+    else if(e.key==='Escape'){q.value='';sugestoes()}});
+  // um clique em qualquer lugar da janela já deixa pronto para digitar
+  d.addEventListener('click',e=>{const b=e.target.closest('button');
+    if(mini){if(b)restaura();return}
+    if(b&&b.id==='jmin'){minimiza();return}
+    if(b){const x=b.dataset;
+      if(x.m)marca(x.n,x.m);else if(x.x)tira(x.x);else if(x.c){st.ps[x.c]=st.ps[x.c]%5+1;render()}
+      else if(x.p){st.pos=x.p;try{localStorage.setItem('d2s_pos',JSON.stringify(st.pos))}catch(_){}syncSeg();render()}
+      else if(b.id==='jlp'){aviso='';st.meta=false;st.en=[];st.al=[];st.ban=[];st.me=null;st.meOpen=null;st.open=null;st.ps={};q.value='';render()}}
+    q.focus()});
+  W.addEventListener('focus',()=>{if(!mini)q.focus()});
+  W.addEventListener('pagehide',()=>{W=null;mini=null;bt.textContent='🗔 Janela flutuante';alertaJ('')});
+  bt.textContent='🗔 Fechar janela';desenha();q.focus();
+}
+const bt=document.getElementById('jan');
+function alertaJ(t){const a=document.getElementById('jav');a.innerHTML=t;a.hidden=!t}
+bt.hidden=!window.documentPictureInPicture;
+bt.addEventListener('click',abreJanela);
+}
 }
 </script>
