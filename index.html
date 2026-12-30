@@ -1327,12 +1327,12 @@ const FOCO=['',
 /* Antecedência do aviso (s) e o que fazer. */
 const AV={rec:[30,'Vá para a runa de recompensa'],agua:[30,'Vá para a runa de água'],pod:[30,'Vá para a runa de poder'],lot:[20,'Lótus nova no lago'],sab:[30,'Vá para o Santuário de Sabedoria'],
   stk:[15,'Prepare o stack'],noi:[10,'Vai anoitecer'],dia:[10,'Vai amanhecer'],ros:[10,'Roshan vai trocar de poço'],tor:[60,'Tormentor aparece'],neu:[20,'Novo nível de item neutro'],
-  rosv:[60,'Roshan pode voltar'],rosp:[20,'Roshan vai trocar de poço'],rosc:[30,'Roshan com certeza vivo'],aeg:[30,'Aegis vai acabar'],torv:[60,'Tormentor vai voltar']};
+  rosv:[60,'Roshan pode voltar'],rosp:[20,'Roshan vai trocar de poço'],rosc:[30,'Roshan com certeza vivo'],rosm:[30,'Hora comum de matar o Roshan'],aeg:[30,'Aegis vai acabar'],torv:[60,'Tormentor vai voltar']};
 /* Lembretes que o jogador liga ou desliga (grupo -> ids). */
 const LEM=[['stk','⏫ Stack',['stk']],['rec','💰 Runa de recompensa',['rec']],['agua','💧 Runa de água',['agua']],['pod','💎 Runa de poder',['pod']],['lot','<svg class="tic" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3C8 6 8 10 10 14 12 10 12 6 10 3Z" fill="#f48fb8"/><path d="M3.5 7C4 11 6.5 13.5 10 14 8.5 11 6.5 8.5 3.5 7Z" fill="#e86fa2"/><path d="M16.5 7C16 11 13.5 13.5 10 14 11.5 11 13.5 8.5 16.5 7Z" fill="#e86fa2"/><path d="M2.5 15.5Q10 18 17.5 15.5" stroke="#3ec98a" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg> Lótus',['lot']],['sab','<b class="xpb">XP</b> Sabedoria',['sab']],
-  ['tor','<svg class="tic" viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 11.5 4 19M12.5 12 15.5 19" stroke="#5d7f95" stroke-width="1.3" stroke-dasharray="1.6 1" fill="none"/><path d="M10 1 17 4.6 15.6 11.8 8.6 13.4 3 9.6 4.2 2.8Z" fill="#9fe0f5"/><path d="M10 1 17 4.6 10.6 6.6 4.2 2.8Z" fill="#d8f6ff"/><path d="M10.6 6.6 17 4.6 15.6 11.8 8.6 13.4Z" fill="#5fb6d8"/><circle cx="12.4" cy="9.6" r="1.7" fill="none" stroke="#2f6f8c" stroke-width=".9"/><path d="M10 1 17 4.6 15.6 11.8 8.6 13.4 3 9.6 4.2 2.8Z" fill="none" stroke="#2f6f8c" stroke-width=".8"/></svg> Tormentor',['tor','torv']],['rosh','🐉 Roshan',['ros','rosp','rosv','rosc','aeg']],['neu','🎒 Neutros',['neu']],['dn','🌙 Dia/noite',['noi','dia']]];
+  ['tor','<svg class="tic" viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 11.5 4 19M12.5 12 15.5 19" stroke="#5d7f95" stroke-width="1.3" stroke-dasharray="1.6 1" fill="none"/><path d="M10 1 17 4.6 15.6 11.8 8.6 13.4 3 9.6 4.2 2.8Z" fill="#9fe0f5"/><path d="M10 1 17 4.6 10.6 6.6 4.2 2.8Z" fill="#d8f6ff"/><path d="M10.6 6.6 17 4.6 15.6 11.8 8.6 13.4Z" fill="#5fb6d8"/><circle cx="12.4" cy="9.6" r="1.7" fill="none" stroke="#2f6f8c" stroke-width=".9"/><path d="M10 1 17 4.6 15.6 11.8 8.6 13.4 3 9.6 4.2 2.8Z" fill="none" stroke="#2f6f8c" stroke-width=".8"/></svg> Tormentor',['tor','torv']],['rosh','🐉 Roshan',['ros','rosp','rosv','rosc','aeg','rosm']],['neu','🎒 Neutros',['neu']],['dn','🌙 Dia/noite',['noi','dia']]];
 /* Depois do 'Lembrar até', só os marcos grandes continuam. */
-const SEMPRE=['tor','neu','torv','rosv','rosc','aeg','rosp'];
+const SEMPRE=['tor','neu','torv','rosv','rosc','aeg','rosp','rosm'];
 const grupo=id=>(LEM.find(l=>l[2].includes(id))||[''])[0];
 const LS='pc_tp';
 let T={pos:null,run:false,base:0,at:0,av:'voz',so:false,lem:{},ate:1200,obj:{r:[],t:[]}};
@@ -1377,6 +1377,8 @@ function ctl(){$t('tp-ctl').innerHTML=(T.run?`<button type="button" data-tpa="pa
 /* Próximos eventos da posição (e dos marcos de todos). */
 /* Roshan: volta entre base e base+3 min; a base cai 1 min por morte (7.42), mínimo 5. Tormentor volta 10 min depois (7.33). */
 const rBase=n=>Math.max(5,8-(n-1))*60;
+/* 1ª morte do Roshan em partidas reais (STRATZ, replays de 340 partidas ranqueadas Divine/Immortal, 23-30/12/2026, 7.42a): metade entre 24 e 29 min, mediana 27 min. */
+const ROSM={de:24,ate:29,med:27,n:340};
 const ICT='<svg class="tic" viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 11.5 4 19M12.5 12 15.5 19" stroke="#5d7f95" stroke-width="1.3" stroke-dasharray="1.6 1" fill="none"/><path d="M10 1 17 4.6 15.6 11.8 8.6 13.4 3 9.6 4.2 2.8Z" fill="#9fe0f5"/><path d="M10 1 17 4.6 10.6 6.6 4.2 2.8Z" fill="#d8f6ff"/><path d="M10.6 6.6 17 4.6 15.6 11.8 8.6 13.4Z" fill="#5fb6d8"/><circle cx="12.4" cy="9.6" r="1.7" fill="none" stroke="#2f6f8c" stroke-width=".9"/><path d="M10 1 17 4.6 15.6 11.8 8.6 13.4 3 9.6 4.2 2.8Z" fill="none" stroke="#2f6f8c" stroke-width=".8"/></svg>';
 /* Poço do Roshan no segundo s: antes de 15:00 sempre o de cima; depois, dia = cima (top), noite = baixo (bot). */
 const poco=s=>s<900||Math.floor(s/300)%2===0?'top':'bot',POCO={top:'poço de cima (top)',bot:'poço de baixo (bot)'};
@@ -1386,6 +1388,8 @@ function objEvs(){const o=[],ob=T.obj||{r:[],t:[]};
   const g0=Math.floor(agora());for(let s=Math.max(1200,Math.ceil((g0-5)/300)*300);s<=g0+900;s+=300){
     const morto=ob.r.some((d,i)=>s>=d&&s<d+rBase(i+1));if(morto)continue;
     const cima=s%600===0;o.push({s,id:'rosp',ic:'🐉',nome:`Roshan vai para o poço de ${cima?'cima (top)':'baixo (bot)'}`,av:[20,`Roshan vai para o ${cima?'top':'bot'}`],r:[1,2,3,4,5]});}
+  /* sugestão: hora em que os times costumam matar o 1º Roshan (só enquanto nenhuma morte foi marcada) */
+  if(!ob.r.length)o.push({s:ROSM.de*60,id:'rosm',ic:'🐉',nome:`Hora comum de matar o 1º Roshan (${ROSM.de} a ${ROSM.ate} min), ${POCO[poco(ROSM.de*60)]}`,av:[30,`Hora comum de matar o Roshan, no ${poco(ROSM.de*60)}`],r:[1,2,3,4,5]});
   ob.t.forEach(d=>o.push({s:d+600,id:'torv',ic:ICT,nome:'Tormentor de volta',r:[1,2,3,4,5]}));
   return o}
 const DROP=['Aegis','Aegis + Banner','Aegis + Banner + Queijo + Refresher Shard'];
@@ -1393,7 +1397,7 @@ function objHTML(){const ob=T.obj||{r:[],t:[]},g=agora(),nr=ob.r.length,nt=ob.t.
   const lr=nr?ob.r[nr-1]:null,lt=nt?ob.t[nt-1]:null;
   let r=`<button type="button" data-tpa="rk">🐉 Roshan morreu</button>`;
   if(lr!==null){const b=rBase(nr);r+=`<span>${nr}ª morte em ${mmss(lr)} · ${g<lr+300?'Aegis até '+mmss(lr+300)+' · ':''}volta entre <b>${mmss(lr+b)}</b> e <b>${mmss(lr+b+180)}</b> · próxima dá ${DROP[Math.min(nr,2)]}</span>`}
-  else r+=`<span>1ª morte dá Aegis</span>`;
+  else r+=`<span title="${ROSM.n} partidas ranqueadas Divine/Immortal de 23 a 30/12 (STRATZ)">1ª morte dá Aegis · os times costumam matar entre <b>${ROSM.de}</b> e <b>${ROSM.ate} min</b> (mais comum ${ROSM.med} min)</span>`;
   let t=`<button type="button" data-tpa="tk">${ICT} Tormentor morreu</button>`;
   if(lt!==null)t+=`<span>${nt}ª morte em ${mmss(lt)} · volta em <b>${mmss(lt+600)}</b> · próximo dá ${nt>=1?'Corneta + Shard':'Corneta'}</span>`;
   else t+=`<span>1º dá a Corneta; Shard a partir do 2º</span>`;
@@ -1472,7 +1476,7 @@ document.getElementById('tempos').addEventListener('click',abre);
 const estado=()=>{const g=agora(),on=!!(T.run||T.base||T.at),ob=T.obj||{r:[],t:[]},nr=ob.r.length,nt=ob.t.length;
   const px=on?proximos(g,4).filter(e=>e.s-g>-5).slice(0,3).map(e=>{const f=e.s-g,l=(e.av||AV[e.id]||[15])[0];return{ic:e.ic,ja:f<=l,n:f<=l&&f>0?(e.av||AV[e.id]||[0,e.nome])[1]:e.nome,cd:f<=0?'agora':mmss(f)}}):[];
   return{on,run:T.run,clk:on?mmss(g):'--:--',px,av:T.av,pos:RN[pos()],fim:!!(on&&T.ate&&g>T.ate)&&T.ate/60,morte:nr+nt>0,
-    ros:nr?`volta entre ${mmss(ob.r[nr-1]+rBase(nr))} e ${mmss(ob.r[nr-1]+rBase(nr)+180)}`:'1ª morte dá Aegis',tor:nt?`volta em ${mmss(ob.t[nt-1]+600)}`:'aparece aos 15:00'}};
+    ros:nr?`volta entre ${mmss(ob.r[nr-1]+rBase(nr))} e ${mmss(ob.r[nr-1]+rBase(nr)+180)}`:`1ª morte dá Aegis · costuma cair entre ${ROSM.de} e ${ROSM.ate} min`,tor:nt?`volta em ${mmss(ob.t[nt-1]+600)}`:'aparece aos 15:00'}};
 const aviso=v=>{T.av=v;T.avEsc=1;save();ctl();if(v==='voz')fala('Avisos por voz ligados');else if(v==='som')bip()};
 window.__tp={evs,proximos,REP,MARCOS,acao,estado,aviso,masc,ICT};
 tick();
