@@ -1494,7 +1494,8 @@ button:hover{border-color:var(--mute)}button:focus-visible{outline:2px solid var
 #jq{width:100%;font:500 17px Barlow,"Segoe UI",sans-serif;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:#0b0e10;color:var(--ink);outline:none}
 #jq:focus{border-color:var(--gold)}
 .cx{display:grid;gap:7px;align-content:start}.lin{display:flex;gap:6px}.lin input{flex:1}#jmin{font-size:13px}
-#jmx{display:flex;align-items:center;gap:8px;width:100%;min-height:36px;text-align:left}#jmx .nm{font-size:13px}#jmx em{font-style:normal;color:var(--gold)}.abas{display:flex;gap:4px}#jlk{touch-action:none}#jlk.on{border-color:var(--gold);color:var(--gold)}.seg{background:linear-gradient(var(--gold),var(--gold)) no-repeat 0/0 100% #1f262a;animation:sg .9s linear forwards}@keyframes sg{to{background-size:100% 100%}}
+body.mini{padding:2px;height:100vh;display:block;overflow:hidden}
+#jmx{--f:clamp(12px,min(26vh,5.3vw),44px);display:flex;align-items:center;gap:.5em;width:100%;height:100%;min-height:0;padding:0 .5em;text-align:left;font-size:var(--f);line-height:1.15}#jmx .nm{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}#jmx em{font-style:normal;color:var(--gold)}#jmx b,#jmx em{font-variant-numeric:tabular-nums}#jmx .pic{height:1.9em;width:3.4em}#jmx .tic{width:1.3em;height:1.3em;vertical-align:-.3em}.abas{display:flex;gap:4px}#jlk{touch-action:none}#jlk.on{border-color:var(--gold);color:var(--gold)}.seg{background:linear-gradient(var(--gold),var(--gold)) no-repeat 0/0 100% #1f262a;animation:sg .9s linear forwards}@keyframes sg{to{background-size:100% 100%}}
 .abas button{flex:1}.abas [aria-selected=true]{border-color:var(--gold);color:var(--gold)}
 #jpt{display:grid;gap:8px}.rl{display:flex;flex-wrap:wrap;gap:5px;align-items:center}.rl input{width:58px;font:600 13px Barlow,"Segoe UI",sans-serif;padding:4px 6px;border-radius:6px;border:1px solid var(--line);background:#0b0e10;color:var(--ink)}
 .rl select{font:500 12px Barlow,"Segoe UI",sans-serif;min-height:28px;border-radius:6px;border:1px solid var(--line);background:#11161a;color:var(--ink)}
@@ -1516,7 +1517,16 @@ button:hover{border-color:var(--mute)}button:focus-visible{outline:2px solid var
 .pk div:first-child{border-color:var(--gold)}.pk i{font-style:normal;color:var(--mute);width:12px}.pk small{color:var(--mute);font-size:12px;white-space:nowrap}
 .pk b{width:42px;text-align:right}.pos-v{color:var(--rad)}.neg-v{color:var(--dire)}`;
 const j$=s=>W.document.querySelector(s);
-let sel=0,aviso='',mini=null,modo='pick';const alt={pick:560,partida:385};
+let sel=0,aviso='',mini=null,modo='pick';
+// tamanhos que o jogador escolheu puxando a borda (barrinha, Pick e Partida); o navegador não deixa passar de 240x52 para baixo
+const TAM={mini:[240,52],pick:[400,560],partida:[400,385]};
+try{const t=JSON.parse(localStorage.getItem('pc_jan')||'{}');for(const k in TAM)if(Array.isArray(t[k])&&t[k].every(n=>n>0&&n<4000))TAM[k]=t[k]}catch(e){}
+const tamanho=k=>{try{W.resizeTo(TAM[k][0]+W.outerWidth-W.innerWidth,TAM[k][1]+W.outerHeight-W.innerHeight)}catch(_){}};
+let tamT=0;
+function mudouTam(){clearTimeout(tamT);const k=mini?'mini':modo;tamT=setTimeout(()=>{if(!W||W.closed||k!==(mini?'mini':modo))return;
+  // puxou a janela aberta até ficar baixinha: vira barrinha sozinha
+  if(!mini&&W.innerHeight<130){mini=true;barra(true);desenha();k!=='mini'&&(TAM.mini=[W.innerWidth,W.innerHeight])}else TAM[k]=[W.innerWidth,W.innerHeight];
+  try{localStorage.setItem('pc_jan',JSON.stringify(TAM))}catch(_){}},250)}
 function marca(n,side){
   if(!n)return;contaUso();aviso='';
   if(side==='me'){for(const k of['en','al','ban'])st[k]=st[k].filter(x=>x!==n);st.me=n;st.meOpen=null;j$('#jq').value='';sel=0;render();return}
@@ -1565,16 +1575,16 @@ function desenhaP(){
 window.__janP=desenhaP;
 function rotulos(){const ab=W&&!W.closed;bt.textContent=ab&&modo==='pick'?'✕ Fechar janela':'🎯 Pick ao vivo';bp.textContent=ab&&modo==='partida'?'✕ Fechar janela':'🗔 Ver por cima do jogo'}
 function troca(m,tam){
-  if(tam&&!mini&&m!==modo){alt[modo]=W.innerHeight;try{W.resizeTo(W.outerWidth,alt[m]+W.outerHeight-W.innerHeight)}catch(_){}}
+  if(tam&&!mini&&m!==modo){TAM[modo]=[W.innerWidth,W.innerHeight];modo=m;tamanho(m)}
   modo=m;j$('#jdr').hidden=m!=='pick';j$('#jpt').hidden=m!=='partida';
   W.document.querySelectorAll('[data-j]').forEach(b=>b.setAttribute('aria-selected',b.dataset.j===m));
   rotulos();desenha();if(m==='pick'&&!mini)j$('#jq').focus();
 }
 const render0=render;render=function(){render0();desenha()};
 // minimizar: encolhe para uma barrinha com o 1º pick; clicar nela volta ao tamanho de antes
-function minimiza(){mini=[W.outerWidth,W.outerHeight];j$('#jcx').hidden=true;j$('#jmx').hidden=false;
-  const bw=W.outerWidth-W.innerWidth,bh=W.outerHeight-W.innerHeight;try{W.resizeTo((modo==='partida'?350:260)+bw,52+bh)}catch(_){}}
-function restaura(){const t=mini;mini=null;j$('#jcx').hidden=false;j$('#jmx').hidden=true;try{W.resizeTo(t[0],t[1])}catch(_){}if(modo==='pick')j$('#jq').focus()}
+const barra=v=>{j$('#jcx').hidden=v;j$('#jmx').hidden=!v;W.document.body.classList.toggle('mini',v)};
+function minimiza(){TAM[modo]=[W.innerWidth,W.innerHeight];mini=true;barra(true);desenha();tamanho('mini')}
+function restaura(){mini=null;barra(false);desenha();tamanho(modo);if(modo==='pick')j$('#jq').focus()}
 // zera o draft, o relógio e as mortes; a posição e os lembretes ficam. Pede um segundo clique para não zerar sem querer.
 let novaT=0;
 function nova(b){
@@ -1591,10 +1601,10 @@ function seguraFim(e){clearTimeout(segura);segura=0;e.currentTarget.classList.re
 async function abreJanela(m){
   if(W&&!W.closed){if(modo===m)W.close();else troca(m,true);return}
   if(!window.documentPictureInPicture){return}
-  try{W=await documentPictureInPicture.requestWindow({width:400,height:alt[m],disallowReturnToOpener:true})}catch(e){W=null;alertaJ('O navegador não deixou abrir a janela. Clique no botão de novo.');return}
+  try{W=await documentPictureInPicture.requestWindow({width:TAM[m][0],height:TAM[m][1],disallowReturnToOpener:true})}catch(e){W=null;alertaJ('O navegador não deixou abrir a janela. Clique no botão de novo.');return}
   alertaJ('Janela aberta. Deixe o Dota em <b>janela sem bordas</b>, arraste ela para um canto da tela e não feche esta aba.');const d=W.document;d.documentElement.lang='pt-BR';d.title='PickCerto';
   const s=d.createElement('style');s.textContent=JCSS;d.head.append(s);
-  d.body.innerHTML=`<button id="jmx" title="Abrir a janela de novo" hidden></button><div class="cx" id="jcx"><div class="abas"><div class="abas" role="tablist" id="jab" style="flex:1"><button role="tab" data-j="pick">🎯 Pick</button><button role="tab" data-j="partida">⏱ Partida</button></div><button id="jlk" style="flex:none"></button><button id="jmin" style="flex:none" title="Deixa só uma barrinha na tela">Minimizar</button></div><span class="dica" id="jlh" hidden>Janela travada. Para destravar, segure o cadeado por 1 segundo.</span><div class="cx" id="jdr"><input id="jq" type="text" autocomplete="off" spellcheck="false" placeholder="Herói (ex.: sven, am, wd)" aria-label="Buscar herói"><div class="sg" id="jsg"></div>
+  d.body.innerHTML=`<button id="jmx" title="Abrir a janela de novo" hidden></button><div class="cx" id="jcx"><div class="abas"><div class="abas" role="tablist" id="jab" style="flex:1"><button role="tab" data-j="pick">🎯 Pick</button><button role="tab" data-j="partida">⏱ Partida</button></div><button id="jlk" style="flex:none"></button><button id="jmin" style="flex:none" title="Deixa só uma barrinha na tela. Puxe a borda para o tamanho que quiser: eu lembro dele">Minimizar</button></div><span class="dica" id="jlh" hidden>Janela travada. Para destravar, segure o cadeado por 1 segundo.</span><div class="cx" id="jdr"><input id="jq" type="text" autocomplete="off" spellcheck="false" placeholder="Herói (ex.: sven, am, wd)" aria-label="Buscar herói"><div class="sg" id="jsg"></div>
 <div class="tm"><b class="en">Inimigos</b><div class="sl" id="jen"></div></div><div class="tm"><b class="al">Aliados</b><div class="sl" id="jal"></div></div><div class="tm" id="jmt" hidden><b class="me">Você</b><div class="sl" id="jme"></div></div><div class="tm" id="jbt" hidden><b class="bn">Banidos</b><div class="sl" id="jbn"></div></div>
 <div class="ps" role="group" aria-label="Sua posição">${['Carry','Mid','Offlane','Support','Hard Sup.'].map((t,i)=>`<button data-p="${i+1}">${t}</button>`).join('')}</div>
 <div class="bar"><span id="jwc"></span><button data-nova>↺ Nova partida</button></div><div class="pk" id="jpk"></div></div>
@@ -1629,8 +1639,9 @@ async function abreJanela(m){
   for(const i of['#jlk','#jmx']){const k=j$(i);k.addEventListener('pointerdown',seguraIni);for(const ev of['pointerup','pointerleave','pointercancel','blur','keyup'])k.addEventListener(ev,seguraFim);
     k.addEventListener('keydown',e=>{if(trava&&(e.key==='Enter'||e.key===' ')){e.preventDefault();if(!e.repeat)seguraIni(e)}})}
   travar(false);
+  W.addEventListener('resize',mudouTam);
   W.addEventListener('focus',()=>{if(!mini&&modo==='pick')q.focus()});
-  W.addEventListener('pagehide',()=>{W=null;mini=null;trava=false;clearTimeout(segura);segura=0;clearTimeout(novaT);novaT=0;rotulos();alertaJ('')});
+  W.addEventListener('pagehide',()=>{W=null;mini=null;trava=false;clearTimeout(tamT);clearTimeout(segura);segura=0;clearTimeout(novaT);novaT=0;rotulos();alertaJ('')});
   troca(m);
 }
 const bt=document.getElementById('jan');
