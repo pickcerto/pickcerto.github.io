@@ -1,5 +1,5 @@
 <meta charset="utf-8">
-<title>PickCerto</title><meta name="claude:search" content="Versão de teste do PickCerto, ferramenta de draft de Dota 2 que sugere picks e builds. Tem o botão Ler print: cole um print da tela de escolha de heróis e ela marca aliados e inimigos sozinha.">
+<title>PickCerto</title><meta name="claude:search" content="Versão de teste do PickCerto, ferramenta de draft de Dota 2 que sugere picks e builds. Tem uma janela flutuante que fica por cima do jogo para marcar o draft sem Alt+Tab.">
 <link rel="icon" type="image/png" href="icone-3d.png">
 <link rel="apple-touch-icon" href="icone-3d.png">
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -400,7 +400,7 @@ button:focus-visible,.chip:focus-visible{outline:2px solid var(--gold);outline-o
       <div class="brand"><h1 class="brand-h"><img class="logo3d" src="logo-3d.png" alt="Pickcerto — Do draft à build" width="282" height="64"></h1></div></div>
       <div class="sub" id="meta">Carregando dados…</div>
     </div>
-    <div class="topb"><button id="mtb" type="button" title="Heróis mais fortes por posição, tendência da semana e lanes">📊 Meta</button><button id="help" type="button">Como usar</button><button id="bug" type="button">Reportar problema</button><button id="share" type="button" title="Copia um link que abre este mesmo draft">Compartilhar draft</button><button id="clear" type="button">Limpar draft</button><button id="tempos" type="button" title="Runas, stacks, Tormentor e o que fazer em cada minuto, com relógio opcional">⏱ Assistente de partida</button><button id="cap" type="button" title="Tire print da tela inteira no Dota (PrtScn) e aperte Ctrl+V aqui, ou clique para escolher a imagem">📷 Ler print</button><input id="capf" type="file" accept="image/*" hidden><button id="jan" type="button" title="Abre uma janela pequena que fica por cima do Dota, para marcar o draft sem Alt+Tab" hidden>🗔 Janela flutuante</button><div id="jav" class="aviso" role="status" hidden></div></div>
+    <div class="topb"><button id="mtb" type="button" title="Heróis mais fortes por posição, tendência da semana e lanes">📊 Meta</button><button id="help" type="button">Como usar</button><button id="bug" type="button">Reportar problema</button><button id="share" type="button" title="Copia um link que abre este mesmo draft">Compartilhar draft</button><button id="clear" type="button">Limpar draft</button><button id="tempos" type="button" title="Runas, stacks, Tormentor e o que fazer em cada minuto, com relógio opcional">⏱ Assistente de partida</button><button id="jan" type="button" title="Abre uma janela pequena que fica por cima do Dota, para marcar o draft sem Alt+Tab" hidden>🗔 Janela flutuante</button><div id="jav" class="aviso" role="status" hidden></div></div>
   </div>
   <div id="capbar" hidden></div>
 
@@ -500,7 +500,6 @@ button:focus-visible,.chip:focus-visible{outline:2px solid var(--gold);outline-o
     <li><b>Abra a build</b><span>Clique em <em class="t-go">Build</em> no herói: itens contra este draft, itens iniciais, core, situacionais, neutros, skills e talentos.</span></li>
     <li><b>Plano de jogo</b><span>Embaixo da chance de vitória: em que tempo de jogo seu time é mais forte (lutar cedo ou segurar) e quando os inimigos costumam fechar os itens que mudam a luta. Na lane, <em>⚠ perde feio</em> avisa quem costuma atropelar aquela lane (perder a lane muito atrás em ouro e experiência); ▲▼ ao lado do herói mostra quem está subindo ou caindo na semana.</span></li>
     <li><b>Janela por cima do Dota</b><span>No computador, clique em <em>🗔 Janela flutuante</em> antes do draft. Abre uma janela pequena que fica por cima do jogo: clique nela, digite o herói e veja os melhores picks sem Alt+Tab. O Dota precisa estar em janela sem bordas (Configurações, Vídeo) e esta aba precisa ficar aberta.</span></li>
-    <li><b>Atalho: print do Dota</b><span>Na escolha de heróis, aperte <kbd>PrtScn</kbd> (tela inteira) e depois <kbd>Ctrl</kbd>+<kbd>V</kbd> aqui (ou clique em <em>📷 Ler print</em>). O PickCerto lê os retratos da barra de cima, descobre seu time e sua posição e marca o draft. Os bans que aparecem no chat ("has been Banned") entram como banidos. Confira e corrija se precisar.</span></li>
     <li><b>Assistente de partida</b><span>Em <em class="t-go">⏱ Assistente de partida</em>: runas, stacks, lótus, Santuário de Sabedoria, Tormentor e itens neutros, com o que é tarefa da sua posição. O relógio opcional acompanha o tempo do jogo e avisa uns segundos antes.</span></li>
     <li><b>Já pegou seu herói?</b><span>Busque ele e clique em <em class="t-go">Meu</em>. Ele fica fixo no topo com a build aberta, mesmo que não esteja entre as sugestões.</span></li>
   </ol>
@@ -1268,8 +1267,6 @@ window.__capLer=capLer;window.__capArquivo=capArquivo;
 document.addEventListener('paste',e=>{const it=[...(e.clipboardData?.items||[])].find(i=>i.type.startsWith('image/'));if(!it)return;e.preventDefault();capArquivo(it.getAsFile())});
 document.addEventListener('dragover',e=>{if([...(e.dataTransfer?.items||[])].some(i=>i.kind==='file'))e.preventDefault()});
 document.addEventListener('drop',e=>{const f=[...(e.dataTransfer?.files||[])].find(f=>f.type.startsWith('image/'));if(f){e.preventDefault();capArquivo(f)}});
-$('#cap').addEventListener('click',()=>$('#capf').click());
-$('#capf').addEventListener('change',e=>{capArquivo(e.target.files[0]);e.target.value=''});
 $('#capbar').addEventListener('change',e=>{const x=e.target.closest('[data-cap-sk]');if(x&&x.value)capEnsinar(+x.dataset.capSk,x.value)});
 $('#capbar').addEventListener('click',e=>{if(e.target.closest('[data-cap-x]')){$('#capbar').hidden=true;return}
   if(e.target.closest('[data-cap-sk]'))return;
@@ -1550,7 +1547,7 @@ async function abreJanela(){
 }
 const bt=document.getElementById('jan');
 function alertaJ(t){const a=document.getElementById('jav');a.innerHTML=t;a.hidden=!t}
-bt.hidden=!window.documentPictureInPicture;
+bt.hidden=!window.documentPictureInPicture||window.top!==window;
 bt.addEventListener('click',abreJanela);
 }
 }
