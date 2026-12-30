@@ -1372,7 +1372,7 @@ function modo(){dlg.classList.toggle('mp',!!T.mp);const mpp=$t('tp-mpp');if(mpp)
 function lemHTML(){const on=ligados();$t('tp-lem').innerHTML='<span>Lembretes:</span>'+LEM.map(l=>`<button type="button" data-tpl="${l[0]}" aria-pressed="${on.includes(l[0])}">${l[1]}</button>`).join('')}
 function ctl(){$t('tp-ctl').innerHTML=(T.run?`<button type="button" data-tpa="pause">⏸ Pausar</button>`:`<button type="button" class="tp-go" data-tpa="go">▶ ${T.base||T.at?'Continuar':'Começar no 0:00'}</button>`)+
   `<button type="button" data-tpa="-5" title="Atrasar 5 s">−5s</button><button type="button" data-tpa="+5" title="Adiantar 5 s">+5s</button>`+
-  `<input id="tp-set" inputmode="numeric" placeholder="1234" maxlength="6" title="Digite só os números: 3600 = 36:00, 153 = 1:53" aria-label="Tempo do jogo agora (só números)"><button type="button" data-tpa="set">Acertar</button>`+
+  `<input id="tp-set" inputmode="numeric" placeholder="1234" maxlength="6" title="Digite só os números: 3600 = 36:00, 153 = 1:53" aria-label="Tempo do jogo agora (só números)"><button type="button" data-tpa="set">Ajustar tempo</button>`+
   `<select id="tp-av" aria-label="Avisos"><option value="som">Aviso: som</option><option value="voz">Aviso: voz</option><option value="nao">Sem aviso</option></select>`+
   `<select id="tp-ate" aria-label="Lembrar até" title="Depois desse tempo os lembretes param (Tormentor e neutros continuam)">${[[600,"Lembrar até 10 min"],[900,"Lembrar até 15 min"],[1200,"Lembrar até 20 min"],[1800,"Lembrar até 30 min"],[0,"Lembrar o jogo todo"]].map(o=>`<option value="${o[0]}">${o[1]}</option>`).join("")}</select>`+
   (T.base||T.at?`<button type="button" data-tpa="zero" title="Zerar relógio">Zerar</button>`:'');
@@ -1576,7 +1576,7 @@ function desenhaP(){
   if(!W||W.closed||modo!=='partida')return;const e=window.__tp.estado(),p=e.px[0];
   j$('#jck').textContent=e.clk;j$('#jck').classList.toggle('off',!e.run);
   poe('#jgo',e.run?'⏸ Pausar':e.on?'▶ Continuar':'▶ Começar no 0:00');j$('#jgo').className=e.run?'':'go';
-  poe('#jpx',e.px.map(x=>`<div class="px ${x.ja?'ja':''}"><span>${x.ic}</span><span>${esc(x.n)}</span><b>${x.cd}</b></div>`).join('')+(e.on?'':'<span class="dica">Clique em Começar quando soar a corneta (0:00) ou digite o tempo do jogo e clique em Acertar.</span>')+(e.fim?`<span class="dica">Depois de ${e.fim} min, só Roshan, Tormentor e neutros avisam.</span>`:''));
+  poe('#jpx',e.px.map(x=>`<div class="px ${x.ja?'ja':''}"><span>${x.ic}</span><span>${esc(x.n)}</span><b>${x.cd}</b></div>`).join('')+(e.on?'':'<span class="dica">Clique em Começar quando soar a corneta (0:00) ou digite o tempo do jogo e clique em Ajustar tempo.</span>')+(e.fim?`<span class="dica">Depois de ${e.fim} min, só Roshan, Tormentor e neutros avisam.</span>`:''));
   poe('#jpo',`Avisos de <b>${esc(e.pos)}</b>`);poe('#jro',esc(e.ros));poe('#jto',esc(e.tor));
   for(const i of['#jrk','#jtk'])j$(i).disabled=!e.on;j$('#jun').hidden=!e.morte;
   if(W.document.activeElement!==j$('#jav2'))j$('#jav2').value=e.av;
@@ -1644,7 +1644,7 @@ async function abreJanela(m){
 <div class="bar"><span id="jwc"></span><button data-nova>↺ Nova partida</button></div><div class="pk" id="jpk"></div></div>
 <div id="jbd" hidden></div>
 <div id="jpt" hidden><div class="rl"><span class="clk" id="jck" style="margin-right:6px">--:--</span><button id="jgo"></button><button data-t="-5" title="Atrasar 5 s">−5s</button><button data-t="+5" title="Adiantar 5 s">+5s</button></div>
-<div class="rl"><input id="jse" inputmode="numeric" placeholder="1234" maxlength="6" title="Só os números: 153 = 1:53" aria-label="Tempo do jogo agora (só números)"><button data-t="set">Acertar</button><select id="jav2" aria-label="Avisos"><option value="voz">Aviso: voz</option><option value="som">Aviso: som</option><option value="nao">Sem aviso</option></select><span class="dica" id="jpo"></span></div>
+<div class="rl"><input id="jse" inputmode="numeric" placeholder="1234" maxlength="6" title="Só os números: 153 = 1:53" aria-label="Tempo do jogo agora (só números)"><button data-t="set">Ajustar tempo</button><select id="jav2" aria-label="Avisos"><option value="voz">Aviso: voz</option><option value="som">Aviso: som</option><option value="nao">Sem aviso</option></select><span class="dica" id="jpo"></span></div>
 <div id="jpx"></div><div class="ob"><button id="jrk" data-t="rk">🐉 Roshan morreu</button><span id="jro"></span><button id="jtk" data-t="tk">${window.__tp.ICT} Tormentor morreu</button><span id="jto"></span></div><div class="rl"><button id="jun" data-t="undo" hidden>Desfazer última</button><button data-nova style="margin-left:auto">↺ Nova partida</button></div></div></div>`;
   const q=j$('#jq');
   q.addEventListener('input',()=>{sel=0;aviso='';sugestoes()});
