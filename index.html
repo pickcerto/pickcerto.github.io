@@ -1475,7 +1475,7 @@ pill.addEventListener('click',abre);
 document.getElementById('tempos').addEventListener('click',abre);
 /* O que a janela por cima do jogo precisa para mostrar e controlar o assistente. */
 const estado=()=>{const g=agora(),on=!!(T.run||T.base||T.at),ob=T.obj||{r:[],t:[]},nr=ob.r.length,nt=ob.t.length;
-  const px=on?proximos(g,4).filter(e=>e.s-g>-5).slice(0,3).map(e=>{const f=e.s-g,l=(e.av||AV[e.id]||[15])[0];return{ic:e.ic,ja:f<=l,n:f<=l&&f>0?(e.av||AV[e.id]||[0,e.nome])[1]:e.nome,cd:f<=0?'agora':mmss(f)}}):[];
+  const px=on?proximos(g,4).filter(e=>e.s-g>-5).slice(0,3).map(e=>{const f=e.s-g,l=(e.av||AV[e.id]||[15])[0];const av=((e.av||AV[e.id]||[0,e.nome])[1]).split(',')[0];return{ic:e.ic,ja:f<=l,c:av.length<e.nome.length?av:e.nome,n:f<=l&&f>0?(e.av||AV[e.id]||[0,e.nome])[1]:e.nome,cd:f<=0?'agora':mmss(f)}}):[];
   return{on,run:T.run,clk:on?mmss(g):'--:--',px,av:T.av,pos:RN[pos()],fim:!!(on&&T.ate&&g>T.ate)&&T.ate/60,morte:nr+nt>0,
     ros:nr?`volta entre ${mmss(ob.r[nr-1]+rBase(nr))} e ${mmss(ob.r[nr-1]+rBase(nr)+180)}`:`1ª morte dá Aegis · costuma cair entre ${ROSM.de} e ${ROSM.ate} min`,tor:nt?`volta em ${mmss(ob.t[nt-1]+600)}`:'aparece aos 15:00'}};
 const aviso=v=>{T.av=v;T.avEsc=1;save();ctl();if(v==='voz')fala('Avisos por voz ligados');else if(v==='som')bip()};
@@ -1560,7 +1560,7 @@ function desenhaP(){
   poe('#jpo',`Avisos de <b>${esc(e.pos)}</b>`);poe('#jro',esc(e.ros));poe('#jto',esc(e.tor));
   for(const i of['#jrk','#jtk'])j$(i).disabled=!e.on;j$('#jun').hidden=!e.morte;
   if(W.document.activeElement!==j$('#jav2'))j$('#jav2').value=e.av;
-  poe('#jmx',`<b>${e.clk}</b><span class="nm">${p?p.ic+' '+esc(p.n):'Assistente de partida'}</span><em>${p?p.cd:'Abrir'}</em>`);
+  poe('#jmx',`<b>${e.clk}</b><span class="nm">${p?p.ic+' '+esc(p.c):'Assistente de partida'}</span><em>${p?p.cd:'Abrir'}</em>`);
 }
 window.__janP=desenhaP;
 function rotulos(){const ab=W&&!W.closed;bt.textContent=ab&&modo==='pick'?'✕ Fechar janela':'🎯 Pick ao vivo';bp.textContent=ab&&modo==='partida'?'✕ Fechar janela':'🗔 Ver por cima do jogo'}
@@ -1573,7 +1573,7 @@ function troca(m,tam){
 const render0=render;render=function(){render0();desenha()};
 // minimizar: encolhe para uma barrinha com o 1º pick; clicar nela volta ao tamanho de antes
 function minimiza(){mini=[W.outerWidth,W.outerHeight];j$('#jcx').hidden=true;j$('#jmx').hidden=false;
-  const bw=W.outerWidth-W.innerWidth,bh=W.outerHeight-W.innerHeight;try{W.resizeTo((modo==='partida'?310:260)+bw,52+bh)}catch(_){}}
+  const bw=W.outerWidth-W.innerWidth,bh=W.outerHeight-W.innerHeight;try{W.resizeTo((modo==='partida'?350:260)+bw,52+bh)}catch(_){}}
 function restaura(){const t=mini;mini=null;j$('#jcx').hidden=false;j$('#jmx').hidden=true;try{W.resizeTo(t[0],t[1])}catch(_){}if(modo==='pick')j$('#jq').focus()}
 // zera o draft, o relógio e as mortes; a posição e os lembretes ficam. Pede um segundo clique para não zerar sem querer.
 let novaT=0;
