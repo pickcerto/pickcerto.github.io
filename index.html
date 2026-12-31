@@ -350,6 +350,7 @@ button:focus-visible,.chip:focus-visible{outline:2px solid var(--gold);outline-o
 .tp-obj div{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .tp-obj button{min-height:28px;padding:3px 9px;font-size:12.5px}
 .tp-obj b{color:var(--gold)}
+.tp-snd{grid-column:1/3;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:4px 12px;font-size:12px;color:var(--mute);padding:6px 0}.tp-snd[hidden]{display:none}.tp-snd label{display:flex;align-items:center;gap:6px}.tp-snd label>span{flex:1;min-width:0}.tp-snd select{min-height:26px;font-size:12px;max-width:130px}.tp-snd button{min-height:26px;padding:2px 7px;font-size:12px}#tpo.mp .tp-snd{display:none}
 .tp-objm{grid-column:1/3;font-size:12px;color:#f0a040}.tp-objm:empty{display:none}
 .tp-prox{grid-column:1/3;display:grid;gap:4px}
 .tp-prox:empty{display:none}
@@ -525,7 +526,7 @@ button:focus-visible,.chip:focus-visible{outline:2px solid var(--gold);outline-o
   <div class="tp-rel">
     <div class="tp-clk off" id="tp-clk">--:--</div><div class="tp-mpp" id="tp-mpp"></div>
     <div class="tp-ctl" id="tp-ctl"></div>
-    <div class="tp-lem" id="tp-lem"></div>
+    <div class="tp-lem" id="tp-lem"></div><div class="tp-snd" id="tp-snd" hidden></div>
     <div class="tp-obj" id="tp-obj"></div><div class="tp-objm" id="tp-objm"></div>
     <div class="tp-prox" id="tp-prox"></div>
     <div class="tp-dica" id="tp-dica">Relógio opcional: clique em <b>Começar</b> quando soar a corneta (0:00) ou digite o tempo que aparece no jogo. Ele avisa antes, com tempo de chegar (stack: 15 s antes do :53). Escolha em <b>Lembretes</b> o que quer ser avisado e até quando (depois disso só Roshan, Tormentor e neutros continuam). Quando o Roshan ou o Tormentor morrerem, aperte o botão e eu aviso quando voltam. Deixe esta página aberta no celular ou no segundo monitor. No computador, também dá para <b>ver por cima do jogo</b> ou só ouvir os avisos.</div>
@@ -1404,7 +1405,9 @@ function desenha(){const p=pos();
   $t('tp-rep').innerHTML=REP.filter(e=>e.resumo).concat(EXTRA).map(e=>`<div class="tp-rc ${e.r.includes(p)&&e.r.length<5?'meu':''} ${e.w?'w':''}"><b>${e.ic} ${esc(e.nome)} ${e.cada?`<i>${esc(e.cada)}</i>`:''}</b><span>${esc(e.resumo).replace(/\n/g,'<br>')}</span></div>`).join('');
   lemHTML();ctl();modo();tick()}
 function modo(){dlg.classList.toggle('mp',!!T.mp);const mpp=$t('tp-mpp');if(mpp)mpp.innerHTML=`Avisos de <b>${esc(RN[pos()])}</b>`;const b=$t('tp-mpb');if(b){b.setAttribute('aria-pressed',String(!!T.mp));b.textContent=T.mp?'📋 Tela completa':'🎮 Modo partida'}}
-function lemHTML(){const on=ligados();$t('tp-lem').innerHTML='<span>Lembretes:</span>'+LEM.map(l=>`<button type="button" data-tpl="${l[0]}" aria-pressed="${on.includes(l[0])}">${l[1]}</button>`).join('')}
+function lemHTML(){const on=ligados();$t('tp-lem').innerHTML='<span>Lembretes:</span>'+LEM.map(l=>`<button type="button" data-tpl="${l[0]}" aria-pressed="${on.includes(l[0])}">${l[1]}</button>`).join('')+`<button type="button" data-tpa="snd" aria-expanded="${!$t('tp-snd').hidden}" title="Escolha voz ou um toque diferente para cada lembrete">🔔 Voz ou toque</button>`}
+/* Voz ou toque para cada lembrete (T.snd[grupo]); sem escolha segue o Aviso geral. */
+function sndHTML(){T.snd=T.snd||{};$t('tp-snd').innerHTML=LEM.map(l=>`<label><span>${l[1]}</span><select data-tps="${l[0]}" aria-label="Aviso de ${l[0]}"><option value="">Igual ao geral</option><option value="voz">Voz</option>${Object.keys(TOQ).map(k=>`<option value="${k}">Toque: ${TOQ[k][0]}</option>`).join('')}<option value="nao">Sem aviso</option></select><button type="button" data-tpo="${l[0]}" title="Ouvir">▶</button></label>`).join('');$t('tp-snd').querySelectorAll('select').forEach(x=>x.value=T.snd[x.dataset.tps]||'')}
 function ctl(){$t('tp-ctl').innerHTML=(T.run?`<button type="button" data-tpa="pause">⏸ Pausar</button>`:`<button type="button" class="tp-go" data-tpa="go">▶ ${T.base||T.at?'Continuar':'Começar no 0:00'}</button>`)+
   `<button type="button" data-tpa="-5" title="Atrasar 5 s">−5s</button><button type="button" data-tpa="+5" title="Adiantar 5 s">+5s</button>`+
   `<input id="tp-set" inputmode="numeric" placeholder="1234" maxlength="6" title="Digite só os números: 3600 = 36:00, 153 = 1:53" aria-label="Tempo do jogo agora (só números)"><button type="button" data-tpa="set">Ajustar tempo</button>`+
@@ -1450,6 +1453,9 @@ function proximos(g,n){const on=ligados();const meus=evs(Math.floor(g)-5,Math.fl
   const jun=meus.filter(e=>!(e.id==='stk'&&dono[e.s+7])).map(e=>dono[e.s]===e.id?{...e,vk:JUN[e.id][0],nome:JUN[e.id][1],av:[30,JUN[e.id][2]]}:e);
   return jun.filter(e=>e.s>=g-5).slice(0,n)}
 let ac=null;
+/* Toques próprios (notas geradas no navegador, nenhum som do jogo): [nome, [[freq Hz, início s, duração s, forma]]] */
+const TOQ={sino:['Sino',[[1318,0,.9,'sine'],[1976,0,.6,'sine']]],plim:['Plim',[[1568,0,.18,'triangle'],[2093,.12,.35,'triangle']]],duplo:['Bipe duplo',[[988,0,.14,'square'],[988,.2,.14,'square']]],gongo:['Gongo',[[196,0,1.4,'sine'],[294,0,1,'sine']]],subida:['Subida',[[523,0,.14,'triangle'],[659,.13,.14,'triangle'],[784,.26,.3,'triangle']]],tambor:['Tambor',[[110,0,.18,'sine'],[110,.22,.18,'sine'],[110,.44,.3,'sine']]]};
+function toque(k){const t=TOQ[k];if(!t)return bip();try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const n=ac.currentTime;for(const[f,a,d,w]of t[1]){const o=ac.createOscillator(),v=ac.createGain();o.type=w;o.frequency.value=f;const g=w==='square'?.08:.25;v.gain.setValueAtTime(.0001,n+a);v.gain.exponentialRampToValueAtTime(g,n+a+.015);v.gain.exponentialRampToValueAtTime(.0001,n+a+d);o.connect(v);v.connect(ac.destination);o.start(n+a);o.stop(n+a+d+.05)}}catch(e){}}
 function bip(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),v=ac.createGain();o.type='sine';o.frequency.value=880;v.gain.setValueAtTime(.0001,ac.currentTime);v.gain.exponentialRampToValueAtTime(.25,ac.currentTime+.02);v.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+.35);o.connect(v);v.connect(ac.destination);o.start();o.stop(ac.currentTime+.4)}catch(e){}}
 /* Voz: frase em português com a melhor voz pt-BR do aparelho; termos do Dota em inglês (stack, creeps) saem com a voz em inglês do aparelho, para a pronúncia ficar certa. Sem voz em inglês, usa a grafia aportuguesada. */
 const TERMO_EN=/\b(stack|creeps|top|bot)\b/i,TERMO_PT={stack:'istéqui',creeps:'crips',top:'tóp',bot:'bót'};
@@ -1465,7 +1471,8 @@ function fala(t){try{const{pt,en}=vozes();
     speechSynthesis.speak(u)}}catch(e){bip()}}
 const avisados=new Set();
 function avisa(e,falta){const k=e.id+e.s;if(avisados.has(k))return;avisados.add(k);if(avisados.size>200)avisados.clear();
-  if(T.av==='som')bip();else if(T.av==='voz')fala(`${(e.av||AV[e.id]||[0,e.nome])[1]}${falta>=1.5?`, ${Math.round(falta)} segundos`:', agora'}`)}
+  if(T.av==='nao')return;const m=(T.snd||{})[grupo(e.id)]||T.av;
+  if(m==='nao')return;if(m==='voz')fala(`${(e.av||AV[e.id]||[0,e.nome])[1]}${falta>=1.5?`, ${Math.round(falta)} segundos`:', agora'}`);else if(TOQ[m])toque(m);else bip()}
 let iv=null,ult='';
 function tick(){const g=agora(),on=T.run||T.base||T.at;
   const clk=$t('tp-clk');clk.textContent=on?mmss(g):'--:--';clk.classList.toggle('off',!T.run);
@@ -1487,6 +1494,8 @@ const lerT=v=>{v=String(v).trim();const d=v.match(/^(-)?(\d+)$/);if(d){const n=d
 dlg.addEventListener('click',e=>{
   if(e.target.closest('[data-tpo-x]')||e.target===dlg){dlg.close();return}
   const b=e.target.closest('[data-tpp]');if(b){T.pos=+b.dataset.tpp;desenha();return}
+  const so=e.target.closest('[data-tpo]');if(so){const g=so.dataset.tpo,m=(T.snd||{})[g]||T.av,l2=LEM.find(x=>x[0]===g),id=l2[2][0];if(m==='voz')fala((AV[id]||[0,'Lembrete'])[1]);else if(TOQ[m])toque(m);else if(m==='som')bip();return}
+  if(e.target.closest('[data-tpa=snd]')){const d=$t('tp-snd');d.hidden=!d.hidden;if(!d.hidden)sndHTML();lemHTML();return}
   const l=e.target.closest('[data-tpl]');if(l){const on=new Set(ligados()),g=l.dataset.tpl;on.has(g)?on.delete(g):on.add(g);T.lem=T.lem||{};T.lem[pos()]=LEM.map(x=>x[0]).filter(x=>on.has(x));save();lemHTML();ult='';tick();return}
   const a=e.target.closest('[data-tpa]');if(a)acao(a.dataset.tpa)});
 function acao(k,v){const g=agora();
@@ -1501,6 +1510,7 @@ function acao(k,v){const g=agora();
   else if(k==='undo'){const ob=T.obj||{r:[],t:[]};const lr=ob.r.length?ob.r[ob.r.length-1]:-1,lt=ob.t.length?ob.t[ob.t.length-1]:-1;if(lr>=lt)ob.r.pop();else ob.t.pop()}
   save();ctl();ult='';tick()}
 dlg.addEventListener('change',e=>{if(e.target.id==='tp-ate'){T.ate=+e.target.value;save();ult='';tick()}
+  if(e.target.dataset&&e.target.dataset.tps){const g=e.target.dataset.tps,v=e.target.value;T.snd=T.snd||{};if(v)T.snd[g]=v;else delete T.snd[g];save();if(TOQ[v])toque(v);else if(v==='voz'){const id=LEM.find(x=>x[0]===g)[2][0];fala((AV[id]||[0,'Lembrete'])[1])}return}
   if(e.target.id==='tp-av'){T.av=e.target.value;T.avEsc=1;save();if(T.av==='voz')fala('Avisos por voz ligados');else if(T.av==='som')bip()}
   if(e.target.id==='tp-so'){T.so=e.target.checked;save();desenha()}});
 const masc=i=>{const neg=/^\s*-/.test(i.value),n=i.value.replace(/\D/g,'').slice(0,4);
