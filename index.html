@@ -1,3 +1,6 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta charset="utf-8">
 <title>PickCerto</title><meta name="claude:search" content="Versão de teste do PickCerto, ferramenta de draft de Dota 2 que sugere picks e builds. Tem uma janela flutuante que fica por cima do jogo para marcar o draft sem Alt+Tab.">
 <link rel="icon" type="image/png" href="icone-3d.png">
@@ -501,6 +504,15 @@ button{background:#1c232c}
 .build{border:0;border-top:1px solid var(--line);border-radius:0;padding:14px 0 0;background:none}
 .cp-box{padding:14px 16px}.cp-h{font-size:20px}.cp-l{gap:10px 8px}.ii.cp img,.ii.cp .noimg{width:56px;height:41px;border-radius:6px}.ii.cp .cp-n{font-size:12px;max-width:84px}.cp-e>small{font-size:12px}.cp-ex>span:first-child{flex-basis:100%}
 .slot .pb{font-size:11.5px}
+.fortes{margin-top:22px}.fortes h3{font:700 20px/1.1 "Barlow Condensed",sans-serif;margin:0 0 10px}
+.fo-l{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.fo{display:block;padding:0;overflow:hidden;border-radius:10px;border:1px solid var(--line);background:var(--well);text-align:left;transition:border-color .15s}.fo:hover{border-color:var(--gold)}
+.fo .pic.g{width:100%;height:auto;aspect-ratio:16/9;border-radius:0}.fo-t{display:grid;gap:2px;padding:9px 12px 11px}.fo-t b{font:700 19px/1.15 "Barlow Condensed",sans-serif}.fo-t small{font:500 13px Barlow,sans-serif;color:var(--mute)}
+.it.first .pic.g,.it.mine .pic.g{width:160px;height:90px;border-radius:9px}.it.first .hrow,.it.mine .hrow{gap:16px}
+.it.first .hn,.it.mine .hn{font-size:32px}.it.first .sc,.it.mine .sc{font-size:38px}
+.resumo{grid-column:1/-1;margin:0;font-size:15px;color:#c9d1da}.resumo b{color:var(--ink);font-weight:600}
+@media(max-width:700px){.fo-l{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.it.first .pic.g,.it.mine .pic.g{width:84px;height:47px}.it.first .hrow,.it.mine .hrow{gap:10px}.it.first .hn,.it.mine .hn{font-size:22px}.it.first .sc,.it.mine .sc{font-size:27px}}
 </style>
 
 <header class="bar"><div class="bar-in">
@@ -1052,6 +1064,16 @@ function planoHTML(){
   ${linhas.map(([n,p,L])=>`<div class="pl-r"><span class="pl-n">${pic(n,'s')}${esc(n)}</span><span class="pl-i">${L.map(([s,m])=>`<span class="pl-it" title="${esc(nomeIt(s))} por volta dos ${m} min">${itm(s,'')}<b>${m}'</b></span>`).join('')}</span></div>`).join('')}
   ${cedo?`<p class="pl-dica">Primeiro item que muda a luta: <b>${esc(nomeIt(cedo[1][0]))}</b> do ${esc(cedo[0])} por volta dos <b>${cedo[1][1]} min</b>. Lutas antes disso tendem a ser melhores para o seu time.</p>`:''}</details></div>`;
 }
+function fortesHTML(){
+  const L=C.filter(c=>st.pos.includes(String(c.p))&&rolesOf(c.n)[c.p-1]>=POSMIN).map(score).sort((a,b)=>b.t-a.t).slice(0,4);if(!L.length)return '';
+  return `<div class="fortes"><h3>Fortes agora de ${RN[st.pos]}</h3><div class="fo-l">${L.map(r=>`<button type="button" class="fo" data-fo title="Ver a lista completa">${picG(r.c.n)}<span class="fo-t"><b>${esc(r.c.n)}${tierB(r.c.n,r.c.p)}</b><small>${pct1(r.c.wr)} de vitória</small></span></button>`).join('')}</div></div>`}
+/* Resumo em palavras do 1º pick, tirado dos mesmos números de counter e sinergia do cartão. */
+function resumoHTML(r){
+  const e=(a)=>a.length>1?a.slice(0,-1).join(', ')+' e '+a[a.length-1]:a[0];
+  const f=(pre,s)=>r.det.filter(([l,v])=>l.startsWith(pre)&&!l.endsWith('s/ dados')&&s*v>=1).sort((a,b)=>s*(b[1]-a[1])).slice(0,3).map(([l])=>`<b>${esc(l.slice(pre.length))}</b>`);
+  const bom=f('vs ',1),com=f('c/ ',1),mal=f('vs ',-1),t=[];
+  if(bom.length)t.push('vai bem contra '+e(bom));if(com.length)t.push('combina com '+e(com));if(mal.length)t.push('sofre contra '+e(mal));
+  if(!t.length)return '';const x=t.join('; ');return `<p class="resumo">${x[0].toUpperCase()+x.slice(1)}.</p>`}
 function render(){
   chips('en','en');chips('al','al');chips('ban','ban');
   $('#en-n').textContent=st.en.length+'/5';$('#al-n').textContent=st.al.length+'/4';$('#ban-n').textContent=st.ban.length;
@@ -1061,7 +1083,7 @@ function render(){
   const u=used();
   if(!st.en.length&&!st.al.length&&!st.ban.length&&!st.me&&!st.meta){
     $('#rtitle').textContent='Melhores picks';
-    $('#list').innerHTML=`<div class="start"><ol><li><b>Escolha sua posição</b><span>Nos botões aqui em cima.</span></li><li><b>Marque os heróis do draft</b><span>Digite o nome na busca e diga se é inimigo, aliado ou ban.</span></li><li><b>Pegue o primeiro da lista</b><span>Ela se ajusta a cada herói, e o botão Build mostra os itens.</span></li></ol><button type="button" id="show-meta">Vou pickar primeiro: ver os mais fortes do meta</button></div>`;
+    $('#list').innerHTML=`<div class="start"><ol><li><b>Escolha sua posição</b><span>Nos botões aqui em cima.</span></li><li><b>Marque os heróis do draft</b><span>Digite o nome na busca e diga se é inimigo, aliado ou ban.</span></li><li><b>Pegue o primeiro da lista</b><span>Ela se ajusta a cada herói, e o botão Build mostra os itens.</span></li></ol><button type="button" id="show-meta">Vou pickar primeiro: ver os mais fortes do meta</button></div>${fortesHTML()}`;
     return;
   }
   // só heróis que jogam nessa posição em 10%+ das partidas (ex.: Death Prophet pos 5 é só 7%; nas partidas de 3-5/12 quem jogou fora da posição usual ganhou 46%)
@@ -1093,6 +1115,7 @@ function itemHTML(r,i,mine){
     <div class="hrow">${picG(r.c.n)}<div><span class="hn">${esc(r.c.n)}</span>${tierB(r.c.n,r.c.p)}${espB(r.c.n,r.c.p)}${tendHTML(r.c.n)}${mine?`<button type="button" class="me-x" data-me-x title="Tirar seu pick">Trocar</button>`:''}<span class="pos">${rtag(r.c.p)} · ${pct1(r.c.wr)} de vitória em ${mil(r.c.m)} jogos</span>${isEsp(r.c.n,r.c.p)?`<span class="esp-t">Herói de muita prática: prefira se você já joga com ele.</span>`:''}</div></div>
     <div class="sc ${cl(r.t)}">${sg(r.t)}<button type="button" class="bld" data-b="${esc(r.c.n+'@'+r.c.p)}" aria-expanded="${st.open===r.c.n+'@'+r.c.p}">Build</button></div>
     <div class="parts">${st.al.length||st.en.length?`<span>Vitória <b class="${cl(r.wc-50)}">${r.wc.toFixed(0)}%</b></span>`:''}<span>Meta <b class="${cl(r.meta)}">${sg(r.meta)}</b></span>${st.en.length?`<span>Counter <b class="${cl(r.ct)}">${sg(r.ct)}</b></span>`:''}${st.al.length?`<span>Sinergia <b class="${cl(r.sy)}">${sg(r.sy)}</b></span>`:''}${r.risk?`<span>Risco <b class="neg-v">${sg(r.risk)}</b></span>`:''}</div>
+    ${mine||i===0?resumoHTML(r):''}
     ${cardLane(r.c)}
     ${r.det.length?detCols(r.det):''}
     ${r.threats.length?`<div class="risk">Cuidado com: ${r.threats.map(([n,v])=>`${esc(n)} <b>${sg(v)}</b>`).join(', ')}</div>`:''}
@@ -1153,7 +1176,7 @@ document.addEventListener('click',e=>{
   const cy=e.target.closest('[data-cy]');if(cy){const n=cy.dataset.cy;st.ps[n]=st.ps[n]%5+1;render();$('#q').focus();return}
   const r=e.target.closest('[data-rm]');if(r){const n=r.dataset.rm;for(const k of['en','al','ban'])st[k]=st[k].filter(x=>x!==n);render();$('#q').focus();return}
   if(e.target.closest('[data-foco]')){$('#q').focus();return}
-  if(e.target.closest('#show-meta')){st.meta=true;render();return}
+  if(e.target.closest('#show-meta,[data-fo]')){st.meta=true;render();return}
   const mx=e.target.closest('[data-me-x]');if(mx){st.me=null;st.meOpen=null;st.open=null;render();$('#q').focus();return}
   const bb=e.target.closest('[data-b]');if(bb){const k=bb.dataset.b;st.open=st.open===k?null:k;render();return}
   const s=e.target.closest('.seg button');if(s){const p=s.dataset.p;st.pos=p;try{localStorage.setItem('d2s_pos',JSON.stringify(st.pos))}catch(e){}syncSeg();render();$('#q').focus()}
