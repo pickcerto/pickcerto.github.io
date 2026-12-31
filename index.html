@@ -404,22 +404,123 @@ button:focus-visible,.chip:focus-visible{outline:2px solid var(--gold);outline-o
 #tpill span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--mute)}
 #tpill.ja{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 16%,#0b0e10)}
 @media(max-width:520px){.tp-l li{grid-template-columns:44px 22px minmax(0,1fr)}.tp-clk{font-size:34px}.tp-rel{grid-template-columns:minmax(0,1fr)}.tp-prox,.tp-dica,.tp-lem,.tp-obj,.tp-objm{grid-column:1}}
+/* v29: visual novo. Placar do draft no topo (como a tela de picks), busca e plano à esquerda, ranking à direita. */
+:root{--bg:#0c0f13;--panel:#141920;--well:#0e1217;--line:#252c36;--ink:#eef1f4;--mute:#98a3b0;--rad:#58cc7b;--dire:#f2604f;--gold:#efbf52}
+[hidden]{display:none!important}
+body{background:var(--bg)}
+.ui{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.wrap,.bar-in{max-width:1320px;margin:0 auto;padding-left:max(24px,env(safe-area-inset-left,0px));padding-right:max(24px,env(safe-area-inset-right,0px))}
+.wrap{padding-top:14px;padding-bottom:48px}
+.bar{background:#10141a;border-bottom:1px solid var(--line)}
+.bar-in{display:flex;align-items:center;gap:28px;min-height:68px}
+.logo3d{height:46px;filter:none}
+.topb{flex:1;align-items:center;gap:4px}
+.topb button,.bsub-b button{display:inline-flex;align-items:center;gap:8px;background:transparent;border-color:transparent;font-size:14.5px;padding:8px 12px;border-radius:8px}
+.topb button:hover,.bsub-b button:hover{background:#1c232c;border-color:transparent}
+.topb button.on{border-color:transparent}
+.topb .quiet,.bsub-b button{color:var(--mute);font-weight:500}.topb .quiet:hover,.bsub-b button:hover{color:var(--ink)}
+.topb #jan{background:var(--gold);color:#17130a}.topb #jan:hover{background:#f8cf6c}
+.nav-sep{flex:1}
+.bsub{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:8px}
+.bsub .sub{margin:0}.bsub-b{display:flex;gap:2px}.bsub-b button{font-size:13.5px;padding:6px 10px}.bsub-b .ui{width:15px;height:15px}
+/* placar */
+.board{display:grid;grid-template-columns:minmax(0,1fr) 210px minmax(0,1fr);gap:22px;align-items:center;margin-bottom:18px;padding:14px 18px 16px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(90deg,color-mix(in srgb,var(--rad) 11%,var(--panel)),var(--panel) 42% 58%,color-mix(in srgb,var(--dire) 11%,var(--panel)))}
+.bt h2{display:flex;align-items:baseline;gap:8px;margin:0 0 8px;font:700 19px/1 "Barlow Condensed",sans-serif}.bt h2 small{font:500 13px Barlow,sans-serif;color:var(--mute)}
+.bt-en h2{flex-direction:row-reverse}
+.slots5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.slot{display:flex;flex-direction:column;min-width:0;border-radius:8px;overflow:hidden;background:var(--well);border:1px solid var(--line);padding:0;min-height:0}
+.slot.al{border-bottom:2px solid var(--rad)}.slot.en{border-bottom:2px solid var(--dire)}.slot.eu{border:1px solid var(--gold)}
+.slot-h{position:relative;display:block;width:100%;padding:0;border:0;border-radius:0;background:none;min-height:0;line-height:0;aspect-ratio:16/9}
+.slot .pic.g{width:100%;height:100%;border-radius:0;box-shadow:none}
+.slot-h:hover .pic{filter:brightness(.55)}
+.slot-h::after{content:"✕";position:absolute;inset:0;display:grid;place-items:center;font-size:18px;color:#fff;opacity:0}.slot-h:hover::after,.slot-h:focus-visible::after{opacity:1}
+.slot-n{position:absolute;left:0;right:0;bottom:0;padding:12px 6px 4px;font:600 13px/1.1 Barlow,sans-serif;text-align:left;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:linear-gradient(transparent,rgba(0,0,0,.85))}
+.slot .pb{display:flex;align-items:center;justify-content:center;gap:4px;min-height:27px;padding:2px 4px;border:0;border-radius:0;background:transparent;font:600 12px Barlow,sans-serif;color:var(--mute);white-space:nowrap;overflow:hidden}
+.slot button.pb:hover{color:var(--ink);background:#1c232c}.slot .pb .ric{margin:0;width:14px;height:14px}.slot span.pb{color:var(--gold)}
+.slot.vazio{align-items:center;justify-content:center;gap:4px;aspect-ratio:16/12.4;height:100%;width:100%;border:1px dashed #36404d;background:transparent;color:#5d6877;font:500 20px Barlow,sans-serif}
+.slot.vazio.al:hover{border-color:var(--rad);color:var(--rad)}.slot.vazio.en:hover{border-color:var(--dire);color:var(--dire)}
+.slot.vazio.eu{border:1px dashed color-mix(in srgb,var(--gold) 65%,transparent)}.slot.vazio b{font:600 13px Barlow,sans-serif;color:var(--gold)}.slot.vazio .ric{width:20px;height:20px;margin:0;vertical-align:top}.slot.vazio.eu span{line-height:0}
+.bc{text-align:center}.bc .vs{font:700 30px "Barlow Condensed",sans-serif;color:#5d6877}
+.bc .wc-lab{text-transform:none;letter-spacing:0;font-size:13px;margin:0}
+.bc .wc-top{font-size:38px;line-height:1.05;font-variant-numeric:tabular-nums}.bc .wc-bar{height:8px;margin:6px 0 7px}.bc small{color:var(--mute);font-size:12px}
+/* colunas */
+.grid{gap:18px;align-items:start}
+@media(min-width:880px){.grid{grid-template-columns:minmax(0,4fr) minmax(0,8fr)}.side{position:static;align-self:stretch;display:flex;flex-direction:column;gap:18px}.side>.panel:first-child{position:sticky;top:12px;z-index:3}}
+.panel{background:var(--panel);border-radius:14px;padding:18px;box-shadow:none}
+.res h2,.plan h2{font:700 24px/1.1 "Barlow Condensed",sans-serif;margin:0}
+.search .ui{position:absolute;left:14px;top:17px;color:var(--mute);z-index:1}
+#q{padding-left:42px;background:var(--well);height:52px;font-size:17px}
+.sug li{background:var(--well)}
+.segl{text-transform:none;letter-spacing:0;font-size:13px}
+.seg,.wc,.build,.start{background:var(--well)}
+.seg button[aria-pressed=true]{color:#17130a}
+button{background:#1c232c}
+.plan .plano{margin:14px 0 12px;padding:0;border:0;background:none}
+.pl-h,.plano .pl-it-d summary,.wc-lab,.dc-h,.me-h,.mt-h,.lane-h,.cc-l,.cp-e>small,.brow>span,.nv-t{text-transform:none!important;letter-spacing:0!important}
+.pl-h,.plano .pl-it-d summary{font-size:14px!important;color:var(--ink)!important}
+.dc-h,.lane-h,.brow>span,.me-h,.mt-h{font-size:13px}
+/* cartões do ranking */
+.it{background:var(--well);border-radius:12px;padding:14px 16px;gap:10px 14px}
+.it:hover{border-color:#3a4452}
+.it.first,.it.mine{background:linear-gradient(100deg,color-mix(in srgb,var(--gold) 12%,var(--well)),var(--well) 50%)}
+.it .pic.g{width:104px;height:58px;border-radius:7px;box-shadow:none}
+.it:not(.first):not(.mine) .pic.g{width:88px;height:49px}
+.rk{font-size:24px}.hn{font-size:23px}.it.first .hn{font-size:27px}.sc{font-size:30px;line-height:1;font-variant-numeric:tabular-nums}
+.bld{min-height:32px;padding:5px 16px;margin-top:7px;background:color-mix(in srgb,var(--gold) 10%,transparent)}
+.it .parts{grid-column:1/-1;display:flex;flex-wrap:nowrap;gap:0;border-block:1px solid var(--line);padding:8px 0}
+.it .parts span{flex:1;display:flex;flex-direction:column;padding:0 12px;font-size:12.5px;line-height:1.3}.it .parts span+span{border-left:1px solid var(--line)}.it .parts span:first-child{padding-left:0}
+.it .parts b{font:700 19px/1.15 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
+.it .risk,.it .det,.it .cc,.it .ln,.it .dcs{grid-column:1/-1}
+.start{border:0;padding:22px;gap:18px}
+.start ol{list-style:none;counter-reset:p;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;width:100%}
+.start li{counter-increment:p;display:grid;gap:4px;align-content:start}.start li::before{content:counter(p);font:700 30px/1 "Barlow Condensed",sans-serif;color:var(--gold)}
+#show-meta{margin:0;background:var(--gold);color:#17130a;border-color:var(--gold);font-size:14.5px;padding:10px 16px}
+#tut,#rep,#mt,#tpo{border-radius:16px;padding:22px 24px;box-shadow:0 24px 70px rgba(0,0,0,.6)}
+#mt{max-width:760px}#tut::backdrop,#rep::backdrop,#mt::backdrop,#tpo::backdrop{background:rgba(5,7,10,.78)}
+.tl-t{font:700 24px "Barlow Condensed",sans-serif}.tlb{font:700 13px "Barlow Condensed",sans-serif}
+@media(max-width:1080px){.slot .pb .ric~*{display:none}.board{grid-template-columns:minmax(0,1fr) 150px minmax(0,1fr);gap:14px}.bar-in{gap:14px}}
+@media(max-width:879px){
+ .side{display:contents}.side>.panel:first-child{order:1}.res{order:2}.plan{order:3}
+ .wrap,.bar-in{padding-left:14px;padding-right:14px}.wrap{padding-top:10px}
+ .bar-in{flex-wrap:wrap;gap:4px 12px;padding-block:10px 6px}.logo3d{height:42px}.topb{flex-basis:100%;gap:0;margin-inline:-8px}.topb button{padding:8px;font-size:14px;gap:6px}.nav-sep{display:none}
+ .bsub{gap:4px}.bsub .sub{font-size:12.5px}.bsub-b{margin-inline:-8px}.bsub-b button{padding:6px 8px;font-size:13px}
+ .board{grid-template-columns:minmax(0,1fr);gap:12px;padding:12px;background:linear-gradient(180deg,color-mix(in srgb,var(--rad) 9%,var(--panel)),var(--panel) 45% 55%,color-mix(in srgb,var(--dire) 9%,var(--panel)))}
+ .bt-en h2{flex-direction:row}.slots5{gap:5px}.slot-n{font-size:11px;padding:10px 4px 3px}.bc{display:grid;grid-template-columns:auto 1fr;gap:0 12px;align-items:center;text-align:left}.bc .vs{grid-column:1/-1;text-align:center;font-size:20px;line-height:1}
+ .bc .wc-lab,.bc small{display:none}.bc .wc-top{font-size:22px;gap:10px}.bc .wc-bar{margin:0}
+ .panel{padding:14px}.grid{gap:12px}.board{margin-bottom:12px}
+ .start ol{grid-template-columns:minmax(0,1fr);gap:14px}.start{padding:16px}.start li{grid-template-columns:28px minmax(0,1fr)}.start li::before{grid-row:1/3}
+}
+@media(max-width:520px){
+ .res .seg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));width:100%}.res .segw{width:100%}.res .seg button{flex-direction:column;gap:3px;min-width:0;padding:7px 2px;font-size:11.5px;line-height:1.1;justify-content:flex-start}.res .seg .ric{margin:0}
+ .it{padding:12px;gap:9px 9px}.it .pic.g,.it:not(.first):not(.mine) .pic.g{width:72px;height:41px}.it.first .hn,.hn{font-size:20px}.sc{font-size:25px}.bld{padding:4px 11px}
+ .it .parts span{padding:0 7px;font-size:11.5px}.it .parts b{font-size:17px}
+}
+.slot.vazio{position:relative;aspect-ratio:auto;height:auto;display:block}.slot.vazio::after{content:"";display:block;width:100%;aspect-ratio:16/9;margin-bottom:28px}
+.slot.vazio>span{position:absolute;inset:0;display:grid;place-items:center}.slot.vazio.eu>span{bottom:32%}.slot.vazio.eu>b{position:absolute;left:0;right:0;top:56%;text-align:center}
+@media(min-width:880px){.bc{display:grid;align-content:center;min-height:104px}}
+.build{border:0;border-top:1px solid var(--line);border-radius:0;padding:14px 0 0;background:none}
+.cp-box{padding:14px 16px}.cp-h{font-size:20px}.cp-l{gap:10px 8px}.ii.cp img,.ii.cp .noimg{width:56px;height:41px;border-radius:6px}.ii.cp .cp-n{font-size:12px;max-width:84px}.cp-e>small{font-size:12px}.cp-ex>span:first-child{flex-basis:100%}
+.slot .pb{font-size:11.5px}
 </style>
 
+<header class="bar"><div class="bar-in">
+  <h1 class="brand-h"><img class="logo3d" src="logo-3d.png" alt="Pickcerto — Do draft à build" width="282" height="64"></h1>
+  <nav class="topb" aria-label="Ferramentas"><button id="mtb" type="button" title="Heróis mais fortes por posição, tendência da semana e lanes"><svg class="ui" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 17V10M8 17V4M13 17V8M18 17V12"/></svg>Meta</button><button id="tempos" type="button" title="Runas, stacks, Tormentor e o que fazer em cada minuto, com relógio opcional"><svg class="ui" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="11" r="6.5"/><path d="M10 7.5V11l2.3 1.6M8 2h4"/></svg>Assistente de partida</button><button id="jan" type="button" title="Marque o draft e veja os melhores picks numa janela pequena por cima do Dota, sem Alt+Tab" hidden><svg class="ui" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7"/><circle cx="10" cy="10" r="2.6"/><path d="M10 1v3M10 16v3M1 10h3M16 10h3"/></svg>Pick ao vivo</button><span class="nav-sep"></span><button id="help" type="button" class="quiet">Como usar</button><button id="bug" type="button" class="quiet">Reportar problema</button></nav>
+</div></header>
 <div class="wrap">
-  <div class="top">
-    <div>
-      <div class="brand"><h1 class="brand-h"><img class="logo3d" src="logo-3d.png" alt="Pickcerto — Do draft à build" width="282" height="64"></h1></div></div>
-      <div class="sub" id="meta">Carregando dados…</div>
-    </div>
-    <div class="topb"><button id="mtb" type="button" title="Heróis mais fortes por posição, tendência da semana e lanes">📊 Meta</button><button id="help" type="button">Como usar</button><button id="bug" type="button">Reportar problema</button><button id="share" type="button" title="Copia um link que abre este mesmo draft">Compartilhar draft</button><button id="clear" type="button">Limpar draft</button><button id="tempos" type="button" title="Runas, stacks, Tormentor e o que fazer em cada minuto, com relógio opcional">⏱ Assistente de partida</button><button id="jan" type="button" title="Marque o draft e veja os melhores picks numa janela pequena por cima do Dota, sem Alt+Tab" hidden>🎯 Pick ao vivo</button><div id="jav" class="aviso" role="status" hidden></div></div>
-  </div>
+  <div id="jav" class="aviso" role="status" hidden></div>
+  <div class="bsub"><div><div class="sub" id="meta">Carregando dados…</div></div><div class="bsub-b"><button id="share" type="button" title="Copia um link que abre este mesmo draft"><svg class="ui" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.5 11.5a3.2 3.2 0 0 0 4.6 0l3-3a3.2 3.2 0 0 0-4.6-4.6l-1 1M11.5 8.5a3.2 3.2 0 0 0-4.6 0l-3 3a3.2 3.2 0 0 0 4.6 4.6l1-1"/></svg>Compartilhar draft</button><button id="clear" type="button"><svg class="ui" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 7a7 7 0 1 1-.6 5M4 3v4h4"/></svg>Limpar draft</button></div></div>
+  <section class="board" aria-label="Draft">
+    <div class="bt bt-al"><h2><span class="al-t">Seu time</span><small id="al-n">0/4</small></h2><div class="slots5" id="al"></div></div>
+    <div class="bc" id="wcb"></div>
+    <div class="bt bt-en"><h2><span class="en-t">Inimigos</span><small id="en-n">0/5</small></h2><div class="slots5" id="en"></div></div>
+  </section>
   <div id="capbar" hidden></div>
 
   <div class="grid">
     <div class="side">
       <div class="panel">
-        <div class="search">
+        <div class="search"><svg class="ui" viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="5.5"/><path d="m13.2 13.2 4 4"/></svg>
           <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Digite um herói (ex.: sven, am, wd)" aria-label="Buscar herói">
           <ul class="sug" id="sug"></ul>
         </div>
@@ -435,19 +536,12 @@ button:focus-visible,.chip:focus-visible{outline:2px solid var(--gold);outline-o
           </ul>
         </details>
 
-        <div class="team">
-          <h2><span class="en-t">Inimigos</span><small id="en-n">0/5</small></h2>
-          <div class="slots" id="en"></div>
-        </div>
-        <div class="team">
-          <h2><span class="al-t">Aliados</span><small id="al-n">0/4</small></h2>
-          <div class="slots" id="al"></div>
-        </div>
-        <div class="team">
+        <div class="team" id="ban-w" hidden>
           <h2><span style="color:var(--ban)">Banidos</span><small id="ban-n">0</small></h2>
           <div class="slots" id="ban"></div>
         </div>
       </div>
+      <div class="panel plan" id="wc" hidden></div>
     </div>
 
     <div class="panel res">
@@ -461,7 +555,6 @@ button:focus-visible,.chip:focus-visible{outline:2px solid var(--gold);outline-o
           <button type="button" data-p="5" aria-pressed="true"><svg class="ric" viewBox="0 0 16 16" aria-hidden="true"><path d="M7.6 1.4 8.3 3.7 10.6 4.4 8.3 5.1 7.6 7.4 6.9 5.1 4.6 4.4 6.9 3.7Z" fill="#3ec98a"/><circle cx="12" cy="2.6" r="1.1" fill="#3ec98a"/><circle cx="11.8" cy="7.4" r=".8" fill="#3ec98a"/><path d="M1.2 10.8H5l4.1 1.3 4.8-1.7c.9-.3 1.4.9.5 1.4l-4.8 2.6-5.6-.6H1.2Z" fill="#b8c0c4"/></svg>Hard Support</button>
         </div></div>
       </div>
-      <div id="wc"></div>
       <div class="list" id="list"><div class="empty">Carregando…</div></div>
       <div class="foot">
         <details class="calc"><summary>Como a nota é calculada</summary>
@@ -510,16 +603,16 @@ button:focus-visible,.chip:focus-visible{outline:2px solid var(--gold);outline-o
     <li><b>Marque os heróis do draft</b><span>Digite o nome (aceita apelidos como am, wd, cm) e use os botões <em class="t-en">Inimigo</em>, <em class="t-al">Aliado</em> ou <em>Ban</em>. No teclado: <kbd>Enter</kbd> inimigo, <kbd>Shift</kbd>+<kbd>Enter</kbd> aliado, <kbd>Ctrl</kbd>+<kbd>Enter</kbd> ban.</span></li>
     <li><b>Veja os melhores picks</b><span>A lista se atualiza a cada herói marcado. O número grande é a nota; embaixo vêm a chance de vitória, contra quem ele vai bem ou mal, com quem combina, a lane e quem pode te counterar ("Cuidado com").</span></li>
     <li><b>Abra a build</b><span>Clique em <em class="t-go">Build</em> no herói: itens contra este draft, itens iniciais, core, situacionais, neutros, skills e talentos.</span></li>
-    <li><b>Plano de jogo</b><span>Embaixo da chance de vitória: em que tempo de jogo seu time é mais forte (lutar cedo ou segurar) e quando os inimigos costumam fechar os itens que mudam a luta. Na lane, <em>⚠ perde feio</em> avisa quem costuma atropelar aquela lane (perder a lane muito atrás em ouro e experiência); ▲▼ ao lado do herói mostra quem está subindo ou caindo na semana.</span></li>
-    <li><b>Pick ao vivo</b><span>No computador, clique em <em>🎯 Pick ao vivo</em> antes do draft. Abre uma janela pequena que fica por cima do jogo: clique nela, digite o herói e veja os melhores picks sem Alt+Tab. Marque o seu em <em class="t-go">Meu</em>, veja os itens dele na aba <em>Build</em> (clique no item quando comprar), use <em>Travar</em> para não mudar nada sem querer durante o jogo e <em>Nova partida</em> para zerar tudo. O Dota precisa estar em janela sem bordas (Configurações, Vídeo) e esta aba precisa ficar aberta.</span></li>
-    <li><b>Assistente de partida</b><span>Em <em class="t-go">⏱ Assistente de partida</em>: runas, stacks, lótus, Santuário de Sabedoria, Tormentor e itens neutros, com o que é tarefa da sua posição. O relógio opcional acompanha o tempo do jogo e avisa uns segundos antes. Você pode só ouvir os avisos ou, no computador, clicar em <em>🗔 Ver por cima do jogo</em>.</span></li>
+    <li><b>Plano de jogo</b><span>No quadro Plano de jogo: em que tempo de jogo seu time é mais forte (lutar cedo ou segurar) e quando os inimigos costumam fechar os itens que mudam a luta. Na lane, <em>⚠ perde feio</em> avisa quem costuma atropelar aquela lane (perder a lane muito atrás em ouro e experiência); ▲▼ ao lado do herói mostra quem está subindo ou caindo na semana.</span></li>
+    <li><b>Pick ao vivo</b><span>No computador, clique em <em>Pick ao vivo</em> antes do draft. Abre uma janela pequena que fica por cima do jogo: clique nela, digite o herói e veja os melhores picks sem Alt+Tab. Marque o seu em <em class="t-go">Meu</em>, veja os itens dele na aba <em>Build</em> (clique no item quando comprar), use <em>Travar</em> para não mudar nada sem querer durante o jogo e <em>Nova partida</em> para zerar tudo. O Dota precisa estar em janela sem bordas (Configurações, Vídeo) e esta aba precisa ficar aberta.</span></li>
+    <li><b>Assistente de partida</b><span>Em <em class="t-go">Assistente de partida</em>: runas, stacks, lótus, Santuário de Sabedoria, Tormentor e itens neutros, com o que é tarefa da sua posição. O relógio opcional acompanha o tempo do jogo e avisa uns segundos antes. Você pode só ouvir os avisos ou, no computador, clicar em <em>🗔 Ver por cima do jogo</em>.</span></li>
     <li><b>Já pegou seu herói?</b><span>Busque ele e clique em <em class="t-go">Meu</em>. Ele fica fixo no topo com a build aberta, mesmo que não esteja entre as sugestões.</span></li>
   </ol>
   <p class="tut-d">Dicas: clique no nome de um herói marcado para tirar ele; clique em "pos" para trocar a posição dele. "Limpar draft" começa de novo. Os dados são de estatística de jogos do Dota 2 (Divine e Immortal) e se atualizam todo dia.</p>
   <button type="button" class="tut-ok" data-tut-x>Entendi</button>
 </dialog>
 <dialog id="tpo" aria-labelledby="tpo-t">
-  <div class="tut-h"><h2 id="tpo-t">⏱ Assistente de partida</h2><button type="button" class="tp-mpb" data-tpa="mp" id="tp-mpb" aria-pressed="false" title="Mostra só o relógio, os próximos avisos e Roshan/Tormentor, grande para olhar durante o jogo">🎮 Modo partida</button><button type="button" class="tp-mpb" data-tpa="jan" id="tp-jan" style="margin-left:0" title="Abre o relógio e os próximos avisos numa janela pequena por cima do Dota. É opcional: sem ela, os avisos por voz continuam." hidden>🗔 Ver por cima do jogo</button><button type="button" class="tut-x" data-tpo-x aria-label="Fechar">✕</button></div>
+  <div class="tut-h"><h2 id="tpo-t">Assistente de partida</h2><button type="button" class="tp-mpb" data-tpa="mp" id="tp-mpb" aria-pressed="false" title="Mostra só o relógio, os próximos avisos e Roshan/Tormentor, grande para olhar durante o jogo">🎮 Modo partida</button><button type="button" class="tp-mpb" data-tpa="jan" id="tp-jan" style="margin-left:0" title="Abre o relógio e os próximos avisos numa janela pequena por cima do Dota. É opcional: sem ela, os avisos por voz continuam." hidden>🗔 Ver por cima do jogo</button><button type="button" class="tut-x" data-tpo-x aria-label="Fechar">✕</button></div>
   <p class="tp-sub">O que acontece em cada minuto do jogo e o que é tarefa da sua posição. Conferido nas notas do patch <b id="tp-patch">7.42a</b>.</p>
   <div class="tp-pos" id="tp-pos"></div>
   <div class="tp-foco" id="tp-foco"></div>
@@ -549,6 +642,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const ALIAS={'Anti-Mage':'am antimage','Ancient Apparition':'aa','Witch Doctor':'wd','Shadow Shaman':'ss rhasta','Crystal Maiden':'cm','Windranger':'wr windrunner','Spirit Breaker':'sb bara','Earthshaker':'es','Elder Titan':'et','Outworld Destroyer':'od','Phantom Assassin':'pa','Phantom Lancer':'pl','Queen of Pain':'qop','Shadow Fiend':'sf','Nature\'s Prophet':'np furion','Wraith King':'wk','Dragon Knight':'dk','Keeper of the Light':'kotl','Templar Assassin':'ta','Legion Commander':'lc','Bounty Hunter':'bh','Omniknight':'omni','Shadow Demon':'sd','Chaos Knight':'ck','Bristleback':'bb','Beastmaster':'bm','Dark Seer':'ds','Death Prophet':'dp','Night Stalker':'ns','Nyx Assassin':'nyx','Skywrath Mage':'sky','Winter Wyvern':'ww','Treant Protector':'treant','Centaur Warrunner':'centaur cw','Monkey King':'mk','Void Spirit':'vs','Storm Spirit':'storm','Ember Spirit':'ember','Earth Spirit':'earth','Faceless Void':'fv void','Lone Druid':'ld','Troll Warlord':'troll','Primal Beast':'pb','Naga Siren':'naga','Sand King':'sk','Vengeful Spirit':'venge vengeful','Ogre Magi':'ogre','Dark Willow':'dw','Lifestealer':'ls naix','Io':'wisp','Clockwerk':'clock','Timbersaw':'timber','Underlord':'pit','Doom':'doom','Magnus':'mag','Tidehunter':'tide','Juggernaut':'jugg','Morphling':'morph','Terrorblade':'tb','Spectre':'spec','Medusa':'dusa','Drow Ranger':'drow','Arc Warden':'arc','Leshrac':'lesh','Necrophos':'necro','Outworld Destroyer':'od','Keeper of the Light':'kotl','Sniper':'sniper','Batrider':'bat','Broodmother':'brood','Visage':'visage','Enigma':'enigma','Mars':'mars'};
 let D=null,names=[],idx={},C=[],ROLES=[],P={},BD=null,IC={},HB={};
 const pic=(n,c)=>P[n]?`<img class="pic ${c||''}" src="${esc(P[n])}" alt="" loading="lazy">`:'';
+const picG=n=>P[n]?`<img class="pic g" src="herois/${n.toLowerCase().replace(/[^a-z]/g,'')}.webp" data-f="${esc(P[n])}" onerror="this.onerror=null;this.src=this.dataset.f" alt="">`:'';
 const st={en:[],al:[],ban:[],ps:{},pos:'5',sel:0,open:null};
 try{const s=JSON.parse(localStorage.getItem('d2s_pos')||'null');if(s&&/^[1-5]$/.test(s))st.pos=s}catch(e){}
 const parse=s=>{const o={};if(!s)return o;for(const e of s.split(';')){const [i,r,m,d,l,k]=e.split(':');(o[+i]||(o[+i]=[])).push({r:+r,m:+m,d:+d,l:l===''?null:+l,k:k===undefined||k===''?null:+k})}return o};
@@ -601,10 +695,11 @@ function drawSug(){
 }
 function chips(side,cls){
   const a=st[side];
-  $('#'+side).innerHTML=a.length?a.map(n=>side==='ban'
-    ?`<span class="chip ${cls}" data-rm="${esc(n)}" title="Remover">${pic(n,'s')}${esc(n)}</span>`
-    :`<span class="chip ${cls}"><span data-rm="${esc(n)}" title="Remover" class="hrow" style="gap:6px">${pic(n,'s')}${esc(n)}</span><button class="pb" data-cy="${esc(n)}" title="Trocar posição">${rtag(st.ps[n])}</button></span>`).join('')
-    :`<div class="empty">${side==='en'?'Nenhum inimigo ainda. A lista mostra os mais fortes do meta.':side==='al'?'Nenhum aliado ainda.':'Opcional.'}</div>`;
+  if(side==='ban'){$('#ban').innerHTML=a.map(n=>`<span class="chip ban" data-rm="${esc(n)}" title="Remover">${pic(n,'s')}${esc(n)}</span>`).join('');$('#ban-w').hidden=!a.length;return}
+  const cheio=a.map(n=>`<div class="slot ${cls}"><button type="button" class="slot-h" data-rm="${esc(n)}" title="Remover ${esc(n)}" aria-label="Remover ${esc(n)}">${picG(n)}<span class="slot-n">${esc(n)}</span></button><button type="button" class="pb" data-cy="${esc(n)}" title="Trocar posição (${RN[st.ps[n]]})">${rtag(st.ps[n])}</button></div>`);
+  const vazio=`<button type="button" class="slot vazio ${cls}" data-foco title="Buscar herói" aria-label="Buscar herói"><span>+</span></button>`;
+  const eu=side!=='al'?'':st.me?`<div class="slot eu"><button type="button" class="slot-h" data-me-x title="Tirar seu pick" aria-label="Tirar seu pick">${picG(st.me)}<span class="slot-n">${esc(st.me)}</span></button><span class="pb">Você</span></div>`:`<div class="slot vazio eu"><span>${ric(+st.pos)}</span><b>Você</b></div>`;
+  $('#'+side).innerHTML=cheio.join('')+vazio.repeat(Math.max(0,(side==='en'?5:4)-a.length))+eu;
 }
 const sg=v=>(v>=0?'+':'')+v.toFixed(1);
 const cl=v=>v>0.05?'pos-v':v<-0.05?'neg-v':'';
@@ -919,11 +1014,12 @@ function winChance(A,E){ // A,E: [[nome,pos],...]
 }
 const teamA=()=>st.al.map(n=>[n,st.ps[n]]),teamE=()=>st.en.map(n=>[n,st.ps[n]]);
 function drawWC(){
-  const el=$('#wc');if(!D||(!st.al.length&&!st.en.length)){el.innerHTML='';return}
-  const w=winChance(teamA(),teamE());const k=st.al.length+st.en.length;
-  el.innerHTML=`<div class="wc"><div class="wc-lab">Chance de vitória</div><div class="wc-top"><span class="a">Seu time ${w.toFixed(0)}%</span><span class="e">${(100-w).toFixed(0)}% Inimigos</span></div>
-  <div class="wc-bar"><i style="width:${w.toFixed(1)}%"></i></div>
-  <small>Com ${k} de 9 heróis marcados (sem o seu pick). Cada sugestão abaixo mostra como fica a chance se você pegar ela. É uma estimativa pelos counters, sinergias e taxa de vitória dos heróis; testada em 6.900 partidas de alto nível do 7.42, acerta o vencedor em 58% delas (draft não é tudo: a partida ainda é jogada).</small></div>${planoHTML()}`;
+  const el=$('#wc'),cb=$('#wcb');
+  if(!D||(!st.al.length&&!st.en.length)){el.innerHTML='';el.hidden=true;cb.innerHTML='<b class="vs">VS</b>';return}
+  const w=winChance(teamA(),teamE());const k=st.al.length+st.en.length,wr=Math.round(w);
+  cb.innerHTML=`<div class="wc-lab">Chance de vitória</div><div class="wc-top"><span class="a">${wr}%</span><span class="e">${100-wr}%</span></div><div class="wc-bar"><i style="width:${w.toFixed(1)}%"></i></div><small>${k} de 9 heróis, sem o seu pick</small>`;
+  el.hidden=false;
+  el.innerHTML=`<h2>Plano de jogo</h2>${planoHTML()}<details class="calc"><summary>Como a chance de vitória é estimada</summary><p>Usa os counters, as sinergias e a taxa de vitória dos heróis marcados, sem contar o seu pick. Cada sugestão da lista mostra como fica a chance se você pegar ela.</p><p>Testada em 6.900 partidas de alto nível do 7.42, acerta o vencedor em 58% delas. Draft não é tudo: a partida ainda é jogada.</p></details>`;
 }
 // itens que mudam a luta (o inimigo fica muito mais forte quando fecha um deles)
 const CHAVE=new Set(['black_king_bar','blink','overwhelming_blink','swift_blink','arcane_blink','ultimate_scepter','aghanims_shard','bfury','manta','radiance','desolator','sange_and_yasha','satanic','skadi','butterfly','abyssal_blade','basher','monkey_king_bar','daedalus','greater_crit','assault','heart','shivas_guard','refresher','sheepstick','cyclone','force_staff','glimmer_cape','mekansm','guardian_greaves','pipe','crimson_guard','lotus_orb','silver_edge','invis_sword','orchid','bloodthorn','nullifier','diffusal_blade','disperser','harpoon','echo_sabre','maelstrom','mjollnir','gleipnir','gungir','armlet','hand_of_midas','travel_boots','phylactery','khanda','parasma','octarine_core','kaya_and_sange','yasha_and_kaya','aether_lens','ethereal_blade','dagon','dagon_5','vladmir','spirit_vessel','solar_crest','pavise','heavens_halberd','eternal_shroud','blade_mail','aeon_disk','sphere','wind_waker','bloodstone','mage_slayer','meteor_hammer','rod_of_atos','veil_of_discord','helm_of_the_overlord','helm_of_the_dominator','soul_ring','falcon_blade','power_treads','phase_boots','arcane_boots','tranquil_boots','boots_of_bearing']);
@@ -965,7 +1061,7 @@ function render(){
   const u=used();
   if(!st.en.length&&!st.al.length&&!st.ban.length&&!st.me&&!st.meta){
     $('#rtitle').textContent='Melhores picks';
-    $('#list').innerHTML=`<div class="start"><b>Marque os heróis do draft para ver as sugestões.</b><span>Digite um herói na busca e marque como inimigo, aliado ou ban. A lista aparece e se ajusta a cada herói.</span><button type="button" id="show-meta">Vou pickar primeiro: ver os mais fortes do meta</button></div>`;
+    $('#list').innerHTML=`<div class="start"><ol><li><b>Escolha sua posição</b><span>Nos botões aqui em cima.</span></li><li><b>Marque os heróis do draft</b><span>Digite o nome na busca e diga se é inimigo, aliado ou ban.</span></li><li><b>Pegue o primeiro da lista</b><span>Ela se ajusta a cada herói, e o botão Build mostra os itens.</span></li></ol><button type="button" id="show-meta">Vou pickar primeiro: ver os mais fortes do meta</button></div>`;
     return;
   }
   // só heróis que jogam nessa posição em 10%+ das partidas (ex.: Death Prophet pos 5 é só 7%; nas partidas de 3-5/12 quem jogou fora da posição usual ganhou 46%)
@@ -994,7 +1090,7 @@ const pct1=v=>v.toFixed(1).replace('.',',')+'%',mil=n=>n.toLocaleString('pt-BR')
 function itemHTML(r,i,mine){
   return `<div class="it ${mine?'mine':i===0?'first':''}">
     <div class="rk">${mine?'★':i+1}</div>
-    <div class="hrow">${pic(r.c.n)}<div><span class="hn">${esc(r.c.n)}</span>${tierB(r.c.n,r.c.p)}${espB(r.c.n,r.c.p)}${tendHTML(r.c.n)}${mine?`<button type="button" class="me-x" data-me-x title="Tirar seu pick">Trocar</button>`:''}<span class="pos">${rtag(r.c.p)} · ${pct1(r.c.wr)} de vitória em ${mil(r.c.m)} jogos</span>${isEsp(r.c.n,r.c.p)?`<span class="esp-t">Herói de muita prática: prefira se você já joga com ele.</span>`:''}</div></div>
+    <div class="hrow">${picG(r.c.n)}<div><span class="hn">${esc(r.c.n)}</span>${tierB(r.c.n,r.c.p)}${espB(r.c.n,r.c.p)}${tendHTML(r.c.n)}${mine?`<button type="button" class="me-x" data-me-x title="Tirar seu pick">Trocar</button>`:''}<span class="pos">${rtag(r.c.p)} · ${pct1(r.c.wr)} de vitória em ${mil(r.c.m)} jogos</span>${isEsp(r.c.n,r.c.p)?`<span class="esp-t">Herói de muita prática: prefira se você já joga com ele.</span>`:''}</div></div>
     <div class="sc ${cl(r.t)}">${sg(r.t)}<button type="button" class="bld" data-b="${esc(r.c.n+'@'+r.c.p)}" aria-expanded="${st.open===r.c.n+'@'+r.c.p}">Build</button></div>
     <div class="parts">${st.al.length||st.en.length?`<span>Vitória <b class="${cl(r.wc-50)}">${r.wc.toFixed(0)}%</b></span>`:''}<span>Meta <b class="${cl(r.meta)}">${sg(r.meta)}</b></span>${st.en.length?`<span>Counter <b class="${cl(r.ct)}">${sg(r.ct)}</b></span>`:''}${st.al.length?`<span>Sinergia <b class="${cl(r.sy)}">${sg(r.sy)}</b></span>`:''}${r.risk?`<span>Risco <b class="neg-v">${sg(r.risk)}</b></span>`:''}</div>
     ${cardLane(r.c)}
@@ -1056,6 +1152,7 @@ document.addEventListener('click',e=>{
   const a=e.target.closest('[data-a]');if(a){add(a.dataset.n,a.dataset.a);return}
   const cy=e.target.closest('[data-cy]');if(cy){const n=cy.dataset.cy;st.ps[n]=st.ps[n]%5+1;render();$('#q').focus();return}
   const r=e.target.closest('[data-rm]');if(r){const n=r.dataset.rm;for(const k of['en','al','ban'])st[k]=st[k].filter(x=>x!==n);render();$('#q').focus();return}
+  if(e.target.closest('[data-foco]')){$('#q').focus();return}
   if(e.target.closest('#show-meta')){st.meta=true;render();return}
   const mx=e.target.closest('[data-me-x]');if(mx){st.me=null;st.meOpen=null;st.open=null;render();$('#q').focus();return}
   const bb=e.target.closest('[data-b]');if(bb){const k=bb.dataset.b;st.open=st.open===k?null:k;render();return}
@@ -1129,7 +1226,6 @@ $('#help').addEventListener('click',openTut);
 document.querySelectorAll('.topb button').forEach(b=>b.addEventListener('click',()=>document.querySelectorAll('.topb button').forEach(x=>x.classList.toggle('on',x===b))));
 tut.addEventListener('click',e=>{if(e.target.closest('[data-tut-x]')||e.target===tut){tut.close();try{localStorage.setItem('pc_tut','1')}catch(_){}$('#q').focus()}});
 tut.addEventListener('close',()=>{try{localStorage.setItem('pc_tut','1')}catch(_){}});
-try{if(!localStorage.getItem('pc_tut')&&!location.hash.includes('='))setTimeout(openTut,300)}catch(e){}
 $('#clear').addEventListener('click',()=>{st.meta=false;st.en=[];st.al=[];st.ban=[];st.me=null;st.meOpen=null;st.open=null;st.ps={};$('#q').value='';render();$('#q').focus()});
 document.addEventListener('keydown',e=>{if(e.key==='/'&&document.activeElement!==$('#q')){e.preventDefault();$('#q').focus()}});
 // ===== Modo captura de tela (opcional): cola um print (Ctrl+V) da escolha de heróis e marca o draft =====
@@ -1669,7 +1765,7 @@ ${b.k||b.t||b.n?`<details${detB?' open':''}><summary>Os dois lados dos talentos,
   poe('#jmx',q?`${ic(q[0])}<span class="nm">${prox.map(x=>esc(nomeIt(x[0]))).join(' ou ')}</span><em>${q[2]?'~'+q[2]+"'":'inicial'}</em>`:`${pic(n)}<span class="nm">Build completa</span><em>Abrir</em>`);
 }
 let detB=false;
-function rotulos(){const ab=W&&!W.closed;bt.textContent=ab&&modo==='pick'?'✕ Fechar janela':'🎯 Pick ao vivo';bp.textContent=ab&&modo==='partida'?'✕ Fechar janela':'🗔 Ver por cima do jogo'}
+function rotulos(){const ab=W&&!W.closed;bt.innerHTML=ab&&modo==='pick'?'✕ Fechar janela':'<svg class="ui" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7"/><circle cx="10" cy="10" r="2.6"/><path d="M10 1v3M10 16v3M1 10h3M16 10h3"/></svg>Pick ao vivo';bp.textContent=ab&&modo==='partida'?'✕ Fechar janela':'🗔 Ver por cima do jogo'}
 function troca(m,tam){
   if(tam&&!mini&&m!==modo){TAM[modo]=[W.innerWidth,W.innerHeight];modo=m;tamanho(m)}
   modo=m;j$('#jdr').hidden=m!=='pick';j$('#jpt').hidden=m!=='partida';j$('#jbd').hidden=m!=='build';
