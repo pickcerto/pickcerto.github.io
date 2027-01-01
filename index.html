@@ -1566,14 +1566,22 @@ function objHTML(){const ob=T.obj||{r:[],t:[]},g=agora(),nr=ob.r.length,nt=ob.t.
   if(lt!==null)t+=`<span>${nt}ª morte em ${mmss(lt)} · volta em <b>${mmss(lt+600)}</b> · próximo dá ${nt>=1?'Corneta + Shard':'Corneta'}</span>`;
   else t+=`<span>1º dá a Corneta; Shard a partir do 2º</span>`;
   return `<div>${r}${nr||nt?'':''}</div><div>${t}</div>${nr||nt?'<div><button type="button" data-tpa="undo" title="Desfaz a última morte marcada">Desfazer última</button></div>':''}`}
-function proximos(g,n){const on=ligados();const meus=evs(Math.floor(g)-5,Math.floor(g)+420).concat(objEvs().filter(e=>e.s>=g-5&&e.s<=g+900)).sort((a,b)=>a.s-b.s).filter(e=>on.includes(grupo(e.id))&&(!T.ate||e.s<=T.ate||SEMPRE.includes(e.id)));
-  /* Santuário, runa de recompensa ou de poder (X:00) e stack (X-1:53) caem juntos: um aviso só, o jogador escolhe.
-     Lótus e stack também: a lótus vem primeiro porque tem preferência; o stack é para quando ela não é viável.
-     Se dois deles caem no mesmo minuto, o stack junta só com o primeiro (lótus > Santuário > recompensa > poder). */
-  const JUN={lot:['lotstk','Lótus ou stack','Garanta a lótus ou faça o stack'],sab:['sabstk','Santuário ou stack','Vá para o Santuário de Sabedoria ou faça o stack'],rec:['recstk','Runa de recompensa ou stack','Vá para a runa de recompensa ou faça o stack'],pod:['podstk','Runa de poder ou stack','Vá para a runa de poder ou faça o stack']};
-  const stkS=new Set(meus.filter(e=>e.id==='stk').map(e=>e.s)),dono={};
-  for(const id of ['lot','sab','rec','pod'])for(const e of meus)if(e.id===id&&stkS.has(e.s-7)&&!(e.s in dono))dono[e.s]=id;
-  const jun=meus.filter(e=>!(e.id==='stk'&&dono[e.s+7])).map(e=>dono[e.s]===e.id?{...e,vk:JUN[e.id][0],nome:JUN[e.id][1],av:[30,JUN[e.id][2]]}:e.id==='lot'&&(pos()===1||pos()===3)?{...e,av:[30,'Veja se dá para garantir a lótus com o suporte']}:e);
+function proximos(g,n){const on=ligados();const meus=evs(Math.floor(g)-13,Math.floor(g)+420).concat(objEvs().filter(e=>e.s>=g-5&&e.s<=g+900)).sort((a,b)=>a.s-b.s).filter(e=>on.includes(grupo(e.id))&&(!T.ate||e.s<=T.ate||SEMPRE.includes(e.id)));
+  /* Um aviso só por minuto: lótus, Santuário, runas (X:00) e stack (X-1:53) caem juntos e o jogador escolhe.
+     A voz fala no máximo 2 opções, nesta ordem de preferência; a tela mostra as outras entre parênteses. */
+  const OP={lot:['Lótus','lótus'],sab:['Santuário','Santuário de Sabedoria'],rec:['Runa de recompensa','runa de recompensa'],pod:['Runa de poder','runa de poder'],stk:['Stack','stack']},ORD=Object.keys(OP);
+  const SO={lot:'Garanta a lótus',sab:'Vá para o Santuário de Sabedoria',rec:'Vá para a runa de recompensa',pod:'Vá para a runa de poder'};
+  const min={},quieto=id=>(T.snd||{})[grupo(id)]==='nao',cai=e=>e.id==='stk'?e.s+7:e.s;
+  for(const e of meus)if(OP[e.id])(min[cai(e)]=min[cai(e)]||[]).push(e);
+  const jun=[];
+  for(const e of meus){const G=OP[e.id]&&min[cai(e)];
+    if(!G||G.length<2){jun.push(e.id==='lot'&&(pos()===1||pos()===3)?{...e,av:[30,'Veja se dá para garantir a lótus com o suporte']}:e);continue}
+    G.sort((x,y)=>quieto(x.id)-quieto(y.id)||ORD.indexOf(x.id)-ORD.indexOf(y.id));
+    if(e!==G[0])continue;
+    const [x,y]=G,resto=G.slice(2).map(z=>OP[z.id][1]),t=OP[x.id][0]+' ou '+OP[y.id][1].replace('Santuário de Sabedoria','Santuário');
+    const fala=quieto(y.id)?(SO[x.id]||'Prepare o stack'):y.id==='stk'?SO[x.id]+' ou faça o stack':OP[x.id][0]+' ou '+OP[y.id][1];
+    jun.push({...x,s:cai(x),junto:1,nome:t+(resto.length?` (ou ${resto.join(', ')})`:''),av:[30,fala]})}
+  jun.sort((x,y)=>x.s-y.s);
   return jun.filter(e=>e.s>=g-5).slice(0,n)}
 let ac=null;
 /* Toques próprios (notas geradas no navegador, nenhum som do jogo): [nome, [[freq Hz, início s, duração s, forma]]] */
@@ -1601,7 +1609,7 @@ function tick(){const g=agora(),on=T.run||T.base||T.at;
   const clk=$t('tp-clk');clk.textContent=on?mmss(g):'--:--';clk.classList.toggle('off',!T.run);
   const oh=objHTML();if(oh!==tick.oh){$t('tp-obj').innerHTML=oh;tick.oh=oh}
   const px=on?proximos(g,4):[];
-  const lead=e=>(e.av||AV[e.id]||[15])[0],txt=(e,f)=>f<=lead(e)&&f>0?(e.av||AV[e.id]||[0,e.nome])[1]:e.nome;
+  const lead=e=>(e.av||AV[e.id]||[15])[0],txt=(e,f)=>!e.junto&&f<=lead(e)&&f>0?(e.av||AV[e.id]||[0,e.nome])[1]:e.nome;
   const html=px.map(e=>{const f=e.s-g;return `<div class="tp-px ${f<=lead(e)?'ja':''}"><span>${e.ic}</span><span>${esc(txt(e,f))}</span><span class="cd">${f<=0?'agora':mmss(f)}</span></div>`}).join('');
   const fim=on&&T.ate&&g>T.ate?`<div class="tp-px"><span>🔕</span><span>Lembretes pausados depois de ${T.ate/60} min. Roshan, Tormentor e neutros continuam, se estiverem ligados.</span></div>`:'';
   const h2=html+fim;if(h2!==ult){$t('tp-prox').innerHTML=h2;ult=h2}
@@ -1646,7 +1654,7 @@ pill.addEventListener('click',abre);
 document.getElementById('tempos').addEventListener('click',abre);
 /* O que a janela por cima do jogo precisa para mostrar e controlar o assistente. */
 const estado=()=>{const g=agora(),on=!!(T.run||T.base||T.at),ob=T.obj||{r:[],t:[]},nr=ob.r.length,nt=ob.t.length;
-  const px=on?proximos(g,4).filter(e=>e.s-g>-5).slice(0,3).map(e=>{const f=e.s-g,l=(e.av||AV[e.id]||[15])[0];const av=((e.av||AV[e.id]||[0,e.nome])[1]).split(',')[0];return{ic:e.ic,ja:f<=l,c:av.length<e.nome.length?av:e.nome,n:f<=l&&f>0?(e.av||AV[e.id]||[0,e.nome])[1]:e.nome,cd:f<=0?'agora':mmss(f)}}):[];
+  const px=on?proximos(g,4).filter(e=>e.s-g>-5).slice(0,3).map(e=>{const f=e.s-g,l=(e.av||AV[e.id]||[15])[0];const av=((e.av||AV[e.id]||[0,e.nome])[1]).split(',')[0];return{ic:e.ic,ja:f<=l,c:av.length<e.nome.length?av:e.nome,n:!e.junto&&f<=l&&f>0?(e.av||AV[e.id]||[0,e.nome])[1]:e.nome,cd:f<=0?'agora':mmss(f)}}):[];
   return{on,run:T.run,clk:on?mmss(g):'--:--',px,av:T.av,pos:RN[pos()],fim:!!(on&&T.ate&&g>T.ate)&&T.ate/60,morte:nr+nt>0,
     ros:nr?`volta entre ${mmss(ob.r[nr-1]+rBase(nr))} e ${mmss(ob.r[nr-1]+rBase(nr)+180)}`:`1ª morte dá Aegis · costuma cair entre ${ROSM.de} e ${ROSM.ate} min`,tor:nt?`volta em ${mmss(ob.t[nt-1]+600)}`:'aparece aos 15:00'}};
 const aviso=v=>{T.av=v;T.avEsc=1;save();ctl();if(v==='voz')fala('Avisos por voz ligados');else if(v==='som')bip()};
