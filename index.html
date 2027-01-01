@@ -514,6 +514,7 @@ button{background:#1c232c}
 @media(max-width:700px){.fo-l{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){.it.first .pic.g,.it.mine .pic.g{width:84px;height:47px}.it.first .hrow,.it.mine .hrow{gap:10px}.it.first .hn,.it.mine .hn{font-size:22px}.it.first .sc,.it.mine .sc{font-size:27px}}
 .tlb{padding:0 6px;white-space:nowrap;letter-spacing:.01em}.tl-exp{font-size:13px}.tl-exp b{color:var(--ink);font-weight:600}
+.esp.nov{border-color:#5aa9e6;color:#8fc8f5}.nov-t{grid-column:1/-1;margin:0;color:#8fc8f5;font-size:13px}
 </style>
 
 <header class="bar"><div class="bar-in">
@@ -1109,12 +1110,17 @@ function tierB(n,p){const TL=D&&D.tier;if(!TL||TL.fonte!=='D2PT')return '';const
 /* Herói de especialista: quem joga com ele nessa posição costuma ter muitas partidas dele (lista em dados.json 'esp', coleta/especialistas.py). */
 const isEsp=(n,p)=>!!(D&&D.esp&&D.esp[n+'@'+p]);
 const espB=(n,p)=>isEsp(n,p)?`<span class="esp" title="Quem joga com ele nesta posição costuma ter umas 3 vezes mais partidas com o herói do que o normal, ou mais. Então a vitória dele é de gente treinada.">Especialista</span>`:'';
+/* Novidade: virou moda nesta posição há poucos dias (dados.json 'nov' = [% das partidas dele antes, % agora, partidas em 7 dias], coleta/novidade.py). */
+const nov=(n,p)=>D&&D.nov&&D.nov[n+'@'+p];
+const novB=(n,p)=>nov(n,p)?`<span class="esp nov" title="Antes quase ninguém jogava com ele nesta posição. Compara os últimos 7 dias com as 3 semanas anteriores (Divine e Immortal).">Novidade</span>`:'';
+const novT=(n,p)=>{const v=nov(n,p);return v?`<span class="esp-t nov-t">Moda recente de ${RN[p]}: era ${v[0]}% das partidas do herói e na última semana foi ${v[1]}%. Os números ainda podem mudar.</span>`:''};
 const pct1=v=>v.toFixed(1).replace('.',',')+'%',mil=n=>n.toLocaleString('pt-BR');
 function itemHTML(r,i,mine){
   return `<div class="it ${mine?'mine':i===0?'first':''}">
     <div class="rk">${mine?'★':i+1}</div>
-    <div class="hrow">${picG(r.c.n)}<div><span class="hn">${esc(r.c.n)}</span>${tierB(r.c.n,r.c.p)}${espB(r.c.n,r.c.p)}${tendHTML(r.c.n)}${mine?`<button type="button" class="me-x" data-me-x title="Tirar seu pick">Trocar</button>`:''}<span class="pos">${rtag(r.c.p)} · ${pct1(r.c.wr)} de vitória em ${mil(r.c.m)} jogos</span>${isEsp(r.c.n,r.c.p)?`<span class="esp-t">Herói de muita prática: prefira se você já joga com ele.</span>`:''}</div></div>
+    <div class="hrow">${picG(r.c.n)}<div><span class="hn">${esc(r.c.n)}</span>${tierB(r.c.n,r.c.p)}${espB(r.c.n,r.c.p)}${novB(r.c.n,r.c.p)}${tendHTML(r.c.n)}${mine?`<button type="button" class="me-x" data-me-x title="Tirar seu pick">Trocar</button>`:''}<span class="pos">${rtag(r.c.p)} · ${pct1(r.c.wr)} de vitória em ${mil(r.c.m)} jogos</span>${isEsp(r.c.n,r.c.p)?`<span class="esp-t">Herói de muita prática: prefira se você já joga com ele.</span>`:''}</div></div>
     <div class="sc ${cl(r.t)}">${sg(r.t)}<button type="button" class="bld" data-b="${esc(r.c.n+'@'+r.c.p)}" aria-expanded="${st.open===r.c.n+'@'+r.c.p}">Build</button></div>
+    ${novT(r.c.n,r.c.p)}
     <div class="parts">${st.al.length||st.en.length?`<span>Vitória <b class="${cl(r.wc-50)}">${r.wc.toFixed(0)}%</b></span>`:''}<span>Força <b class="${cl(r.meta)}">${sg(r.meta)}</b></span>${st.en.length?`<span>Counter <b class="${cl(r.ct)}">${sg(r.ct)}</b></span>`:''}${st.al.length?`<span>Sinergia <b class="${cl(r.sy)}">${sg(r.sy)}</b></span>`:''}${r.risk?`<span>Risco <b class="neg-v">${sg(r.risk)}</b></span>`:''}</div>
     ${mine||i===0?resumoHTML(r):''}
     ${cardLane(r.c)}
