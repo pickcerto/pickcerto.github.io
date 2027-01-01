@@ -513,6 +513,7 @@ button{background:#1c232c}
 .resumo{grid-column:1/-1;margin:0;font-size:15px;color:#c9d1da}.resumo b{color:var(--ink);font-weight:600}
 @media(max-width:700px){.fo-l{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){.it.first .pic.g,.it.mine .pic.g{width:84px;height:47px}.it.first .hrow,.it.mine .hrow{gap:10px}.it.first .hn,.it.mine .hn{font-size:22px}.it.first .sc,.it.mine .sc{font-size:27px}}
+.tlb{padding:0 6px;white-space:nowrap;letter-spacing:.01em}.tl-exp{font-size:13px}.tl-exp b{color:var(--ink);font-weight:600}
 </style>
 
 <header class="bar"><div class="bar-in">
@@ -558,7 +559,7 @@ button{background:#1c232c}
 
     <div class="panel res">
       <div class="row-ctl">
-        <h2 id="rtitle">Melhores picks agora</h2>
+        <h2 id="rtitle">Sugestões do PickCerto</h2>
         <div class="segw"><span class="segl">Sua posição</span><div class="seg" role="group" aria-label="Sua posição">
           <button type="button" data-p="1" aria-pressed="false"><svg class="ric" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.6 1.6 14.4 1.6 14.2 4.4 7 11.6 4.4 9 11.6 1.8Z" fill="#6b7fe0"/><path d="M3.2 8.6 7.4 12.8" stroke="#6b7fe0" stroke-width="1.7" stroke-linecap="round"/><path d="M2 14 4.4 11.6" stroke="#4b5bb0" stroke-width="2.2" stroke-linecap="round"/></svg>Carry</button>
           <button type="button" data-p="2" aria-pressed="false"><svg class="ric" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 2.5Q13.5 2.5 13.5 13.5" fill="none" stroke="#3aa6b0" stroke-width="1.7"/><path d="M2.5 2.5 13.5 13.5" stroke="#3aa6b0" stroke-width=".9"/><path d="M4 12 11.8 4.2M11.8 4.2 9 4.4M11.8 4.2 11.6 7" fill="none" stroke="#3aa6b0" stroke-width="1.4" stroke-linecap="round"/></svg>Mid</button>
@@ -572,7 +573,7 @@ button{background:#1c232c}
         <details class="calc"><summary>Como a nota é calculada</summary>
           <p>A nota soma quatro partes, em pontos de win rate:</p>
           <ul>
-            <li><b>Meta</b>: quão forte o herói está no patch, nessa posição.</li>
+            <li><b>Força</b>: quão forte o herói está nessa posição, em jogos Divine e Immortal.</li>
             <li><b>Counter</b>: como ele se sai contra cada inimigo marcado.</li>
             <li><b>Sinergia</b>: como ele combina com cada aliado marcado.</li>
             <li><b>Risco</b>: desconto pelos 2 piores counters que o inimigo ainda pode pegar.</li>
@@ -1066,7 +1067,7 @@ function planoHTML(){
 }
 function fortesHTML(){
   const L=C.filter(c=>st.pos.includes(String(c.p))&&rolesOf(c.n)[c.p-1]>=POSMIN).map(score).sort((a,b)=>b.t-a.t).slice(0,4);if(!L.length)return '';
-  return `<div class="fortes"><h3>Fortes agora de ${RN[st.pos]}</h3><div class="fo-l">${L.map(r=>`<button type="button" class="fo" data-fo title="Ver a lista completa">${picG(r.c.n)}<span class="fo-t"><b>${esc(r.c.n)}${tierB(r.c.n,r.c.p)}</b><small>${pct1(r.c.wr)} de vitória</small></span></button>`).join('')}</div></div>`}
+  return `<div class="fortes"><h3>Sugestões de ${RN[st.pos]} agora</h3><div class="fo-l">${L.map(r=>`<button type="button" class="fo" data-fo title="Ver a lista completa">${picG(r.c.n)}<span class="fo-t"><b>${esc(r.c.n)}${tierB(r.c.n,r.c.p)}</b><small>${pct1(r.c.wr)} de vitória</small></span></button>`).join('')}</div></div>`}
 /* Resumo em palavras do 1º pick, tirado dos mesmos números de counter e sinergia do cartão. */
 function resumoHTML(r){
   const e=(a)=>a.length>1?a.slice(0,-1).join(', ')+' e '+a[a.length-1]:a[0];
@@ -1082,29 +1083,29 @@ function render(){
   drawWC();
   const u=used();
   if(!st.en.length&&!st.al.length&&!st.ban.length&&!st.me&&!st.meta){
-    $('#rtitle').textContent='Melhores picks';
-    $('#list').innerHTML=`<div class="start"><ol><li><b>Escolha sua posição</b><span>Nos botões aqui em cima.</span></li><li><b>Marque os heróis do draft</b><span>Digite o nome na busca e diga se é inimigo, aliado ou ban.</span></li><li><b>Pegue o primeiro da lista</b><span>Ela se ajusta a cada herói, e o botão Build mostra os itens.</span></li></ol><button type="button" id="show-meta">Vou pickar primeiro: ver os mais fortes do meta</button></div>${fortesHTML()}`;
+    $('#rtitle').textContent='Sugestões do PickCerto';
+    $('#list').innerHTML=`<div class="start"><ol><li><b>Escolha sua posição</b><span>Nos botões aqui em cima.</span></li><li><b>Marque os heróis do draft</b><span>Digite o nome na busca e diga se é inimigo, aliado ou ban.</span></li><li><b>Pegue o primeiro da lista</b><span>Ela se ajusta a cada herói, e o botão Build mostra os itens.</span></li></ol><button type="button" id="show-meta">Vou pickar primeiro: ver sugestões</button></div>${fortesHTML()}`;
     return;
   }
   // só heróis que jogam nessa posição em 10%+ das partidas (ex.: Death Prophet pos 5 é só 7%; nas partidas de 3-5/12 quem jogou fora da posição usual ganhou 46%)
   const pool=C.filter(c=>!u.has(c.n)&&st.pos.includes(String(c.p))&&rolesOf(c.n)[c.p-1]>=POSMIN);
   const RT=pool.map(score).sort((a,b)=>b.t-a.t),R=RT.slice(0,15);
-  $('#rtitle').textContent=st.en.length||st.al.length?'Melhores picks para este draft':'Melhores picks agora (meta)';
+  $('#rtitle').textContent=st.en.length||st.al.length?'PickCerto para este draft':'Sugestões do PickCerto';
   const mine=meCard();
-  const exp=D.tier&&D.tier.fonte==='D2PT'?`<p class="tl-exp">Letra = Tier list (jogos 7000+). ${st.en.length||st.al.length?`A ordem da lista leva em conta o seu draft${st.en.length<5?' e o risco de levar counter':''}.`:'A ordem da lista é o meta da última semana, descontando o risco de levar counter.'}</p>${st.en.length||st.al.length?'':porqueHTML(RT)}`:'';
+  const exp=D.tier&&D.tier.fonte==='D2PT'?`<p class="tl-exp"><b>Tier</b> é o meta geral (jogos 7000+). A <b>nota</b> é o PickCerto: quanto maior, melhor a escolha ${st.en.length||st.al.length?"para este jogo":"agora. Marque os heróis do draft para a sugestão ficar certeira"}.</p>${st.en.length||st.al.length?'':porqueHTML(RT)}`:'';
   $('#list').innerHTML=mine+(R.length?exp+R.map((r,i)=>itemHTML(r,i,false)).join(''):'<div class="empty">Nenhum herói disponível com esses filtros.</div>');
 }
 /* Explica por que a ordem dos picks (sem draft) difere da Tier list; o exemplo sai dos dados do dia. */
 function porqueHTML(RT){
   if(!RT.length)return '';
   const f=RT.reduce((a,b)=>b.meta>a.meta?b:a),i=RT.indexOf(f),vs=f.threats.slice(0,2).map(t=>esc(t[0])).join(' e ');
-  const ex=i>0&&f.risk&&vs?`<p><b>Exemplo de agora:</b> ${esc(f.c.n)} tem o maior Meta (${sg(f.meta)}), mas fica em ${i+1}º porque o Risco dele é ${sg(f.risk)}: sofre contra ${vs}.</p>`:'';
-  return `<details class="pq"><summary>Por que a ordem é diferente da Tier list?</summary><p><b>Tier list (letra):</b> quem está mais forte no geral, em jogos 7000+.</p><p><b>Esta lista:</b> a nota do PickCerto, feita para escolher no draft. Sem heróis marcados, ela é o Meta (jogos Divine e Immortal) descontando o Risco, porque o inimigo ainda pode escolher um counter. Conforme você marca os heróis, entram também counter e sinergia.</p>${ex}<p><b>Na hora de pickar, siga a nota.</b> A letra é só uma referência.</p></details>`}
+  const ex=i>0&&f.risk&&vs?`<p><b>Exemplo de agora:</b> ${esc(f.c.n)} tem a maior Força (${sg(f.meta)}), mas fica em ${i+1}º porque o Risco dele é ${sg(f.risk)}: sofre contra ${vs}.</p>`:'';
+  return `<details class="pq"><summary>Por que a ordem é diferente da Tier list?</summary><p><b>Tier list (letra):</b> quem está mais forte no geral, em jogos 7000+.</p><p><b>Esta lista:</b> a nota do PickCerto, feita para escolher no draft. Sem heróis marcados, ela é a Força do herói (jogos Divine e Immortal) descontando o Risco, porque o inimigo ainda pode escolher um counter. Conforme você marca os heróis, entram também counter e sinergia.</p>${ex}<p><b>Na hora de pickar, siga a nota.</b> A letra é só uma referência.</p></details>`}
 function tendHTML(n){const v=D&&D.tend&&D.tend[n];if(v===undefined||Math.abs(v)<1.5)return '';
   return `<span class="tend ${v>0?'up':'dn'}" title="Vitória nos últimos 3 dias ${v>0?'subiu':'caiu'} ${Math.abs(v).toFixed(1)} pontos em relação à semana anterior">${v>0?'▲':'▼'} ${Math.abs(v).toFixed(1)}</span>`}
 /* Letra da Tier list (7000+ MMR, Dota2ProTracker) ao lado do herói sugerido. */
 function tierB(n,p){const TL=D&&D.tier;if(!TL||TL.fonte!=='D2PT')return '';const L=((TL.t||{})[p]||{})[n];
-  return L?`<span class="tlb tl-${L}" title="${esc(`Tier ${L} na Tier list de ${RN[p]}: partidas 7000+ MMR (Dota2ProTracker). A ordem da lista usa Divine e Immortal (STRATZ) e o seu draft.`)}">${L}</span>`:''}
+  return L?`<span class="tlb tl-${L}" title="${esc(`Tier ${L} na Tier list de ${RN[p]}: partidas 7000+ MMR (Dota2ProTracker). A ordem da lista usa Divine e Immortal (STRATZ) e o seu draft.`)}">Tier ${L}</span>`:''}
 /* Herói de especialista: quem joga com ele nessa posição costuma ter muitas partidas dele (lista em dados.json 'esp', coleta/especialistas.py). */
 const isEsp=(n,p)=>!!(D&&D.esp&&D.esp[n+'@'+p]);
 const espB=(n,p)=>isEsp(n,p)?`<span class="esp" title="Quem joga com ele nesta posição costuma ter umas 3 vezes mais partidas com o herói do que o normal, ou mais. Então a vitória dele é de gente treinada.">Especialista</span>`:'';
@@ -1114,7 +1115,7 @@ function itemHTML(r,i,mine){
     <div class="rk">${mine?'★':i+1}</div>
     <div class="hrow">${picG(r.c.n)}<div><span class="hn">${esc(r.c.n)}</span>${tierB(r.c.n,r.c.p)}${espB(r.c.n,r.c.p)}${tendHTML(r.c.n)}${mine?`<button type="button" class="me-x" data-me-x title="Tirar seu pick">Trocar</button>`:''}<span class="pos">${rtag(r.c.p)} · ${pct1(r.c.wr)} de vitória em ${mil(r.c.m)} jogos</span>${isEsp(r.c.n,r.c.p)?`<span class="esp-t">Herói de muita prática: prefira se você já joga com ele.</span>`:''}</div></div>
     <div class="sc ${cl(r.t)}">${sg(r.t)}<button type="button" class="bld" data-b="${esc(r.c.n+'@'+r.c.p)}" aria-expanded="${st.open===r.c.n+'@'+r.c.p}">Build</button></div>
-    <div class="parts">${st.al.length||st.en.length?`<span>Vitória <b class="${cl(r.wc-50)}">${r.wc.toFixed(0)}%</b></span>`:''}<span>Meta <b class="${cl(r.meta)}">${sg(r.meta)}</b></span>${st.en.length?`<span>Counter <b class="${cl(r.ct)}">${sg(r.ct)}</b></span>`:''}${st.al.length?`<span>Sinergia <b class="${cl(r.sy)}">${sg(r.sy)}</b></span>`:''}${r.risk?`<span>Risco <b class="neg-v">${sg(r.risk)}</b></span>`:''}</div>
+    <div class="parts">${st.al.length||st.en.length?`<span>Vitória <b class="${cl(r.wc-50)}">${r.wc.toFixed(0)}%</b></span>`:''}<span>Força <b class="${cl(r.meta)}">${sg(r.meta)}</b></span>${st.en.length?`<span>Counter <b class="${cl(r.ct)}">${sg(r.ct)}</b></span>`:''}${st.al.length?`<span>Sinergia <b class="${cl(r.sy)}">${sg(r.sy)}</b></span>`:''}${r.risk?`<span>Risco <b class="neg-v">${sg(r.risk)}</b></span>`:''}</div>
     ${mine||i===0?resumoHTML(r):''}
     ${cardLane(r.c)}
     ${r.det.length?detCols(r.det):''}
