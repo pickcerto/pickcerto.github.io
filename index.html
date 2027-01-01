@@ -1568,8 +1568,8 @@ function objHTML(){const ob=T.obj||{r:[],t:[]},g=agora(),nr=ob.r.length,nt=ob.t.
   return `<div>${r}${nr||nt?'':''}</div><div>${t}</div>${nr||nt?'<div><button type="button" data-tpa="undo" title="Desfaz a última morte marcada">Desfazer última</button></div>':''}`}
 function proximos(g,n){const on=ligados();const meus=evs(Math.floor(g)-13,Math.floor(g)+420).concat(objEvs().filter(e=>e.s>=g-5&&e.s<=g+900)).sort((a,b)=>a.s-b.s).filter(e=>on.includes(grupo(e.id))&&(!T.ate||e.s<=T.ate||SEMPRE.includes(e.id)));
   /* Um aviso só por minuto: lótus, Santuário, runas (X:00) e stack (X-1:53) caem juntos e o jogador escolhe.
-     A voz fala no máximo 2 opções, nesta ordem de preferência; a tela mostra as outras entre parênteses. */
-  const OP={lot:['Lótus','lótus'],sab:['Santuário','Santuário de Sabedoria'],rec:['Runa de recompensa','runa de recompensa'],pod:['Runa de poder','runa de poder'],stk:['Stack','stack']},ORD=Object.keys(OP);
+     A voz fala no máximo 2 opções, nesta ordem de preferência (o Santuário, a cada 7 min, é prioridade e sai sozinho); a tela mostra as outras entre parênteses. */
+  const OP={sab:['Santuário','Santuário de Sabedoria'],lot:['Lótus','lótus'],rec:['Runa de recompensa','runa de recompensa'],pod:['Runa de poder','runa de poder'],stk:['Stack','stack']},ORD=Object.keys(OP);
   const SO={lot:'Garanta a lótus',sab:'Vá para o Santuário de Sabedoria',rec:'Vá para a runa de recompensa',pod:'Vá para a runa de poder'};
   const min={},quieto=id=>(T.snd||{})[grupo(id)]==='nao',cai=e=>e.id==='stk'?e.s+7:e.s;
   for(const e of meus)if(OP[e.id])(min[cai(e)]=min[cai(e)]||[]).push(e);
@@ -1578,9 +1578,9 @@ function proximos(g,n){const on=ligados();const meus=evs(Math.floor(g)-13,Math.f
     if(!G||G.length<2){jun.push(e.id==='lot'&&(pos()===1||pos()===3)?{...e,av:[30,'Veja se dá para garantir a lótus com o suporte']}:e);continue}
     G.sort((x,y)=>quieto(x.id)-quieto(y.id)||ORD.indexOf(x.id)-ORD.indexOf(y.id));
     if(e!==G[0])continue;
-    const [x,y]=G,resto=G.slice(2).map(z=>OP[z.id][1]),t=OP[x.id][0]+' ou '+OP[y.id][1].replace('Santuário de Sabedoria','Santuário');
-    const fala=quieto(y.id)?(SO[x.id]||'Prepare o stack'):y.id==='stk'?SO[x.id]+' ou faça o stack':OP[x.id][0]+' ou '+OP[y.id][1];
-    jun.push({...x,s:cai(x),junto:1,nome:t+(resto.length?` (ou ${resto.join(', ')})`:''),av:[30,fala]})}
+    const [x,y]=G,so=x.id==='sab'&&!quieto('sab'),resto=G.slice(so?1:2).map(z=>OP[z.id][1]),t=so?'Santuário de Sabedoria':OP[x.id][0]+' ou '+OP[y.id][1].replace('Santuário de Sabedoria','Santuário');
+    const fala=so||quieto(y.id)?(SO[x.id]||'Prepare o stack'):y.id==='stk'?SO[x.id]+' ou faça o stack':OP[x.id][0]+' ou '+OP[y.id][1];
+    jun.push({...x,s:cai(x),junto:1,nome:t+(resto.length?` (${so?'também:':'ou'} ${resto.join(', ')})`:''),av:[30,fala]})}
   jun.sort((x,y)=>x.s-y.s);
   return jun.filter(e=>e.s>=g-5).slice(0,n)}
 let ac=null;
