@@ -1437,9 +1437,9 @@ const REP=[
  {id:'agua',ic:'💧',nome:'Runas de água',t:s=>s===120||s===240,r:[2],cada:'só 2:00 e 4:00',
   d:()=>'Aparecem no rio, nos lugares das runas de poder. Recuperam vida e mana: normalmente ficam para o mid.',
   resumo:'Só duas vezes: 2:00 e 4:00, no rio. Normalmente do mid.'},
- {id:'lot',ic:'<svg class="tic" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3C8 6 8 10 10 14 12 10 12 6 10 3Z" fill="#f48fb8"/><path d="M3.5 7C4 11 6.5 13.5 10 14 8.5 11 6.5 8.5 3.5 7Z" fill="#e86fa2"/><path d="M16.5 7C16 11 13.5 13.5 10 14 11.5 11 13.5 8.5 16.5 7Z" fill="#e86fa2"/><path d="M2.5 15.5Q10 18 17.5 15.5" stroke="#3ec98a" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>',nome:'Lótus',t:s=>s>0&&s%180===0,r:[3,4],cada:'a cada 3 min',
-  d:()=>'Cada lago de lótus (um perto da torre da offlane de cada time) ganha 1 lótus, até juntar 6. Fique no centro do lago para coletar; a lótus recupera vida e mana. O inimigo também pode pegar a do seu lado.',
-  resumo:'Cada lago ganha 1 lótus (máximo 6). Entre no centro para pegar.'},
+ {id:'lot',ic:'<svg class="tic" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3C8 6 8 10 10 14 12 10 12 6 10 3Z" fill="#f48fb8"/><path d="M3.5 7C4 11 6.5 13.5 10 14 8.5 11 6.5 8.5 3.5 7Z" fill="#e86fa2"/><path d="M16.5 7C16 11 13.5 13.5 10 14 11.5 11 13.5 8.5 16.5 7Z" fill="#e86fa2"/><path d="M2.5 15.5Q10 18 17.5 15.5" stroke="#3ec98a" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>',nome:'Lótus',t:s=>s>0&&s%180===0,r:[1,3,4,5],cada:'a cada 3 min',
+  d:()=>'Cada lago de lótus (um perto da torre da offlane de cada time) ganha 1 lótus, até juntar 6. Fique no centro do lago para coletar; a lótus recupera vida e mana. É um objetivo importante, mas o inimigo também vai tentar: veja se dá para ir em dupla (carry com Hard Support, offlane com Support). Se não der, faça o stack.',
+  resumo:'Cada lago ganha 1 lótus (máximo 6). Entre no centro para pegar. Vá em dupla: carry com Hard Support, offlane com Support. Tem preferência sobre o stack; se não for viável na hora, faça o stack.'},
  {id:'pod',ic:'💎',nome:'Runa de poder',t:s=>s>=360&&s%120===0,r:[2,4],cada:'a cada 2 min',
   d:()=>'Aparece em um dos dois lados do rio (dano dobrado, velocidade, ilusão, invisibilidade, regeneração, arcana ou escudo). O mid controla; o suporte 4 ajuda a garantir e aproveita para gankar.',
   resumo:'Desde 6:00, em um dos lados do rio. Mid controla, suporte 4 ajuda.'},
@@ -1475,13 +1475,13 @@ const EXTRA=[
  {ic:'🛡️',nome:'Glyph',r:[1,2,3,4,5],resumo:'Deixa suas torres invulneráveis por uns segundos. Tem 2 cargas; cada uma volta em 6 min.'}
 ];
 const FOCO=['',
- 'Farmar. Combine stacks com os suportes e limpe no minuto cheio. Pegue a runa de recompensa da selva quando estiver perto e troque o item neutro aos 15, 30 e 50 min.',
+ 'Farmar. Combine stacks com os suportes e limpe no minuto cheio. Veja se dá para ajudar o Hard Support a garantir a lótus a cada 3 min. Pegue a runa de recompensa da selva quando estiver perto e troque o item neutro aos 15, 30 e 50 min.',
  'Runas de água aos 2:00 e 4:00 e runa de poder a cada 2 min a partir de 6:00. Com runa boa, procure um gank.',
- 'Santuário de Sabedoria do seu lado a cada 7 min, lótus do lago perto da sua torre a cada 3 min e Tormentor a partir de 15:00.',
- 'Runas de recompensa no 0:00, ajudar o mid na runa de poder (6:00, 8:00…), Santuário de Sabedoria a cada 7 min com o offlaner e stacks.',
- 'Runas de recompensa no 0:00, stack todo minuto (:53) para o seu carry e Santuário de Sabedoria a cada 7 min (o aliado com menos nível também ganha, e costuma ser você). Leve o time ao Tormentor aos 15:00.'];
+ 'Santuário de Sabedoria do seu lado a cada 7 min, lótus a cada 3 min junto com o Support, se der, e Tormentor a partir de 15:00.',
+ 'Runas de recompensa no 0:00, ajudar o mid na runa de poder (6:00, 8:00…), Santuário de Sabedoria a cada 7 min com o offlaner, lótus a cada 3 min junto com ele, se der, e stacks.',
+ 'Runas de recompensa no 0:00, stack todo minuto (:53) para o seu carry, lótus a cada 3 min junto com ele, se der, e Santuário de Sabedoria a cada 7 min (o aliado com menos nível também ganha, e costuma ser você). Leve o time ao Tormentor aos 15:00.'];
 /* Antecedência do aviso (s) e o que fazer. */
-const AV={rec:[30,'Vá para a runa de recompensa'],agua:[30,'Vá para a runa de água'],pod:[30,'Vá para a runa de poder'],lot:[20,'Lótus nova no lago'],sab:[30,'Vá para o Santuário de Sabedoria'],
+const AV={rec:[30,'Vá para a runa de recompensa'],agua:[30,'Vá para a runa de água'],pod:[30,'Vá para a runa de poder'],lot:[30,'Veja se dá para garantir a lótus'],sab:[30,'Vá para o Santuário de Sabedoria'],
   stk:[15,'Prepare o stack'],noi:[10,'Vai anoitecer'],dia:[10,'Vai amanhecer'],ros:[10,'Roshan vai trocar de poço'],tor:[60,'Tormentor aparece'],neu:[20,'Novo nível de item neutro'],
   rosv:[60,'Roshan pode voltar'],rosp:[20,'Roshan vai trocar de poço'],rosc:[30,'Roshan com certeza vivo'],rosm:[30,'Hora comum de matar o Roshan'],ward:[0,'Hora de renovar as wards'],aeg:[30,'Aegis vai acabar'],torv:[60,'Tormentor vai voltar']};
 /* Lembretes que o jogador liga ou desliga (grupo -> ids). */
@@ -1496,6 +1496,8 @@ try{Object.assign(T,JSON.parse(localStorage.getItem(LS)||'{}'))}catch(e){}
 /* v2: voz vira o padrão para quem nunca escolheu o tipo de aviso; listas salvas antes do marcador Roshan ganham o Roshan. */
 /* v3: quem já tinha lista salva de suporte (4 e 5) ganha o lembrete de wards. */
 if(!T.v3){for(const k of ['4','5'])if(Array.isArray((T.lem||{})[k])&&!T.lem[k].includes('ward'))T.lem[k].push('ward');T.v3=1}
+/* v4: lótus passa a ser lembrete também de carry e Hard Support (em dupla na lane). */
+if(!T.v4){for(const k of ['1','5'])if(Array.isArray((T.lem||{})[k])&&!T.lem[k].includes('lot'))T.lem[k].push('lot');T.v4=1}
 if(!T.v2){if(!T.avEsc)T.av='voz';for(const k in (T.lem||{}))if(Array.isArray(T.lem[k])&&!T.lem[k].includes('rosh'))T.lem[k].push('rosh');T.v2=1}
 const save=()=>{try{localStorage.setItem(LS,JSON.stringify(T))}catch(e){}};
 const pos=()=>+(T.pos||(typeof st!=='undefined'&&st.pos)||5);
@@ -1566,11 +1568,12 @@ function objHTML(){const ob=T.obj||{r:[],t:[]},g=agora(),nr=ob.r.length,nt=ob.t.
   return `<div>${r}${nr||nt?'':''}</div><div>${t}</div>${nr||nt?'<div><button type="button" data-tpa="undo" title="Desfaz a última morte marcada">Desfazer última</button></div>':''}`}
 function proximos(g,n){const on=ligados();const meus=evs(Math.floor(g)-5,Math.floor(g)+420).concat(objEvs().filter(e=>e.s>=g-5&&e.s<=g+900)).sort((a,b)=>a.s-b.s).filter(e=>on.includes(grupo(e.id))&&(!T.ate||e.s<=T.ate||SEMPRE.includes(e.id)));
   /* Santuário, runa de recompensa ou de poder (X:00) e stack (X-1:53) caem juntos: um aviso só, o jogador escolhe.
-     Se dois deles caem no mesmo minuto, o stack junta só com o primeiro (Santuário > recompensa > poder). */
-  const JUN={sab:['sabstk','Santuário ou stack','Vá para o Santuário de Sabedoria ou faça o stack'],rec:['recstk','Runa de recompensa ou stack','Vá para a runa de recompensa ou faça o stack'],pod:['podstk','Runa de poder ou stack','Vá para a runa de poder ou faça o stack']};
+     Lótus e stack também: a lótus vem primeiro porque tem preferência; o stack é para quando ela não é viável.
+     Se dois deles caem no mesmo minuto, o stack junta só com o primeiro (lótus > Santuário > recompensa > poder). */
+  const JUN={lot:['lotstk','Lótus ou stack','Garanta a lótus ou faça o stack'],sab:['sabstk','Santuário ou stack','Vá para o Santuário de Sabedoria ou faça o stack'],rec:['recstk','Runa de recompensa ou stack','Vá para a runa de recompensa ou faça o stack'],pod:['podstk','Runa de poder ou stack','Vá para a runa de poder ou faça o stack']};
   const stkS=new Set(meus.filter(e=>e.id==='stk').map(e=>e.s)),dono={};
-  for(const id of ['sab','rec','pod'])for(const e of meus)if(e.id===id&&stkS.has(e.s-7)&&!(e.s in dono))dono[e.s]=id;
-  const jun=meus.filter(e=>!(e.id==='stk'&&dono[e.s+7])).map(e=>dono[e.s]===e.id?{...e,vk:JUN[e.id][0],nome:JUN[e.id][1],av:[30,JUN[e.id][2]]}:e);
+  for(const id of ['lot','sab','rec','pod'])for(const e of meus)if(e.id===id&&stkS.has(e.s-7)&&!(e.s in dono))dono[e.s]=id;
+  const jun=meus.filter(e=>!(e.id==='stk'&&dono[e.s+7])).map(e=>dono[e.s]===e.id?{...e,vk:JUN[e.id][0],nome:JUN[e.id][1],av:[30,JUN[e.id][2]]}:e.id==='lot'&&(pos()===1||pos()===3)?{...e,av:[30,'Veja se dá para garantir a lótus com o suporte']}:e);
   return jun.filter(e=>e.s>=g-5).slice(0,n)}
 let ac=null;
 /* Toques próprios (notas geradas no navegador, nenhum som do jogo): [nome, [[freq Hz, início s, duração s, forma]]] */
