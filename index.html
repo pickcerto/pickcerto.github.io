@@ -1798,7 +1798,7 @@ function troca(m,tam){
 }
 const render0=render;render=function(){render0();desenha()};
 // minimizar: encolhe para uma barrinha com o 1º pick; clicar nela volta ao tamanho de antes
-const barra=v=>{j$('#jcx').hidden=v;j$('#jmx').hidden=!v;W.document.body.classList.toggle('mini',v)};
+const barra=v=>{if(v&&retrava)travar(true);j$('#jcx').hidden=v;j$('#jmx').hidden=!v;W.document.body.classList.toggle('mini',v)};
 function minimiza(){TAM[modo]=[W.innerWidth,W.innerHeight];mini=true;barra(true);desenha();tamanho('mini')}
 function restaura(){mini=null;barra(false);desenha();tamanho(modo);if(modo==='pick')j$('#jq').focus()}
 // zera o draft, o relógio e as mortes; a posição e os lembretes ficam. Pede um segundo clique para não zerar sem querer.
@@ -1806,13 +1806,14 @@ let novaT=0;
 function nova(b){
   if(!novaT){b.textContent='Zerar tudo? Clique de novo';b.classList.add('go');novaT=setTimeout(()=>{novaT=0;b.textContent='↺ Nova partida';b.classList.remove('go')},3000);return}
   clearTimeout(novaT);novaT=0;b.textContent='↺ Nova partida';b.classList.remove('go');
-  aviso='';sel=0;st.meta=false;st.en=[];st.al=[];st.ban=[];st.me=null;st.meOpen=null;st.open=null;st.ps={};j$('#jq').value='';j$('#jse').value='';
+  aviso='';sel=0;st.meta=false;st.en=[];st.al=[];st.ban=[];st.me=null;st.meOpen=null;st.open=null;st.ps={};retrava=false;j$('#jq').value='';j$('#jse').value='';
   tenho=new Set();window.__tp.acao('zero');render();troca('pick',true);
 }
 // trava: a janela continua mostrando tudo, mas nada muda com clique ou tecla; destrava segurando o cadeado
-let trava=false,segura=0,soltou=0;
+// segurar a barrinha abre e destrava de uma vez; ao minimizar de novo, a trava volta sozinha (retrava)
+let trava=false,segura=0,soltou=0,retrava=false;
 function travar(v){trava=v;for(const i of['#jab','#jdr','#jbd','#jpt'])j$(i).inert=v;j$('#jlh').hidden=!v;const k=j$('#jlk');k.textContent=v?'🔒 Segure':'🔓 Travar';k.title=v?'Segure por 1 segundo para destravar':'Evita mudar algo com um clique sem querer';k.classList.toggle('on',v);if(v&&W.document.activeElement)W.document.activeElement.blur()}
-function seguraIni(e){if(!trava||segura)return;const el=e.currentTarget;el.classList.add('seg');segura=setTimeout(()=>{segura=0;el.classList.remove('seg');soltou=Date.now();if(mini)restaura();else{travar(false);if(modo==='pick')j$('#jq').focus()}},900)}
+function seguraIni(e){if(!trava||segura)return;const el=e.currentTarget;el.classList.add('seg');segura=setTimeout(()=>{segura=0;el.classList.remove('seg');soltou=Date.now();if(mini){retrava=true;travar(false);restaura()}else{retrava=false;travar(false);if(modo==='pick')j$('#jq').focus()}},900)}
 function seguraFim(e){clearTimeout(segura);segura=0;e.currentTarget.classList.remove('seg')}
 async function abreJanela(m){
   if(W&&!W.closed){if(modo===m)W.close();else troca(m,true);return}
@@ -1860,7 +1861,7 @@ async function abreJanela(m){
   j$('#jbd').addEventListener('toggle',e=>{if(e.target.tagName==='DETAILS')detB=e.target.open},true);
   W.addEventListener('resize',mudouTam);
   W.addEventListener('focus',()=>{if(!mini&&modo==='pick')q.focus()});
-  W.addEventListener('pagehide',()=>{W=null;mini=null;trava=false;clearTimeout(tamT);clearTimeout(segura);segura=0;clearTimeout(novaT);novaT=0;rotulos();alertaJ('')});
+  W.addEventListener('pagehide',()=>{W=null;mini=null;trava=retrava=false;clearTimeout(tamT);clearTimeout(segura);segura=0;clearTimeout(novaT);novaT=0;rotulos();alertaJ('')});
   troca(m);
 }
 const bt=document.getElementById('jan');
